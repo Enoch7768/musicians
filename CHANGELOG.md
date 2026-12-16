@@ -7,3 +7,5 @@ The project is currently at the documentation-first foundation stage. No applica
 ## Unreleased
 
 - Established product requirements, architecture proposal, music theory specification, data model, audio/transcription plan, security policy, testing strategy, implementation phases, and agent handoff guidance.
+
+- Added the initial pnpm/TypeScript workspace skeleton and Phase 0 repository/toolchain audit. No application feature release is included.

@@ -233,3 +233,154 @@ pub fn count_songs(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> 
     connection.query_row("SELECT COUNT(*) FROM songs", [], |row| row.get(0))
         .map_err(|error| error.to_string())
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use tempfile::tempdir;
+
+    fn sample_song() -> Value {
+        json!({
+            "schemaVersion": 1,
+            "id": "song-1",
+            "title": "🌍 Song",
+            "artists": ["The Example Band"],
+            "sections": [{
+                "id": "section-1",
+                "kind": "verse",
+                "order": 0,
+                "lines": [{
+                    "id": "line-1",
+                    "text": "Hello 🌍 world",
+                    "chords": [{
+                        "id": "chord-1",
+                        "symbol": "Cmaj7",
+                        "anchor": { "kind": "character", "offset": 6 },
+                        "provenance": "manual",
+                        "verification": "unreviewed"
+                    }]
+                }]
+            }],
+            "sources": [{
+                "id": "source-1",
+                "provider": "manual-import",
+                "sourceType": "chart",
+                "attribution": "User supplied",
+                "arrangement": "Live version"
+            }],
+            "verification": "unreviewed",
+            "createdAt": "2026-12-16T10:00:00.000Z",
+            "updatedAt": "2026-12-16T10:00:00.000Z"
+        })
+    }
+
+    fn scalar_count(connection: &Connection, table: &str) -> i64 {
+        let sql = match table {
+            "songs" => "SELECT COUNT(*) FROM songs",
+            "song_sections" => "SELECT COUNT(*) FROM song_sections",
+            "lyric_lines" => "SELECT COUNT(*) FROM lyric_lines",
+            "chord_events" => "SELECT COUNT(*) FROM chord_events",
+            "song_sources" => "SELECT COUNT(*) FROM song_sources",
+            _ => panic!("unexpected table"),
+        };
+        connection.query_row(sql, [], |row| row.get(0)).unwrap()
+    }
+
+    #[test]
+    fn migration_is_idempotent_and_persists_across_reopen() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        {
+            let connection = open_database(&path).unwrap();
+            assert_eq!(scalar_count(&connection, "songs"), 0);
+            let migrations: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM schema_migrations WHERE id = ?1",
+                [MIGRATION_ID],
+                |row| row.get(0),
+            ).unwrap();
+            assert_eq!(migrations, 1);
+        }
+        {
+            let connection = open_database(&path).unwrap();
+            let migrations: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM schema_migrations WHERE id = ?1",
+                [MIGRATION_ID],
+                |row| row.get(0),
+            ).unwrap();
+            assert_eq!(migrations, 1);
+        }
+    }
+
+    #[test]
+    fn migration_checksum_mismatch_fails_closed() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let connection = open_database(&path).unwrap();
+        connection.execute(
+            "UPDATE schema_migrations SET checksum = 'tampered' WHERE id = ?1",
+            [MIGRATION_ID],
+        ).unwrap();
+        drop(connection);
+        let error = open_database(&path).unwrap_err();
+        assert!(error.contains("checksum mismatch"));
+    }
+
+    #[test]
+    fn aggregate_write_round_trips_and_persists_nested_records() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let song = sample_song();
+        save_song_connection(&mut connection, &song).unwrap();
+
+        let stored: String = connection.query_row(
+            "SELECT song_json FROM songs WHERE id = 'song-1'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), song);
+        assert_eq!(scalar_count(&connection, "song_sections"), 1);
+        assert_eq!(scalar_count(&connection, "lyric_lines"), 1);
+        assert_eq!(scalar_count(&connection, "chord_events"), 1);
+        assert_eq!(scalar_count(&connection, "song_sources"), 1);
+    }
+
+    #[test]
+    fn invalid_nested_replacement_rolls_back_without_losing_previous_song() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let original = sample_song();
+        save_song_connection(&mut connection, &original).unwrap();
+
+        let mut invalid = original.clone();
+        invalid["title"] = json!("Must not replace original");
+        invalid["sections"][0]["lines"][0]["chords"] = json!("not-an-array");
+        assert!(save_song_connection(&mut connection, &invalid).is_err());
+
+        let stored: String = connection.query_row(
+            "SELECT song_json FROM songs WHERE id = 'song-1'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), original);
+        assert_eq!(scalar_count(&connection, "song_sections"), 1);
+        assert_eq!(scalar_count(&connection, "lyric_lines"), 1);
+        assert_eq!(scalar_count(&connection, "chord_events"), 1);
+        assert_eq!(scalar_count(&connection, "song_sources"), 1);
+    }
+
+    #[test]
+    fn deleting_song_cascades_to_all_owned_records() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        save_song_connection(&mut connection, &sample_song()).unwrap();
+        connection.execute("DELETE FROM songs WHERE id = 'song-1'", []).unwrap();
+        for table in ["song_sections", "lyric_lines", "chord_events", "song_sources"] {
+            assert_eq!(scalar_count(&connection, table), 0, "{table} should cascade");
+        }
+    }
+}

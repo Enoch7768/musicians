@@ -148,7 +148,98 @@ fn insert_record(
     Ok(())
 }
 
+
+fn is_non_empty_string(value: Option<&str>) -> bool {
+    value.map(|text| !text.trim().is_empty()).unwrap_or(false)
+}
+
+fn validate_song_value(song: &Value) -> Result<(), String> {
+    let object = song.as_object().ok_or("Song must be an object.")?;
+    if object.get("schemaVersion").and_then(Value::as_u64) != Some(1) {
+        return Err("Unsupported song schema version.".into());
+    }
+    for field in ["id", "title", "createdAt", "updatedAt"] {
+        if !is_non_empty_string(object.get(field).and_then(Value::as_str)) {
+            return Err(format!("Song field '{field}' is required."));
+        }
+    }
+    for field in ["createdAt", "updatedAt"] {
+        let value = object.get(field).and_then(Value::as_str).unwrap();
+        if value.len() < 11 || !value.as_bytes().get(4).is_some_and(|v| *v == b'-')
+            || !value.as_bytes().get(7).is_some_and(|v| *v == b'-')
+            || !value.contains('T') || !value.ends_with('Z') && !value.contains('+') {
+            return Err(format!("Song field '{field}' must be an ISO timestamp."));
+        }
+    }
+    let verification = ["unreviewed", "needs-review", "reviewed", "verified"];
+    if !object.get("verification").and_then(Value::as_str).is_some_and(|v| verification.contains(&v)) {
+        return Err("Song verification state is invalid.".into());
+    }
+    let artists = object.get("artists").and_then(Value::as_array).ok_or("Song artists must be an array.")?;
+    if artists.iter().any(|v| !is_non_empty_string(v.as_str())) {
+        return Err("Artists must be an array of non-empty names.".into());
+    }
+    let sections = object.get("sections").and_then(Value::as_array).ok_or("Song sections must be an array.")?;
+    let sources = object.get("sources").and_then(Value::as_array).ok_or("Song sources must be an array.")?;
+    let mut ids = std::collections::HashSet::<String>::new();
+    let song_id = required_string(song, "id")?;
+    ids.insert(song_id.to_string());
+
+    for (si, section) in sections.iter().enumerate() {
+        let path = format!("sections[{si}]");
+        let section_id = required_string(section, "id").map_err(|_| format!("{path}.id is required."))?;
+        if !ids.insert(section_id.to_string()) { return Err(format!("Duplicate record ID: {section_id}")); }
+        let kinds = ["intro", "verse", "pre-chorus", "chorus", "bridge", "instrumental", "outro", "custom"];
+        if !section.get("kind").and_then(Value::as_str).is_some_and(|v| kinds.contains(&v)) {
+            return Err(format!("{path}.kind is invalid."));
+        }
+        if section.get("order").and_then(Value::as_u64).is_none() {
+            return Err(format!("{path}.order must be a non-negative integer."));
+        }
+        let lines = section.get("lines").and_then(Value::as_array).ok_or_else(|| format!("{path}.lines must be an array."))?;
+        for (li, line) in lines.iter().enumerate() {
+            let line_path = format!("{path}.lines[{li}]");
+            let line_id = required_string(line, "id").map_err(|_| format!("{line_path}.id is required."))?;
+            if !ids.insert(line_id.to_string()) { return Err(format!("Duplicate record ID: {line_id}")); }
+            let text = line.get("text").and_then(Value::as_str).ok_or_else(|| format!("{line_path}.text must be a string."))?;
+            let chords = line.get("chords").and_then(Value::as_array).ok_or_else(|| format!("{line_path}.chords must be an array."))?;
+            for (ci, chord) in chords.iter().enumerate() {
+                let chord_path = format!("{line_path}.chords[{ci}]");
+                let chord_id = required_string(chord, "id").map_err(|_| format!("{chord_path}.id is required."))?;
+                if !ids.insert(chord_id.to_string()) { return Err(format!("Duplicate record ID: {chord_id}")); }
+                if !is_non_empty_string(chord.get("symbol").and_then(Value::as_str)) { return Err(format!("{chord_path}.symbol is required.")); }
+                let anchor = chord.get("anchor").and_then(Value::as_object).ok_or_else(|| format!("{chord_path}.anchor is invalid."))?;
+                if anchor.get("kind").and_then(Value::as_str) != Some("character") { return Err(format!("{chord_path}.anchor.kind is invalid.")); }
+                let offset = anchor.get("offset").and_then(Value::as_u64).ok_or_else(|| format!("{chord_path}.anchor.offset is invalid."))?;
+                if offset > text.chars().count() as u64 { return Err(format!("{chord_path}.anchor.offset exceeds the lyric line length.")); }
+                let provenance = ["manual", "imported-chart", "audio-hypothesis", "edited-hypothesis"];
+                if !chord.get("provenance").and_then(Value::as_str).is_some_and(|v| provenance.contains(&v)) { return Err(format!("{chord_path}.provenance is invalid.")); }
+                if !chord.get("verification").and_then(Value::as_str).is_some_and(|v| verification.contains(&v)) { return Err(format!("{chord_path}.verification is invalid.")); }
+                if let Some(confidence) = chord.get("confidence") {
+                    let score = confidence.as_f64().ok_or_else(|| format!("{chord_path}.confidence is invalid."))?;
+                    if !score.is_finite() || !(0.0..=1.0).contains(&score) || chord.get("provenance").and_then(Value::as_str) == Some("manual") {
+                        return Err(format!("{chord_path}.confidence is only valid from 0 to 1 for inferred chords."));
+                    }
+                }
+                for field in ["onsetMs", "durationMs"] {
+                    if chord.get(field).is_some_and(|v| v.as_u64().is_none()) { return Err(format!("{chord_path}.{field} must be a non-negative integer.")); }
+                }
+            }
+        }
+    }
+    for (si, source) in sources.iter().enumerate() {
+        let path = format!("sources[{si}]");
+        let id = required_string(source, "id").map_err(|_| format!("{path}.id is required."))?;
+        if !ids.insert(id.to_string()) { return Err(format!("Duplicate record ID: {id}")); }
+        if !is_non_empty_string(source.get("provider").and_then(Value::as_str)) { return Err(format!("{path}.provider is required.")); }
+        let types = ["chart", "metadata", "user-upload", "recording"];
+        if !source.get("sourceType").and_then(Value::as_str).is_some_and(|v| types.contains(&v)) { return Err(format!("{path}.sourceType is invalid.")); }
+    }
+    Ok(())
+}
+
 fn write_song(transaction: &Transaction<'_>, song: &Value) -> Result<(), String> {
+    validate_song_value(song)?;
     if song.get("schemaVersion").and_then(Value::as_i64) != Some(1) {
         return Err("Unsupported song schema version.".into());
     }
@@ -332,6 +423,27 @@ mod tests {
             _ => panic!("unexpected table"),
         };
         connection.query_row(sql, [], |row| row.get(0)).unwrap()
+    }
+
+    #[test]
+    fn native_boundary_rejects_invalid_nested_records_and_unicode_anchors() {
+        let mut song = sample_song();
+        validate_song_value(&song).unwrap();
+
+        song["sections"][0]["lines"][0]["chords"][0]["anchor"]["offset"] = json!(99);
+        assert!(validate_song_value(&song).unwrap_err().contains("exceeds"));
+
+        let mut song = sample_song();
+        song["sections"][0]["lines"][0]["chords"][0]["provenance"] = json!("unknown");
+        assert!(validate_song_value(&song).unwrap_err().contains("provenance"));
+
+        let mut song = sample_song();
+        song["sections"][0]["lines"][0]["chords"][0]["confidence"] = json!(0.8);
+        assert!(validate_song_value(&song).unwrap_err().contains("confidence"));
+
+        let mut song = sample_song();
+        song["sections"][0]["lines"][0]["id"] = json!("section-1");
+        assert!(validate_song_value(&song).unwrap_err().contains("Duplicate"));
     }
 
     #[test]

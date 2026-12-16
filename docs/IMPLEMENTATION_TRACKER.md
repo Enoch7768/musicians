@@ -1,3 +1,10 @@
+### 2026-12-16 — Phase 1 section-aware key-centre comparison
+
+- Added `analyzeSectionKeyCenters(sections)` in `keys.ts`, combining per-section chord-only rankings with adjacent-boundary interpretations.
+- Distinguishes stable centres, sustained-change candidates (destination leads in two consecutive sections), temporary-tonicization candidates (source centre returns in the following section), final unconfirmed changes, ambiguous transitions and insufficient evidence.
+- Added tests for a sustained C-to-D change, a one-section D excursion returning to C, a final unconfirmed destination, duplicate/blank IDs and empty chord arrays. **Not executed**.
+- This is not confirmed modulation: melody, bass, duration, rhythm, phrase boundaries and explicit musician confirmation are not yet included.
+
 ### 2026-12-16 — Phase 1 chord-only key-centre suggestions
 
 - Added `suggestKeyCenters(chordSymbols)`, ranking up to five candidates across all twelve major and natural-minor tonic contexts.

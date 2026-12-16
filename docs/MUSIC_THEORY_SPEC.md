@@ -177,3 +177,8 @@ The domain package now provides `transposeKey`, `transposeProgression` and `find
 The spellChordTones(chordSymbol) API returns each chord tone's pitch class, spelled note and interval-degree intent. It preserves the written chord root and uses compound degree names for explicit alterations and extensions (for example C7b9#11 spells Db and F#; C7#9 spells D#). Implied 9ths and 11ths in 13th/11th chords retain their compound degree spelling.
 
 The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API classifies supported cases as diatonic, secondary dominant, borrowed (parallel natural major/minor triad match), or chromatic. It recognizes a conventional secondary dominant when a major/dominant-seventh chord lies a perfect fifth above a non-tonic scale degree. It checks diatonic seventh-chord shapes before assigning other labels. A tonic dominant-seventh chord is not automatically called a secondary dominant. This is a deterministic, intentionally bounded classifier—not full functional harmony, modal interchange theory, or an automatic key estimator. Every classification retains the Roman label and a plain-language explanation.
+
+
+### Harmonic classification precedence correction
+
+The analyzer first checks exact diatonic triad and seventh-chord matches. Only chords that fail that check are considered secondary-dominant candidates. This prevents a diatonic dominant seventh such as G7 in C major from being mislabeled as V7/V. Regression cases include G7 (diatonic), D7 (V7/V), and A7 (V7/ii). Test execution remains pending.

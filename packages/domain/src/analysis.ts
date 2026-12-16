@@ -31,18 +31,24 @@ function degreeForPitch(pitchClass: PitchClass, tonic: string, scaleType: ScaleT
 
 function qualityMarker(quality: ChordQuality, notation: "roman" | "nashville"): string {
   if (notation === "roman") {
-    if (quality === "diminished" || quality === "halfDiminished7" || quality === "diminished7") return "°";
+    if (quality === "diminished") return "°";
+    if (quality === "halfDiminished7") return "ø7";
+    if (quality === "diminished7") return "°7";
     if (quality === "augmented") return "+";
     if (quality === "sus2") return "sus2";
     if (quality === "sus4") return "sus4";
     if (quality === "power") return "5";
-    if (quality === "minor" || quality === "minor7" || quality === "minorMajor7") return "";
-    if (quality === "major7") return "maj7";
-    if (quality === "dominant7") return "7";
+    if (quality === "minor" || quality === "major") return "";
+    if (quality === "minor7" || quality === "dominant7") return "7";
+    if (quality === "minorMajor7" || quality === "major7") return "maj7";
     return "";
   }
-  if (quality === "minor" || quality === "minor7" || quality === "minorMajor7") return "m";
-  if (quality === "diminished" || quality === "halfDiminished7" || quality === "diminished7") return "dim";
+  if (quality === "minor") return "m";
+  if (quality === "minor7") return "m7";
+  if (quality === "minorMajor7") return "mMaj7";
+  if (quality === "diminished") return "dim";
+  if (quality === "halfDiminished7") return "ø7";
+  if (quality === "diminished7") return "dim7";
   if (quality === "augmented") return "+";
   if (quality === "sus2") return "sus2";
   if (quality === "sus4") return "sus";

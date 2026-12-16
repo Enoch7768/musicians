@@ -64,9 +64,7 @@ Shared domain logic must be framework-independent. The PWA must not require a se
 On a machine with Node.js 26.15.0 installed:
 
 ```powershell
-npm install --global corepack@0.37.0
-corepack enable pnpm
-corepack install
+npm install --global pnpm@12.29.0
 pnpm install
 pnpm typecheck
 pnpm test

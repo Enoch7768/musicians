@@ -171,3 +171,8 @@ Added deterministic key/progression transposition and explicit section-level key
 ### Phase 1 implementation update — diatonic spelling
 
 Scale results now include key-aware note names in addition to pitch classes. The spelling follows the expected letter sequence and computes accidentals for each degree, including sharp/flat major keys and harmonic/melodic minor raised degrees. Also corrected minor-prefix parsing and an obsolete test expectation for C13. Added tests are committed but unexecuted.
+
+
+### Phase 1 implementation update — chord spelling and harmonic function
+
+Added spellChordTones to preserve written root spelling and interval intent for altered and compound chord tones. Added analyzeHarmonicFunction for bounded deterministic classification of diatonic harmony, secondary dominants, parallel-mode borrowed triads and chromatic chords. It is intentionally not a complete functional-harmony or modulation engine. Test source is committed but unexecuted.

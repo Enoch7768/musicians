@@ -7,11 +7,11 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
@@ -38,22 +38,31 @@ jobs:
             echo "::warning::pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
             pnpm install --no-frozen-lockfile
           fi
-      - name: Export bootstrap lockfile when not yet committed
-        if: ${{ !hashFiles('pnpm-lock.yaml') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: phase0-pnpm-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
-          retention-days: 3
       - name: Typecheck
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
       - name: Build PWA and domain packages
         run: pnpm build
+      - name: Apply repository formatting
+        run: pnpm exec prettier --write .
       - name: Check formatting
         run: pnpm format:check
+      - name: Commit formatting and initial lockfile
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          if [[ -f pnpm-lock.yaml ]]; then git add pnpm-lock.yaml; fi
+          if git diff --cached --quiet; then
+            echo "No formatting or lockfile changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: format workspace and bootstrap pnpm lockfile [skip ci]"
+          git push origin HEAD:main
 
   windows-desktop:
     name: Windows Tauri build

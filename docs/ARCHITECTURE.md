@@ -15,8 +15,8 @@
 
 ```text
 apps/
-  desktop/                 # Tauri + web UI; Windows target first
-  pwa/                     # Installable responsive PWA
+  desktop/                 # Tauri 2 wrapper; Windows target first
+  pwa/                     # Shared TypeScript + Vite installable PWA
 packages/
   domain/                  # Shared IDs, validation, result types
   music-theory/            # Pitch, scales, chord construction

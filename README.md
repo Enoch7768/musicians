@@ -29,7 +29,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - Vite **8.4.4** for the PWA build
 - Tauri **2.13.1** for the Windows desktop wrapper
 - pnpm workspace with `apps/*` and `packages/*`
-- Platform-neutral `@musicians/songbook` repository port and validated song use cases
+- Platform-neutral `@musicians/songbook` repository port, validated song use cases, and initial SQLite/IndexedDB adapters
 - Versioned `@musicians/song-model` package with canonical song, section, lyric, chord-event and provenance types plus runtime validation
 - Framework-independent `@musicians/domain` package with initial pitch, key-aware scale spelling and root-aware chord-tone spelling, diatonic triad/seventh-chord, extended/altered chord, key/progression transposition, section key changes, Nashville, Roman numeral, solfege and transposition primitives
 
@@ -58,7 +58,7 @@ See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and ver
 
 ## Intended application architecture
 
-The current architecture is a TypeScript monorepo with shared domain packages, a framework-free TypeScript + DOM PWA surface built by Vite 8.4.4, and a Tauri 2.13.1 Windows wrapper that loads the same build. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. See D-013 through D-015 for the accepted shell decisions.
+The current architecture is a TypeScript monorepo with shared domain packages, a framework-free TypeScript + DOM PWA surface built by Vite 8.4.4, and a Tauri 2.13.1 Windows wrapper that loads the same build. The desktop Tauri shell now exposes SQLite-backed song commands; the PWA selects those commands in Tauri and uses IndexedDB in a normal browser. Both adapters are initial implementations awaiting full CI and target-runtime verification. See D-013 through D-015 for the accepted shell decisions.
 
 Shared domain logic must be framework-independent. The PWA must not require a server to open, edit, transpose, tune, or use the metronome. Online song search and Groq transcription naturally require connectivity.
 
@@ -100,7 +100,7 @@ pnpm desktop:dev
 pnpm desktop:build
 ```
 
-The PWA and Tauri shells are scaffolded but have not yet been built in a verified Node 26/Windows environment. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
+The PWA and Tauri shells plus initial local storage adapters are implemented, but have not yet been verified in a completed Node 26/Windows CI run. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
 
 
 ## Continuous integration

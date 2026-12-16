@@ -305,3 +305,9 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` (backup v2 and atomic adapter methods), `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade` (Tauri repository wiring and backup/IndexedDB tests).
 - Tests are authored but newest CI must be checked before reporting results. Real-browser durability and actual Windows desktop runtime testing remain separate gates.
 - Next: inspect CI for type/test/Rust/format issues; fix and rerun once. Then improve setlist editing/reordering and collection UX, and reconcile tracker/PRD acceptance criteria.
+
+
+### CI verification note — backup v2 follow-up
+
+- CI run #170 typecheck passed; four new backup test cases failed due to the test helper using `.map(structuredClone)`. The fix now uses `.map(value => structuredClone(value))`.
+- No passing test or Windows build claim is made from run #170. Re-run CI from the corrected main head and check both Ubuntu and Windows jobs.

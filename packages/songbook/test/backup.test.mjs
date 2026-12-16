@@ -42,7 +42,7 @@ function memoryRepository(initial = [], initialSetlists = [], initialCollections
     async list({ limit = 50, cursor } = {}) {
       const values = [...songs.values()].sort((a, b) => a.title.localeCompare(b.title));
       const offset = cursor ? Number(cursor) : 0;
-      return { items: values.slice(offset, offset + limit).map(structuredClone),
+      return { items: values.slice(offset, offset + limit).map(value => structuredClone(value)),
         ...(offset + limit < values.length ? { nextCursor: String(offset + limit) } : {}) };
     },
     async getById(id) { return songs.has(id) ? structuredClone(songs.get(id)) : null; },
@@ -51,12 +51,12 @@ function memoryRepository(initial = [], initialSetlists = [], initialCollections
     async delete(id) { return songs.delete(id); },
     async replaceAll(values) { songs = new Map(unique(values, validateSong).map(value => [value.id, value])); },
     async getSetlist(id) { return setlists.has(id) ? structuredClone(setlists.get(id)) : null; },
-    async listSetlists() { return [...setlists.values()].map(structuredClone); },
+    async listSetlists() { return [...setlists.values()].map(value => structuredClone(value)); },
     async saveSetlist(value) { const result = validateSetlist(value); if (!result.valid) throw new Error("invalid"); setlists.set(value.id, structuredClone(result.value)); },
     async deleteSetlist(id) { return setlists.delete(id); },
     async replaceAllSetlists(values) { setlists = new Map(unique(values, validateSetlist).map(value => [value.id, value])); },
     async getCollection(id) { return collections.has(id) ? structuredClone(collections.get(id)) : null; },
-    async listCollections() { return [...collections.values()].map(structuredClone); },
+    async listCollections() { return [...collections.values()].map(value => structuredClone(value)); },
     async saveCollection(value) { const result = validateSongCollection(value); if (!result.valid) throw new Error("invalid"); collections.set(value.id, structuredClone(result.value)); },
     async deleteCollection(id) { return collections.delete(id); },
     async replaceAllCollections(values) { collections = new Map(unique(values, validateSongCollection).map(value => [value.id, value])); },

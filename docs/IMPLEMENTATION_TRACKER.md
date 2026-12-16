@@ -355,3 +355,10 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Regression test sources cover v2 export, preview, keep/replace conflict behavior across all record families, v1 compatibility, invalid-record rejection, and atomic IndexedDB/SQLite replacement. Await current Essential CI; do not claim these tests passed until the run completes.
 - Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` and `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade`.
 - Phase 2 remains open pending full CI, real-browser IndexedDB testing, desktop Windows build/runtime verification and final docs/handoff reconciliation.
+
+
+### CI run #170 — backup v2 first verification
+
+- TypeScript typecheck passed on commit `eacc343395a477ead08180a4b0b4054705848112`.
+- Unit tests exposed a test-fixture callback bug: passing `structuredClone` directly to `Array.map` forwarded the numeric index as clone options. Four backup tests failed for this reason; adapter and model test groups passed.
+- Corrected the fixture to use an explicit one-argument clone callback. The next run must confirm the full suite and formatting. Windows native SQLite test job had not completed when this note was recorded.

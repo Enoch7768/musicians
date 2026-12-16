@@ -88,7 +88,7 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.deepEqual(analyzeHarmonicFunction("G7", "C"), {
     romanNumeral: "V7",
     classification: "diatonic",
-    explanation: "The chord root and triad quality match the selected scale.",
+    explanation: "The chord root and seventh-chord quality match the selected scale.",
   });
   assert.deepEqual(analyzeHarmonicFunction("D7", "C"), {
     romanNumeral: "V7/V",

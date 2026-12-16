@@ -118,3 +118,14 @@ A release candidate needs a test report with:
 - Known defects and limitations.
 - Audio evaluation metrics and corpus version.
 - Security/dependency audit result.
+
+
+## 11. Initial workspace commands
+
+The root package currently exposes:
+- `pnpm typecheck`
+- `pnpm test`
+- `pnpm build`
+- `pnpm format:check`
+
+The domain package has a Node test-runner smoke test. These commands and the test source are scaffolding only: the dependency lockfile has not yet been generated and none of these commands has been executed as part of the repository bootstrap. Do not report them as passing until run on a real checkout with the pinned toolchain. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).

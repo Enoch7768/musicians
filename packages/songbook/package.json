@@ -13,6 +13,10 @@
     "./indexeddb": {
       "types": "./dist/indexeddb.d.ts",
       "import": "./dist/indexeddb.js"
+    },
+    "./backup": {
+      "types": "./dist/backup.d.ts",
+      "import": "./dist/backup.js"
     }
   },
   "dependencies": {

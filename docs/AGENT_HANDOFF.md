@@ -194,3 +194,8 @@ The analyser now recognizes diminished-family chords a semitone below a non-toni
 ### Latest theory increment — expanded modal interchange
 
 Borrowed-chord matching now searches other supported scale collections at the same tonic (major, natural minor, harmonic minor, melodic minor ascending/jazz and descending). The result identifies `borrowedFrom` and `borrowedDirection`. Current-scale matches and secondary dominant/leading-tone candidates keep precedence. Tests include E♭ augmented as a harmonic-minor-derived chord in C major. Tests remain unexecuted. This is not a complete church-mode or phrase-level analysis engine.
+
+
+### Latest theory increment — chord-only key-centre suggestions
+
+The domain API now exports `suggestKeyCenters(chordSymbols)`. It ranks up to five hypotheses from the 24 major/natural-minor keys using exact diatonic triad/seventh matches, tonic-quality occurrences, adjacent dominant-to-tonic patterns and out-of-collection penalties. Results include evidence counts, low/medium/high confidence and a warning that melody, bass emphasis, phrase endings and arrangement need review. It is not a key detector and does not detect modulation; no melody, bass-duration or phrase-boundary evidence is available yet. Tests for C major, A minor, cadence evidence, empty input and short progressions are authored but unexecuted. Phase 0 install/build/test gates remain open.

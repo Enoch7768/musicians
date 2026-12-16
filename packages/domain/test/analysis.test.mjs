@@ -5,6 +5,9 @@ import {
   analyzeRomanNumeral,
   getSolfege,
   transposeChord,
+  transposeKey,
+  transposeProgression,
+  findSectionKeyChanges,
 } from '../dist/index.js';
 
 test('Roman numeral analysis respects major-key quality and degree', () => {
@@ -42,4 +45,39 @@ test('chord transposition preserves quality and moves slash bass with root', () 
 
 test('transposition rejects non-integer semitone offsets', () => {
   assert.throws(() => transposeChord('C', 1.5), /integer/);
+});
+
+
+test('key transposition preserves mode and selected enharmonic preference', () => {
+  assert.deepEqual(transposeKey({ tonic: 'A', scaleType: 'naturalMinor' }, 2), {
+    tonic: 'B', scaleType: 'naturalMinor', semitones: 2,
+  });
+  assert.equal(transposeKey({ tonic: 'Bb', scaleType: 'major' }, 2).tonic, 'C');
+  assert.equal(transposeKey({ tonic: 'C', scaleType: 'major' }, -1, 'flat').tonic, 'B');
+});
+
+test('progression transposition updates key, roots and slash bass together', () => {
+  const result = transposeProgression(
+    { tonic: 'C', scaleType: 'major' },
+    ['C', 'Am', 'F', 'G/B'],
+    2,
+  );
+  assert.equal(result.key.tonic, 'D');
+  assert.deepEqual(result.chords, ['D', 'Bm', 'G', 'A/C#']);
+});
+
+test('section key changes are explicit, ordered and reject duplicate ids', () => {
+  const changes = findSectionKeyChanges([
+    { sectionId: 'verse', key: { tonic: 'C', scaleType: 'major' } },
+    { sectionId: 'chorus', key: { tonic: 'G', scaleType: 'major' } },
+    { sectionId: 'bridge', key: { tonic: 'G', scaleType: 'major' } },
+    { sectionId: 'outro', key: { tonic: 'A', scaleType: 'naturalMinor' } },
+  ]);
+  assert.deepEqual(changes.map((change) => [change.fromSectionId, change.toSectionId]), [
+    ['verse', 'chorus'], ['bridge', 'outro'],
+  ]);
+  assert.throws(() => findSectionKeyChanges([
+    { sectionId: 'verse', key: { tonic: 'C', scaleType: 'major' } },
+    { sectionId: 'verse', key: { tonic: 'D', scaleType: 'major' } },
+  ]), /Duplicate section id/);
 });

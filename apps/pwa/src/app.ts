@@ -35,7 +35,9 @@ const sectionKinds: SectionKind[] = [
 ];
 
 type View = "library" | "editor";
-type NotebookRepository = SongRepository & SetlistRepository & CollectionRepository;
+type NotebookRepository = SongRepository &
+  SetlistRepository &
+  CollectionRepository;
 
 function id(): string {
   return crypto.randomUUID();
@@ -228,25 +230,62 @@ export class SongbookApp {
 
   private async loadOrganization(): Promise<void> {
     try {
-      const [setlists, collections] = await Promise.all([this.repository.listSetlists(), this.repository.listCollections()]);
+      const [setlists, collections] = await Promise.all([
+        this.repository.listSetlists(),
+        this.repository.listCollections(),
+      ]);
       this.setlists = setlists;
       this.collections = collections;
       if (this.view === "library") this.render();
     } catch (error) {
-      this.message = error instanceof Error ? error.message : "Could not load setlists and collections.";
+      this.message =
+        error instanceof Error
+          ? error.message
+          : "Could not load setlists and collections.";
       this.render();
     }
   }
 
   private renderOrganizationPanel(): string {
-    const songOptions = this.songs.map(song => `<option value="${escapeHtml(song.id)}">${escapeHtml(song.title)}</option>`).join("");
-    const setlistOptions = this.setlists.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`).join("");
-    const collectionOptions = this.collections.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("");
-    const setlists = this.setlists.map(item => `<article class="organization-card"><div><strong>${escapeHtml(item.title)}</strong><small>${item.entries.length} songs</small><ol>${item.entries.map(entry => {
-      const song = this.songs.find(value => value.id === entry.songId);
-      return `<li>${escapeHtml(song?.title ?? "Missing song reference")} <button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></li>`;
-    }).join("")}</ol></div><button type="button" class="text-button danger-text" data-action="delete-setlist" data-id="${escapeHtml(item.id)}">Delete</button></article>`).join("");
-    const collections = this.collections.map(item => `<article class="organization-card"><div><strong>${escapeHtml(item.name)}</strong><small>${item.songIds.length} songs</small><p>${item.songIds.map(songId => escapeHtml(this.songs.find(song => song.id === songId)?.title ?? "Missing song reference")).join(" · ")}</p></div><button type="button" class="text-button danger-text" data-action="delete-collection" data-id="${escapeHtml(item.id)}">Delete</button></article>`).join("");
+    const songOptions = this.songs
+      .map(
+        (song) =>
+          `<option value="${escapeHtml(song.id)}">${escapeHtml(song.title)}</option>`,
+      )
+      .join("");
+    const setlistOptions = this.setlists
+      .map(
+        (item) =>
+          `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`,
+      )
+      .join("");
+    const collectionOptions = this.collections
+      .map(
+        (item) =>
+          `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`,
+      )
+      .join("");
+    const setlists = this.setlists
+      .map(
+        (item) =>
+          `<article class="organization-card"><div><strong>${escapeHtml(item.title)}</strong><small>${item.entries.length} songs</small><ol>${item.entries
+            .map((entry) => {
+              const song = this.songs.find(
+                (value) => value.id === entry.songId,
+              );
+              return `<li>${escapeHtml(song?.title ?? "Missing song reference")} <button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></li>`;
+            })
+            .join(
+              "",
+            )}</ol></div><button type="button" class="text-button danger-text" data-action="delete-setlist" data-id="${escapeHtml(item.id)}">Delete</button></article>`,
+      )
+      .join("");
+    const collections = this.collections
+      .map(
+        (item) =>
+          `<article class="organization-card"><div><strong>${escapeHtml(item.name)}</strong><small>${item.songIds.length} songs</small><p>${item.songIds.map((songId) => escapeHtml(this.songs.find((song) => song.id === songId)?.title ?? "Missing song reference")).join(" · ")}</p></div><button type="button" class="text-button danger-text" data-action="delete-collection" data-id="${escapeHtml(item.id)}">Delete</button></article>`,
+      )
+      .join("");
     return `<section class="organization-panel"><div class="organization-heading"><div><span class="page-kicker">PLAN YOUR MUSIC</span><h2>Setlists & collections</h2><p>Build a running order for a performance or group songs into reusable collections.</p></div><div><button class="secondary-button compact-button" type="button" data-action="new-setlist">＋ New setlist</button> <button class="secondary-button compact-button" type="button" data-action="new-collection">＋ New collection</button></div></div><div class="organization-columns"><section class="organization-group"><h3>Setlists</h3><div class="organization-add"><label class="field"><span>Choose setlist</span><select data-role="target-setlist" ${this.setlists.length ? "" : "disabled"}>${setlistOptions || '<option value="">Create a setlist first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="setlist-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-setlist" ${!this.setlists.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${setlists || '<p class="organization-empty">No setlists yet. Create one for your next performance.</p>'}</section><section class="organization-group"><h3>Collections</h3><div class="organization-add"><label class="field"><span>Choose collection</span><select data-role="target-collection" ${this.collections.length ? "" : "disabled"}>${collectionOptions || '<option value="">Create a collection first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="collection-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-collection" ${!this.collections.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${collections || '<p class="organization-empty">No collections yet. Group songs by style, occasion or band.</p>'}</section></div></section>`;
   }
 
@@ -632,7 +671,14 @@ export class SongbookApp {
       const title = window.prompt("Name this setlist");
       if (!title?.trim()) return;
       const now = new Date().toISOString();
-      await this.repository.saveSetlist({ schemaVersion: 1, id: id(), title: title.trim(), entries: [], createdAt: now, updatedAt: now });
+      await this.repository.saveSetlist({
+        schemaVersion: 1,
+        id: id(),
+        title: title.trim(),
+        entries: [],
+        createdAt: now,
+        updatedAt: now,
+      });
       await this.loadOrganization();
       this.message = "Setlist created.";
       this.render();
@@ -642,49 +688,90 @@ export class SongbookApp {
       const name = window.prompt("Name this collection");
       if (!name?.trim()) return;
       const now = new Date().toISOString();
-      await this.repository.saveCollection({ schemaVersion: 1, id: id(), name: name.trim(), songIds: [], createdAt: now, updatedAt: now });
+      await this.repository.saveCollection({
+        schemaVersion: 1,
+        id: id(),
+        name: name.trim(),
+        songIds: [],
+        createdAt: now,
+        updatedAt: now,
+      });
       await this.loadOrganization();
       this.message = "Collection created.";
       this.render();
       return;
     }
     if (action === "add-to-setlist") {
-      const setlistId = this.root.querySelector<HTMLSelectElement>('[data-role="target-setlist"]')?.value;
-      const songId = this.root.querySelector<HTMLSelectElement>('[data-role="setlist-song"]')?.value;
-      const setlist = this.setlists.find(item => item.id === setlistId);
+      const setlistId = this.root.querySelector<HTMLSelectElement>(
+        '[data-role="target-setlist"]',
+      )?.value;
+      const songId = this.root.querySelector<HTMLSelectElement>(
+        '[data-role="setlist-song"]',
+      )?.value;
+      const setlist = this.setlists.find((item) => item.id === setlistId);
       if (!setlist || !songId) return;
-      await this.repository.saveSetlist({ ...setlist, entries: [...setlist.entries, { id: id(), songId, order: setlist.entries.length }], updatedAt: new Date().toISOString() });
+      await this.repository.saveSetlist({
+        ...setlist,
+        entries: [
+          ...setlist.entries,
+          { id: id(), songId, order: setlist.entries.length },
+        ],
+        updatedAt: new Date().toISOString(),
+      });
       await this.loadOrganization();
       this.message = "Song added to setlist.";
       this.render();
       return;
     }
     if (action === "add-to-collection") {
-      const collectionId = this.root.querySelector<HTMLSelectElement>('[data-role="target-collection"]')?.value;
-      const songId = this.root.querySelector<HTMLSelectElement>('[data-role="collection-song"]')?.value;
-      const collection = this.collections.find(item => item.id === collectionId);
+      const collectionId = this.root.querySelector<HTMLSelectElement>(
+        '[data-role="target-collection"]',
+      )?.value;
+      const songId = this.root.querySelector<HTMLSelectElement>(
+        '[data-role="collection-song"]',
+      )?.value;
+      const collection = this.collections.find(
+        (item) => item.id === collectionId,
+      );
       if (!collection || !songId) return;
       if (collection.songIds.includes(songId)) {
         this.message = "That song is already in this collection.";
         this.render();
         return;
       }
-      await this.repository.saveCollection({ ...collection, songIds: [...collection.songIds, songId], updatedAt: new Date().toISOString() });
+      await this.repository.saveCollection({
+        ...collection,
+        songIds: [...collection.songIds, songId],
+        updatedAt: new Date().toISOString(),
+      });
       await this.loadOrganization();
       this.message = "Song added to collection.";
       this.render();
       return;
     }
     if (action === "remove-setlist-entry") {
-      const setlist = this.setlists.find(item => item.id === button.dataset.setlistId);
+      const setlist = this.setlists.find(
+        (item) => item.id === button.dataset.setlistId,
+      );
       if (!setlist) return;
-      await this.repository.saveSetlist({ ...setlist, entries: setlist.entries.filter(entry => entry.id !== button.dataset.entryId).map((entry, order) => ({ ...entry, order })), updatedAt: new Date().toISOString() });
+      await this.repository.saveSetlist({
+        ...setlist,
+        entries: setlist.entries
+          .filter((entry) => entry.id !== button.dataset.entryId)
+          .map((entry, order) => ({ ...entry, order })),
+        updatedAt: new Date().toISOString(),
+      });
       await this.loadOrganization();
       this.render();
       return;
     }
     if (action === "delete-setlist") {
-      if (!window.confirm("Delete this setlist? Songs in your library will not be deleted.")) return;
+      if (
+        !window.confirm(
+          "Delete this setlist? Songs in your library will not be deleted.",
+        )
+      )
+        return;
       await this.repository.deleteSetlist(button.dataset.id!);
       await this.loadOrganization();
       this.message = "Setlist deleted.";
@@ -692,7 +779,12 @@ export class SongbookApp {
       return;
     }
     if (action === "delete-collection") {
-      if (!window.confirm("Delete this collection? Songs in your library will not be deleted.")) return;
+      if (
+        !window.confirm(
+          "Delete this collection? Songs in your library will not be deleted.",
+        )
+      )
+        return;
       await this.repository.deleteCollection(button.dataset.id!);
       await this.loadOrganization();
       this.message = "Collection deleted.";

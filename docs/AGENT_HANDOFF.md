@@ -263,3 +263,12 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - The generated `pnpm-lock.yaml` is committed on `main` in `f3a59d10d5675007668c3d4decdc140aa9e5f5df`; frozen-lockfile CI installation is now available.
 - Phase 0 is 19/21. Remaining: maintainer runs `tools/verify-phase0.ps1` on the actual Windows development PC and records exact output. Do not claim this local gate passed based only on hosted CI.
 - After that gate, resume the earliest incomplete product phase from `docs/IMPLEMENTATION_TRACKER.md`; current feature work already present includes Phase 1 theory analysis and Phase 2 local songbook persistence and backup/restore.
+
+
+## 2026-12-16 — SQLite validation boundary follow-up
+
+- The native Tauri command boundary now validates the canonical song aggregate structurally before writes; this closes the gap where direct invoke calls could bypass the browser-side `validateSong` checks.
+- Rust tests cover Unicode anchor bounds, provenance, confidence and duplicate IDs.
+- This is not yet full parity: optional key, meter, tempo and capo semantic validation still needs to match `@musicians/song-model`.
+- Latest code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c`, then `b27a259b35299527d52d327c1ed1c3a216973d24`.
+- CI for the latest follow-up was queued as run #143 when this handoff was written. Check the latest Actions run before claiming success.

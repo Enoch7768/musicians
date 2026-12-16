@@ -99,7 +99,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Implement initial Tauri SQLite adapter with checksum-verified migration, foreign keys, aggregate transactions and ordered child tables (Windows compile/runtime pending).
 - [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
 - [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
-- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract source and native SQLite tests exist; latest Windows execution was cancelled before completion).
+- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract and native SQLite test sources exist; current native-boundary validation increment awaits CI).
 - [ ] Add setlists, collections, tags and favorites.
 - [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
 - [x] Backup/import/export with conflict preview and all-or-nothing restore (implementation, validation/preview/restore tests and native SQLite rollback tests passed Essential CI run #130).
@@ -312,3 +312,12 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Exercises eight representative chord families over every integer transposition from -12 to +12, checking root, slash bass, interval structure and round-trip restoration.
 - Exercises key transposition for all 60 tonic/scale contexts over offsets -12 through +12, checking tonic pitch class, scale type, direction and restoration.
 - Test source committed in `8097a3107ffc972990d7b2d01ec16c079770fc66`. Execution is pending the newly triggered Essential CI run; do not report these tests as passing until CI completes.
+
+
+### 2026-12-16 — Native SQLite trust-boundary validation
+
+- Hardened `write_song` so direct Tauri SQLite commands validate the canonical song's required root fields, schema version, timestamps, verification state, artist list, section/line/chord/source structure, globally unique nested record IDs, Unicode code-point chord-anchor bounds, chord provenance/verification, inferred-only confidence and non-negative integer timing before any database write.
+- Added native Rust regression tests for a valid aggregate, out-of-range Unicode anchor, invalid provenance, manual confidence and duplicate nested IDs.
+- The validation runs before opening the write transaction, and all persistence remains transactional. Optional key/meter/tempo/capo semantic validation still needs parity with the TypeScript validator; do not treat this as complete validator parity.
+- Code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c` and follow-up `b27a259b35299527d52d327c1ed1c3a216973d24`.
+- CI run #143 was queued for the follow-up commit at the time of this update; no pass is claimed until the workflow reports success.

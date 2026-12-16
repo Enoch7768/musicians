@@ -64,3 +64,17 @@ This file records product and engineering decisions. Proposed decisions are not 
 ## Change process
 
 Add a new numbered decision with context, options, decision, consequences, and date when changing a material architectural choice. Update all affected docs and tracker in the same change.
+
+
+### D-012 — Pinned JavaScript toolchain
+**Status:** Selected for initial workspace foundation  
+**Date:** 2026-12-16  
+**Decision:** Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3.  
+**Reason:** These versions were checked against official release pages/package metadata on the decision date; Node 26 is Active LTS, and pnpm 12.28.0 includes a security fix documented in its release notes.  
+**Consequences:** Exact pins are committed in configuration. A generated lockfile and actual Windows verification remain mandatory before treating the environment as reproducible.
+
+### D-013 — Defer UI framework selection
+**Status:** Open  
+**Decision:** Do not select a UI framework during the initial workspace bootstrap.  
+**Reason:** Evaluate musician-first editing interactions, accessibility, PWA support, offline operation, performance and bundle cost before choosing.  
+**Consequences:** Phase 0 remains open; no application shell has been scaffolded.

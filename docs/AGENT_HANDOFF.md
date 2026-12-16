@@ -286,7 +286,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Added shared repository contract coverage that favorite state and tags survive aggregate round trips, plus native SQLite persistence coverage for the same fields.
 - Both test sources await a complete essential CI run. Real-browser IndexedDB coverage remains separate from fake-indexeddb.
 
-
 ## 2026-12-16 — Setlist and collection canonical model
 
 - `@musicians/song-model` now exports `Setlist`, `SetlistEntry`, `SongCollection`, `validateSetlist` and `validateSongCollection`.

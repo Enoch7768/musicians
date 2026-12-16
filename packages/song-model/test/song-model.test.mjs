@@ -110,28 +110,59 @@ test("validates optional favorites and normalized tags", () => {
   assert.equal(validateSong(tooManyTags).valid, false);
 });
 
-
 test("validates ordered setlists and performance overrides", async () => {
-  const { SETLIST_SCHEMA_VERSION, validateSetlist } = await import("../dist/index.js");
+  const { SETLIST_SCHEMA_VERSION, validateSetlist } =
+    await import("../dist/index.js");
   const setlist = {
     schemaVersion: SETLIST_SCHEMA_VERSION,
     id: "setlist-1",
     title: "Sunday service",
     entries: [
-      { id: "entry-1", songId: "song-1", order: 0, keyOverride: { tonic: "D", mode: "major", scale: "major" }, capoOverride: 2 },
-      { id: "entry-2", songId: "song-2", order: 1, tempoBpmOverride: 96, transitionNotes: "Hold the final chord." },
+      {
+        id: "entry-1",
+        songId: "song-1",
+        order: 0,
+        keyOverride: { tonic: "D", mode: "major", scale: "major" },
+        capoOverride: 2,
+      },
+      {
+        id: "entry-2",
+        songId: "song-2",
+        order: 1,
+        tempoBpmOverride: 96,
+        transitionNotes: "Hold the final chord.",
+      },
     ],
     createdAt: "2026-12-16T10:00:00.000Z",
     updatedAt: "2026-12-16T10:00:00.000Z",
   };
   assert.equal(validateSetlist(setlist).valid, true);
-  assert.equal(validateSetlist({ ...setlist, entries: [setlist.entries[0], { ...setlist.entries[1], order: 0 }] }).valid, false);
-  assert.equal(validateSetlist({ ...setlist, entries: [{ ...setlist.entries[0], capoOverride: 25 }] }).valid, false);
-  assert.equal(validateSetlist({ ...setlist, entries: [{ ...setlist.entries[0], tempoBpmOverride: Infinity }] }).valid, false);
+  assert.equal(
+    validateSetlist({
+      ...setlist,
+      entries: [setlist.entries[0], { ...setlist.entries[1], order: 0 }],
+    }).valid,
+    false,
+  );
+  assert.equal(
+    validateSetlist({
+      ...setlist,
+      entries: [{ ...setlist.entries[0], capoOverride: 25 }],
+    }).valid,
+    false,
+  );
+  assert.equal(
+    validateSetlist({
+      ...setlist,
+      entries: [{ ...setlist.entries[0], tempoBpmOverride: Infinity }],
+    }).valid,
+    false,
+  );
 });
 
 test("validates static collections without duplicating song content", async () => {
-  const { COLLECTION_SCHEMA_VERSION, validateSongCollection } = await import("../dist/index.js");
+  const { COLLECTION_SCHEMA_VERSION, validateSongCollection } =
+    await import("../dist/index.js");
   const collection = {
     schemaVersion: COLLECTION_SCHEMA_VERSION,
     id: "collection-1",
@@ -141,8 +172,16 @@ test("validates static collections without duplicating song content", async () =
     updatedAt: "2026-12-16T10:00:00.000Z",
   };
   assert.equal(validateSongCollection(collection).valid, true);
-  const duplicate = validateSongCollection({ ...collection, songIds: ["song-1", "song-1"] });
+  const duplicate = validateSongCollection({
+    ...collection,
+    songIds: ["song-1", "song-1"],
+  });
   assert.equal(duplicate.valid, false);
-  assert.ok(duplicate.issues.some((issue) => issue.code === "duplicate_song_id"));
-  assert.equal(validateSongCollection({ ...collection, name: "" }).valid, false);
+  assert.ok(
+    duplicate.issues.some((issue) => issue.code === "duplicate_song_id"),
+  );
+  assert.equal(
+    validateSongCollection({ ...collection, name: "" }).valid,
+    false,
+  );
 });

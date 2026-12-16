@@ -336,7 +336,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added a native SQLite JSON-aggregate round-trip test for the same metadata.
 - These tests are committed but await the next complete CI run.
 
-
 ### 2026-12-16 — Phase 2 setlist and collection model
 
 - Added versioned `Setlist`, `SetlistEntry` and `SongCollection` types to `@musicians/song-model`.

@@ -143,3 +143,15 @@ No analytics by default. Diagnostics must be local and opt-in for export. Logs m
 - No provider secret appears in built frontend artifacts.
 - Audio jobs are cancellable and bounded.
 - Backup round trips preserve canonical data and relationships.
+
+
+## 13. Phase 0 workspace bootstrap (2026-12-16)
+
+The initial repository bootstrap now contains:
+- Root pnpm workspace with `apps/*` and `packages/*`.
+- Node.js 26.15.0 and pnpm 12.28.0 pins.
+- TypeScript 7.0.2 strict base configuration.
+- Prettier 3.10.3 as the initial formatter.
+- A minimal `@musicians/domain` package with no UI or platform dependencies.
+
+This is a workspace skeleton, not a finished application architecture. The PWA framework, Tauri shell, storage adapters and audio stack remain unselected/unimplemented until Phase 0 gates are met. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).

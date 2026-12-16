@@ -97,7 +97,7 @@ A new agent should be able to resume from these files without asking the user to
 - Workspace and documentation changes are committed directly to `main`; fetch the branch head before continuing.
 - Phase 0 audit: `docs/PHASE_0_AUDIT.md`.
 - Workspace exists: root pnpm manifests, strict TypeScript config, shared domain package, PWA shell and Tauri desktop shell.
-- Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 are pinned.
+- Node 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3 are pinned.
 - PWA shell exists in apps/pwa using framework-free TypeScript + DOM and Vite 8.4.4. It includes a manifest, SVG icon and deliberately narrow service worker cache.
 - Tauri 2.13.1 shell exists in apps/desktop/src-tauri; it loads the PWA build and starts with only core:default capability permissions.
 - Node 26 does not bundle Corepack; install Corepack 0.37.0 separately with npm before enabling the pnpm shim. The pnpm lockfile has not yet been generated.
@@ -216,3 +216,12 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Root commands: pnpm desktop:dev, pnpm desktop:build.
 - Verification script: tools/verify-phase0.ps1.
 - Do not mark shell build, Windows prerequisites, pnpm lockfile, CI or Phase 0 exit gate complete until actual Windows command output is available.
+
+
+### Essential CI handoff — 2026-12-16
+
+- .github/workflows/ci.yml now covers Ubuntu typecheck, tests, PWA build and formatting, plus Windows Tauri build.
+- Toolchain pins: Node 26.15.0 and pnpm 12.29.0.
+- Initial CI run can create and upload pnpm-lock.yaml when absent; commit that artifact and CI will switch to frozen installs.
+- No workflow run has been observed yet; do not claim CI is green.
+- Remaining Phase 0 blockers: commit the lockfile, obtain a successful essential CI run, and verify the Windows toolchain/build with actual command output.

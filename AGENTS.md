@@ -9,6 +9,7 @@ Before implementation, read:
 - docs/PRD.md
 - docs/ARCHITECTURE.md
 - docs/IMPLEMENTATION_PLAN.md
+- docs/PHASE_0_AUDIT.md
 - docs/MUSIC_THEORY_SPEC.md
 - docs/SONG_DATA_MODEL.md
 - docs/AUDIO_AND_TRANSCRIPTION.md

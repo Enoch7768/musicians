@@ -1,5 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
-import { validateSong, validateSetlist, validateSongCollection } from "@musicians/song-model";
+import {
+  validateSong,
+  validateSetlist,
+  validateSongCollection,
+} from "@musicians/song-model";
 import type { Setlist, SongCollection } from "@musicians/song-model";
 import { IndexedDbSongRepository } from "@musicians/songbook/indexeddb";
 import type { Song, SongId } from "@musicians/song-model";
@@ -11,7 +15,9 @@ import type {
   CollectionRepository,
 } from "@musicians/songbook";
 
-class TauriSongRepository implements SongRepository, SetlistRepository, CollectionRepository {
+class TauriSongRepository
+  implements SongRepository, SetlistRepository, CollectionRepository
+{
   getById(id: SongId): Promise<Song | null> {
     return invoke("get_song", { id });
   }
@@ -57,7 +63,15 @@ class TauriSongRepository implements SongRepository, SetlistRepository, Collecti
 
   saveSetlist(setlist: Setlist): Promise<void> {
     const result = validateSetlist(setlist);
-    if (!result.valid) return Promise.reject(new TypeError("Invalid setlist: " + result.issues.map(issue => issue.path + " (" + issue.code + ")").join(", ")));
+    if (!result.valid)
+      return Promise.reject(
+        new TypeError(
+          "Invalid setlist: " +
+            result.issues
+              .map((issue) => issue.path + " (" + issue.code + ")")
+              .join(", "),
+        ),
+      );
     return invoke("save_setlist", { setlist: result.value });
   }
 
@@ -80,7 +94,15 @@ class TauriSongRepository implements SongRepository, SetlistRepository, Collecti
 
   saveCollection(collection: SongCollection): Promise<void> {
     const result = validateSongCollection(collection);
-    if (!result.valid) return Promise.reject(new TypeError("Invalid collection: " + result.issues.map(issue => issue.path + " (" + issue.code + ")").join(", ")));
+    if (!result.valid)
+      return Promise.reject(
+        new TypeError(
+          "Invalid collection: " +
+            result.issues
+              .map((issue) => issue.path + " (" + issue.code + ")")
+              .join(", "),
+        ),
+      );
     return invoke("save_collection", { collection: result.value });
   }
 
@@ -89,7 +111,11 @@ class TauriSongRepository implements SongRepository, SetlistRepository, Collecti
   }
 
   replaceAllCollections(collections: SongCollection[]): Promise<void> {
-    const values = validateUnique(collections, validateSongCollection, "collection");
+    const values = validateUnique(
+      collections,
+      validateSongCollection,
+      "collection",
+    );
     return invoke("replace_all_collections", { collections: values });
   }
 
@@ -116,18 +142,30 @@ class TauriSongRepository implements SongRepository, SetlistRepository, Collecti
   }
 }
 
-
 function validateUnique<T extends { id: string }>(
   records: T[],
-  validator: (value: unknown) => { valid: true; value: T; issues: [] } | { valid: false; issues: { path: string; code: string }[] },
+  validator: (
+    value: unknown,
+  ) =>
+    | { valid: true; value: T; issues: [] }
+    | { valid: false; issues: { path: string; code: string }[] },
   label: string,
 ): T[] {
-  const values = records.map(record => {
+  const values = records.map((record) => {
     const result = validator(record);
-    if (!result.valid) throw new TypeError("Invalid " + label + ": " + result.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    if (!result.valid)
+      throw new TypeError(
+        "Invalid " +
+          label +
+          ": " +
+          result.issues
+            .map((issue) => issue.path + " (" + issue.code + ")")
+            .join(", "),
+      );
     return result.value;
   });
-  if (new Set(values.map(value => value.id)).size !== values.length) throw new TypeError("Duplicate " + label + " IDs.");
+  if (new Set(values.map((value) => value.id)).size !== values.length)
+    throw new TypeError("Duplicate " + label + " IDs.");
   return values;
 }
 

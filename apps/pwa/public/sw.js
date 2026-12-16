@@ -36,7 +36,10 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.endsWith("/sw.js")) return;
   const isStaticAsset = STATIC_DESTINATIONS.has(request.destination)
-    || /\\.(?:js|css|woff2?)$/i.test(url.pathname);
+    || url.pathname.endsWith(".js")
+    || url.pathname.endsWith(".css")
+    || url.pathname.endsWith(".woff")
+    || url.pathname.endsWith(".woff2");
   if (!isStaticAsset) return;
 
   event.respondWith(

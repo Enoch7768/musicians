@@ -10,7 +10,7 @@ export interface DegreeAnalysis {
   readonly label: string;
 }
 
-function degreeForPitch(pitchClass: PitchClass, tonic: string, scaleType: ScaleType, direction: MelodicMinorDirection) {
+function degreeForPitch(pitchClass: PitchClass, tonic: string, scaleType: ScaleType, direction: MelodicMinorDirection, spelling: string) {
   const scale = getScale(tonic, scaleType, direction);
   const exact = scale.notes.findIndex((note) => note === pitchClass);
   if (exact >= 0) return { degree: exact + 1, accidental: 0 as const };
@@ -19,8 +19,14 @@ function degreeForPitch(pitchClass: PitchClass, tonic: string, scaleType: ScaleT
     if ((note + 1) % 12 === pitchClass) candidates.push({ degree: index + 1, accidental: 1 });
     if ((note + 11) % 12 === pitchClass) candidates.push({ degree: index + 1, accidental: -1 });
   });
-  if (candidates.length !== 1) throw new Error("Pitch cannot be mapped unambiguously to this scale");
-  return candidates[0]!;
+  if (candidates.length === 1) return candidates[0]!;
+  // When a pitch lies between two scale degrees, retain the musician's written
+  // enharmonic choice (D# -> #II, Eb -> bIII) instead of guessing from pitch alone.
+  const parsedSpelling = parseNote(spelling);
+  const preferred = parsedSpelling.accidental < 0 ? -1 : 1;
+  const matching = candidates.find((candidate) => candidate.accidental === preferred);
+  if (matching) return matching;
+  throw new Error("Pitch cannot be mapped unambiguously to this scale");
 }
 
 function qualityMarker(quality: ChordQuality, notation: "roman" | "nashville"): string {
@@ -56,7 +62,7 @@ export function analyzeRomanNumeral(
   direction: MelodicMinorDirection = "ascending",
 ): string {
   const chord = parseChord(chordSymbol);
-  const degree = degreeForPitch(chord.rootPitchClass, tonic, scaleType, direction);
+  const degree = degreeForPitch(chord.rootPitchClass, tonic, scaleType, direction, chord.root);
   const diminished = ["diminished", "halfDiminished7", "diminished7"].includes(chord.quality);
   const minor = ["minor", "minor7", "minorMajor7"].includes(chord.quality);
   const numeral = diminished || minor ? ROMAN[degree.degree - 1]!.toLowerCase() : ROMAN[degree.degree - 1]!;
@@ -79,7 +85,7 @@ export function analyzeNashvilleNumber(
       ? formatPitchClass((parseNote(tonic).pitchClass + 3) % 12)
       : tonic;
   const contextScale: ScaleType = convention === "majorReferential" && scaleType !== "major" ? "major" : scaleType;
-  const degree = degreeForPitch(chord.rootPitchClass, contextTonic, contextScale, direction);
+  const degree = degreeForPitch(chord.rootPitchClass, contextTonic, contextScale, direction, chord.root);
   const accidental = degree.accidental === -1 ? "♭" : degree.accidental === 1 ? "♯" : "";
   const marker = qualityMarker(chord.quality, "nashville");
   return accidental + String(degree.degree) + marker;

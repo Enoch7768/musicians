@@ -23,7 +23,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 ## Engineering foundation
 
 - Node.js **26.15.0** (pinned in `.nvmrc`)
-- pnpm **12.28.0** (pinned in root `package.json`)
+- pnpm **12.29.0** (pinned in root `package.json`)
 - TypeScript **7.0.2**
 - Prettier **3.10.3**
 - Vite **8.4.4** for the PWA build
@@ -105,3 +105,20 @@ The PWA and Tauri shells are scaffolded but have not yet been built in a verifie
 ## Continuous integration
 
 The essential GitHub Actions workflow checks TypeScript, unit tests, the PWA build and formatting on Ubuntu, and builds the Tauri desktop app on Windows. It uses Node 26.15.0 and pnpm 12.29.0. The first run exports a generated lockfile artifact if one is not yet committed; commit that file so later CI installs are frozen and reproducible.
+
+
+## Windows development setup
+
+Install the pinned Node.js release from `.nvmrc`, then install the pinned package manager:
+
+```powershell
+npm install --global pnpm@12.29.0
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm format:check
+pnpm desktop:build
+```
+
+For the complete prerequisite checks and sequential verification run, use [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from Developer PowerShell for Visual Studio. The first successful install generates `pnpm-lock.yaml`; commit it so subsequent installs and CI can use frozen-lockfile mode.

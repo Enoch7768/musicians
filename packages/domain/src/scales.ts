@@ -1,5 +1,24 @@
 import { formatPitchClass, parseNote, type PitchClass } from "./pitch.js";
 
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"] as const;
+const NATURAL_PITCH: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+function spellScaleDegrees(tonic: string, intervals: readonly number[]): readonly string[] {
+  const root = parseNote(tonic);
+  const start = LETTERS.indexOf(root.letter as (typeof LETTERS)[number]);
+  return intervals.map((interval, degree) => {
+    const letter = LETTERS[(start + degree) % 7]!;
+    const target = (root.pitchClass + interval) % 12;
+    const natural = NATURAL_PITCH[letter]!;
+    let accidental = ((target - natural + 12) % 12);
+    if (accidental > 6) accidental -= 12;
+    if (accidental > 2 || accidental < -2) {
+      throw new Error(`Cannot spell scale degree ${degree + 1} of ${tonic} with at most double accidentals`);
+    }
+    return letter + (accidental > 0 ? "#".repeat(accidental) : "b".repeat(-accidental));
+  });
+}
+
 export type ScaleType = "major" | "naturalMinor" | "harmonicMinor" | "melodicMinor";
 export type MelodicMinorDirection = "ascending" | "descending" | "jazz";
 
@@ -16,6 +35,7 @@ export interface ScaleResult {
   readonly type: ScaleType;
   readonly direction: MelodicMinorDirection;
   readonly notes: readonly PitchClass[];
+  readonly noteNames: readonly string[];
 }
 
 export function getScale(
@@ -34,6 +54,7 @@ export function getScale(
     type,
     direction,
     notes,
+    noteNames: spellScaleDegrees(root.spelling, intervals),
   };
 }
 

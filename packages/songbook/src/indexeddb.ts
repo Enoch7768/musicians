@@ -117,8 +117,10 @@ export class IndexedDbSongRepository implements SongRepository {
 
   async list(query: SongListQuery = {}): Promise<SongListPage> {
     const normalized = normalizeQuery(query.query);
+    if (query.limit !== undefined && !Number.isFinite(query.limit)) {
+      throw new Error("Song-list limit must be a finite number.");
+    }
     const limit = Math.min(100, Math.max(1, Math.trunc(query.limit ?? 50)));
-    if (!Number.isFinite(limit)) throw new Error("Song-list limit must be a finite number.");
     const offset = query.cursor ? decodeCursor(query.cursor, normalized) : 0;
     const transaction = this.database.transaction(STORE, "readonly");
     const done = transactionResult(transaction);

@@ -153,6 +153,70 @@ fn is_non_empty_string(value: Option<&str>) -> bool {
     value.map(|text| !text.trim().is_empty()).unwrap_or(false)
 }
 
+fn validate_meter(value: &Value, path: &str) -> Result<(), String> {
+    let numerator = value.get("numerator").and_then(Value::as_u64);
+    let denominator = value.get("denominator").and_then(Value::as_u64);
+    match (numerator, denominator) {
+        (Some(n), Some(d)) if n > 0 && d > 0 && d.is_power_of_two() => Ok(()),
+        _ => Err(format!("{path} requires a positive numerator and a power-of-two denominator.")),
+    }
+}
+
+fn validate_key(value: &Value, path: &str) -> Result<(), String> {
+    if !value.is_object() { return Err(format!("{path} must be an object.")); }
+    if !is_non_empty_string(value.get("tonic").and_then(Value::as_str)) {
+        return Err(format!("{path}.tonic is required."));
+    }
+    if !value.get("mode").and_then(Value::as_str).is_some_and(|v| ["major", "minor"].contains(&v)) {
+        return Err(format!("{path}.mode must be major or minor."));
+    }
+    let scale = value.get("scale").and_then(Value::as_str).ok_or_else(|| format!("{path}.scale is required."))?;
+    if !["major", "natural-minor", "harmonic-minor", "melodic-minor"].contains(&scale) {
+        return Err(format!("{path}.scale is unsupported."));
+    }
+    if let Some(direction) = value.get("melodicMinorDirection") {
+        if !direction.as_str().is_some_and(|v| ["ascending", "descending"].contains(&v)) {
+            return Err(format!("{path}.melodicMinorDirection is invalid."));
+        }
+        if scale != "melodic-minor" {
+            return Err(format!("{path}.melodicMinorDirection only applies to melodic minor."));
+        }
+    }
+    Ok(())
+}
+
+fn validate_iso_timestamp(value: &str) -> bool {
+    let Some((date, time_zone)) = value.split_once('T') else { return false; };
+    let mut date_parts = date.split('-');
+    let (Some(year), Some(month), Some(day), None) = (date_parts.next(), date_parts.next(), date_parts.next(), date_parts.next()) else { return false; };
+    if year.len() != 4 || month.len() != 2 || day.len() != 2 { return false; }
+    let (Ok(year), Ok(month), Ok(day)) = (year.parse::<i32>(), month.parse::<u32>(), day.parse::<u32>()) else { return false; };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month { 1 | 3 | 5 | 7 | 8 | 10 | 12 => 31, 4 | 6 | 9 | 11 => 30, 2 if leap => 29, 2 => 28, _ => return false };
+    if day == 0 || day > days { return false; }
+    let time = time_zone.strip_suffix('Z').or_else(|| {
+        time_zone.rfind(['+', '-']).filter(|i| *i >= 5).map(|i| &time_zone[..i])
+    }).unwrap_or(time_zone);
+    let mut parts = time.split(':');
+    let (Some(hour), Some(minute), second) = (parts.next(), parts.next(), parts.next()) else { return false; };
+    if parts.next().is_some() { return false; }
+    let (Ok(hour), Ok(minute)) = (hour.parse::<u32>(), minute.parse::<u32>()) else { return false; };
+    if hour > 23 || minute > 59 { return false; }
+    if let Some(second) = second {
+        let second = second.split('.').next().unwrap_or("");
+        if second.len() != 2 || !second.chars().all(|c| c.is_ascii_digit()) { return false; }
+        if second.parse::<u32>().map_or(true, |v| v > 59) { return false; }
+    }
+    true
+}
+
+fn validate_tempo(value: &Value, path: &str) -> Result<(), String> {
+    match value.as_f64() {
+        Some(tempo) if tempo.is_finite() && tempo > 0.0 && tempo <= 1000.0 => Ok(()),
+        _ => Err(format!("{path} must be between 0 and 1000 BPM.")),
+    }
+}
+
 fn validate_song_value(song: &Value) -> Result<(), String> {
     let object = song.as_object().ok_or("Song must be an object.")?;
     if object.get("schemaVersion").and_then(Value::as_u64) != Some(1) {
@@ -165,11 +229,15 @@ fn validate_song_value(song: &Value) -> Result<(), String> {
     }
     for field in ["createdAt", "updatedAt"] {
         let value = object.get(field).and_then(Value::as_str).unwrap();
-        if value.len() < 11 || !value.as_bytes().get(4).is_some_and(|v| *v == b'-')
-            || !value.as_bytes().get(7).is_some_and(|v| *v == b'-')
-            || !value.contains('T') || { let time = value.split_once('T').map(|(_, time)| time).unwrap_or(""); !(time.ends_with('Z') || time.contains('+') || time.rfind('-').is_some()) } {
-            return Err(format!("Song field '{field}' must be an ISO timestamp."));
+        if !validate_iso_timestamp(value) {
+            return Err(format!("Song field '{field}' must be a valid ISO timestamp."));
         }
+    }
+    if let Some(key) = object.get("originalKey") { validate_key(key, "originalKey")?; }
+    if let Some(meter) = object.get("meter") { validate_meter(meter, "meter")?; }
+    if let Some(tempo) = object.get("tempoBpm") { validate_tempo(tempo, "tempoBpm")?; }
+    if let Some(capo) = object.get("capo") {
+        if capo.as_u64().is_none_or(|value| value > 24) { return Err("capo must be an integer from 0 to 24.".into()); }
     }
     let verification = ["unreviewed", "needs-review", "reviewed", "verified"];
     if !object.get("verification").and_then(Value::as_str).is_some_and(|v| verification.contains(&v)) {
@@ -194,6 +262,9 @@ fn validate_song_value(song: &Value) -> Result<(), String> {
         if section.get("order").and_then(Value::as_u64).is_none() {
             return Err(format!("{path}.order must be a non-negative integer."));
         }
+        if let Some(key) = section.get("key") { validate_key(key, &format!("{path}.key"))?; }
+        if let Some(meter) = section.get("meter") { validate_meter(meter, &format!("{path}.meter"))?; }
+        if let Some(tempo) = section.get("tempoBpm") { validate_tempo(tempo, &format!("{path}.tempoBpm"))?; }
         let lines = section.get("lines").and_then(Value::as_array).ok_or_else(|| format!("{path}.lines must be an array."))?;
         for (li, line) in lines.iter().enumerate() {
             let line_path = format!("{path}.lines[{li}]");
@@ -442,6 +513,38 @@ mod tests {
         let mut song = sample_song();
         song["sections"][0]["lines"][0]["id"] = json!("section-1");
         assert!(validate_song_value(&song).unwrap_err().contains("Duplicate"));
+    }
+
+    #[test]
+    fn native_boundary_matches_optional_key_meter_tempo_and_capo_rules() {
+        let mut song = sample_song();
+        song["originalKey"] = json!({ "tonic": "C", "mode": "major", "scale": "major" });
+        song["meter"] = json!({ "numerator": 6, "denominator": 8 });
+        song["tempoBpm"] = json!(120);
+        song["capo"] = json!(3);
+        song["sections"][0]["key"] = json!({ "tonic": "A", "mode": "minor", "scale": "melodic-minor", "melodicMinorDirection": "ascending" });
+        song["sections"][0]["meter"] = json!({ "numerator": 3, "denominator": 4 });
+        song["sections"][0]["tempoBpm"] = json!(90);
+        validate_song_value(&song).unwrap();
+
+        song["originalKey"]["mode"] = json!("dorian");
+        assert!(validate_song_value(&song).unwrap_err().contains("originalKey.mode"));
+
+        let mut song = sample_song();
+        song["meter"] = json!({ "numerator": 4, "denominator": 3 });
+        assert!(validate_song_value(&song).unwrap_err().contains("power-of-two"));
+
+        let mut song = sample_song();
+        song["tempoBpm"] = json!(0);
+        assert!(validate_song_value(&song).unwrap_err().contains("tempoBpm"));
+
+        let mut song = sample_song();
+        song["capo"] = json!(25);
+        assert!(validate_song_value(&song).unwrap_err().contains("capo"));
+
+        let mut song = sample_song();
+        song["createdAt"] = json!("2026-02-30T10:00:00.000Z");
+        assert!(validate_song_value(&song).unwrap_err().contains("ISO timestamp"));
     }
 
     #[test]

@@ -5,3 +5,4 @@ export * from "./pitch.js";
 export * from "./scales.js";
 export * from "./chords.js";
 export * from "./analysis.js";
+export * from "./keys.js";

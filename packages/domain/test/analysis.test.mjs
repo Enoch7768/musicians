@@ -43,7 +43,7 @@ test('fixed Do and both movable-Do minor conventions are explicit', () => {
 
 test('chord transposition preserves quality and moves slash bass with root', () => {
   assert.equal(transposeChord('Cmaj7/E', 2).symbol, 'Dmaj7/F♯');
-  assert.equal(transposeChord('Bb7/D', -2, 'flat').symbol, 'Ab7/C');
+  assert.equal(transposeChord('Bb7/D', -2, 'flat').symbol, 'A♭7/C');
   assert.equal(transposeChord('F#m7', 6, 'flat').symbol, 'Cm7');
 });
 
@@ -133,7 +133,9 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(analyzeHarmonicFunction("F#dim7", "C").romanNumeral, "vii°7/V");
   assert.equal(analyzeHarmonicFunction("F#m7b5", "C").romanNumeral, "viiø7/V");
   assert.equal(analyzeHarmonicFunction("Bdim", "C").classification, "diatonic");
-  assert.equal(analyzeHarmonicFunction("Bdim7", "C").classification, "chromatic");
+  assert.equal(analyzeHarmonicFunction("Bdim7", "C").classification, "borrowed");
+  assert.equal(analyzeHarmonicFunction("Bdim7", "C").borrowedFrom, "harmonicMinor");
+  assert.equal(analyzeHarmonicFunction("Bdim7", "C").targetDegree, 7);
 });
 
 

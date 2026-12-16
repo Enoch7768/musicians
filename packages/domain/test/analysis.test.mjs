@@ -30,7 +30,7 @@ test('fixed Do and both movable-Do minor conventions are explicit', () => {
   assert.equal(getSolfege('C#', { system: 'fixedDo' }), 'Di');
   assert.equal(getSolfege('A', { system: 'movableDo', tonic: 'C' }), 'La');
   assert.equal(getSolfege('A', { system: 'movableDo', tonic: 'A', scaleType: 'naturalMinor', minorConvention: 'doBased' }), 'Do');
-  assert.equal(getSolfege('A', { system: 'movableDo', tonic: 'A', scaleType: 'naturalMinor', minorConvention: 'laBased' }), 'Do');
+  assert.equal(getSolfege('A', { system: 'movableDo', tonic: 'A', scaleType: 'naturalMinor', minorConvention: 'laBased' }), 'La');
 });
 
 test('chord transposition preserves quality and moves slash bass with root', () => {

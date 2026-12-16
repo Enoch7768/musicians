@@ -109,7 +109,7 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
     targetDegree: 4,
     borrowedFrom: "naturalMinor",
     borrowedDirection: "ascending",
-    explanation: "The chord matches the seventh-chord on degree 4 of the parallel naturalMinor collection.",
+    explanation: "The chord matches the seventh-chord on degree 4 of the parallel natural minor collection.",
   });
   assert.equal(analyzeHarmonicFunction("Abmaj7", "C").classification, "borrowed");
   const harmonicMinorBorrowing = analyzeHarmonicFunction("Eb+", "C");

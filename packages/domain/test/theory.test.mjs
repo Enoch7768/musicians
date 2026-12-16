@@ -77,3 +77,34 @@ test("diatonic triads derive their quality from each scale variant", async () =>
   );
   assert.equal(getDiatonicTriads("A", "harmonicMinor")[4].quality, "major");
 });
+
+
+test("extended chord symbols derive explicit seventh and extension tones", () => {
+  assert.deepEqual(chordPitchClasses(parseChord("C9")), [0, 2, 4, 7, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("Cmaj9")), [0, 2, 4, 7, 11]);
+  assert.deepEqual(chordPitchClasses(parseChord("Cm11")), [0, 2, 3, 5, 7, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("C6")), [0, 4, 7, 9]);
+  assert.equal(parseChord("Cm9").quality, "minor7");
+  assert.equal(parseChord("Cø7").quality, "halfDiminished7");
+});
+
+test("altered, added and omitted tones are represented without losing the chord root", () => {
+  assert.deepEqual(chordPitchClasses(parseChord("C7b5")), [0, 4, 6, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("C7#5")), [0, 4, 8, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("C7b9#11")), [0, 1, 4, 6, 7, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("Cadd9")), [0, 2, 4, 7]);
+  assert.deepEqual(chordPitchClasses(parseChord("C7omit3")), [0, 7, 10]);
+  assert.deepEqual(chordPitchClasses(parseChord("C7sus4")), [0, 5, 7, 10]);
+});
+
+test("extended slash chords retain an independent bass note", () => {
+  const chord = parseChord("F#m7b5/A");
+  assert.equal(chord.rootPitchClass, parseNote("F#").pitchClass);
+  assert.equal(chord.bassPitchClass, parseNote("A").pitchClass);
+  assert.deepEqual(chordPitchClasses(chord), [0, 4, 6, 9]);
+});
+
+test("unsupported or malformed extension tokens are rejected", () => {
+  assert.throws(() => parseChord("Cmaj14"), /Unsupported chord quality/);
+  assert.throws(() => parseChord("C7banana"), /Unsupported chord quality/);
+});

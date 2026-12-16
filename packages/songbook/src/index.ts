@@ -1,5 +1,9 @@
 import {
   validateSong,
+  validateSetlist,
+  validateSongCollection,
+  type Setlist,
+  type SongCollection,
   type Song,
   type SongId,
   type SongValidationResult,
@@ -66,4 +70,38 @@ export async function removeSong(
   id: SongId,
 ): Promise<boolean> {
   return repository.delete(id);
+}
+
+
+/** Persistence port for performance plans that reference canonical songs by ID. */
+export interface SetlistRepository {
+  getSetlist(id: string): Promise<Setlist | null>;
+  listSetlists(): Promise<Setlist[]>;
+  saveSetlist(setlist: Setlist): Promise<void>;
+  deleteSetlist(id: string): Promise<boolean>;
+  replaceAllSetlists(setlists: Setlist[]): Promise<void>;
+}
+
+/** Persistence port for named groups that reference canonical songs by ID. */
+export interface CollectionRepository {
+  getCollection(id: string): Promise<SongCollection | null>;
+  listCollections(): Promise<SongCollection[]>;
+  saveCollection(collection: SongCollection): Promise<void>;
+  deleteCollection(id: string): Promise<boolean>;
+  replaceAllCollections(collections: SongCollection[]): Promise<void>;
+}
+
+/** Validate records before handing them to an adapter. */
+export async function saveSetlist(repository: SetlistRepository, input: unknown): Promise<Setlist> {
+  const validation = validateSetlist(input);
+  if (!validation.valid) throw new TypeError(validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+  await repository.saveSetlist(validation.value);
+  return validation.value;
+}
+
+export async function saveCollection(repository: CollectionRepository, input: unknown): Promise<SongCollection> {
+  const validation = validateSongCollection(input);
+  if (!validation.valid) throw new TypeError(validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+  await repository.saveCollection(validation.value);
+  return validation.value;
 }

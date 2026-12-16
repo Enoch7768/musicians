@@ -39,6 +39,7 @@ See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and ver
 | Document | Purpose |
 |---|---|
 | [Product requirements](docs/PRD.md) | Scope, users, features, non-goals, acceptance criteria |
+| [Storage and migrations](docs/STORAGE_AND_MIGRATIONS.md) | SQLite/IndexedDB strategy, repository contract and backup safety |
 | [Architecture](docs/ARCHITECTURE.md) | Applications, packages, runtime boundaries, storage |
 | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Phases, dependencies, milestones, exit gates |
 | [Music theory specification](docs/MUSIC_THEORY_SPEC.md) | Keys, scales, chords, notation, transposition rules |

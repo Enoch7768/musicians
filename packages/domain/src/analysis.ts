@@ -216,14 +216,19 @@ export function analyzeHarmonicFunction(
   // common modal interchange without claiming every chromatic chord is borrowed.
   const parallelType: ScaleType = scaleType === "major" ? "naturalMinor" : "major";
   const parallelTriads = getDiatonicTriads(tonic, parallelType);
-  const matchingParallel = parallelTriads.find((triad) =>
+  const parallelSevenths = getDiatonicSeventhChords(tonic, parallelType);
+  const matchingParallelTriad = parallelTriads.find((triad) =>
     triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  if (matchingParallel) {
+  const matchingParallelSeventh = parallelSevenths.find((seventh) =>
+    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+  const borrowedDegree = matchingParallelSeventh?.degree ?? matchingParallelTriad?.degree;
+  if (borrowedDegree !== undefined) {
+    const chordLevel = matchingParallelSeventh ? "seventh-chord" : "triad";
     return {
       romanNumeral,
       classification: "borrowed",
-      targetDegree: matchingParallel.degree,
-      explanation: `The chord matches degree ${matchingParallel.degree} of the parallel ${parallelType === "major" ? "major" : "minor"} collection.`,
+      targetDegree: borrowedDegree,
+      explanation: `The chord matches the ${chordLevel} on degree ${borrowedDegree} of the parallel ${parallelType === "major" ? "major" : "minor"} collection.`,
     };
   }
 

@@ -144,7 +144,6 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] PWA install/release guide.
 - [ ] Release test report and known limitations.
 
-
 ### 2026-12-16 — Phase 2 canonical song model foundation
 
 - Added `@musicians/song-model` with schema-v1 records for songs, sections, lyric lines, chord events, keys, meter and source provenance.
@@ -152,12 +151,10 @@ A task is complete only when the relevant code/configuration exists and required
 - Added six Node test cases covering valid Unicode anchors and invalid IDs, anchors, confidence, schema/meter and timestamps. **Not executed** because this environment has no pnpm and only Node 22.16.0; the workspace requires Node 26.15.0 and pnpm 12.29.0.
 - This is the canonical model/validation slice only. Persistence adapters, migrations, repository contracts and import/export remain open.
 
-
 ### 2026-12-16 — Phase 2 persistence and migration contract
 
 - Added `docs/STORAGE_AND_MIGRATIONS.md` defining separate portable song-schema and physical storage versions, SQLite migration checksums/transactions, IndexedDB upgrade behavior, a shared repository contract, contract-test cases and safe backup/import requirements.
 - This is an implementation specification, not a claim that SQLite, IndexedDB or backup adapters exist.
-
 
 ### 2026-12-16 — Phase 2 repository boundary
 
@@ -252,7 +249,6 @@ A task is complete only when the relevant code/configuration exists and required
 
 Phase 0 remains open until the outstanding environment and build checks are completed.
 
-
 ### 2026-12-16 — Phase 0 application shells
 
 - Selected framework-free TypeScript + DOM with Vite 8.4.4; rationale and boundaries recorded as D-013.
@@ -261,12 +257,10 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added root desktop:dev and desktop:build commands plus tools/verify-phase0.ps1.
 - Source/configuration presence verified through the GitHub tree. No install, lockfile generation, TypeScript check, unit test, PWA build, formatting check or Windows Tauri build has run. This environment has Node 22.16.0, no pnpm/Rust, and cannot resolve the npm registry. Phase 0 remains open pending the Windows verification script and lockfile.
 
-
 ### 2026-12-16 — Phase 0 isolated PWA smoke checks
 
 - The PWA manifest/service-worker assertions were exercised in an isolated Node 22.16.0 harness: 3 tests passed, 0 failed; the service-worker JavaScript syntax check also passed.
 - This isolated check covers manifest fields, same-origin static-asset caching, navigation fallback, audio/video exclusion and cache namespace isolation. It is not a substitute for the pinned Node 26.15.0 + pnpm workspace test/build run.
-
 
 ### 2026-12-16 — Essential CI workflow added
 
@@ -275,7 +269,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Removed the separate bootstrap workflow to avoid duplicate CI.
 - Updated packageManager, engines.pnpm, and the PowerShell verifier to pnpm 12.29.0, the latest stable release checked on 2026-12-16.
 - Workflow source is committed. GitHub has not reported a run for the latest commits in this session, so CI is not yet verified. No lockfile or build/test success is claimed.
-
 
 ### 2026-12-16 — Phase 2 local persistence implementation
 

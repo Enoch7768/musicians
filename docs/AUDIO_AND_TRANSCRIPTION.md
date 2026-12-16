@@ -3,6 +3,7 @@
 ## 1. Product promise
 
 Audio analysis assists musicians; it does not guarantee perfect transcription. The app must distinguish:
+
 - Speech/lyric transcription.
 - Sung-word alignment.
 - Musical pitch and note analysis.
@@ -16,6 +17,7 @@ These are separate problems and must not be collapsed into one "AI transcription
 ## 2. Processing modes
 
 ### Local-only mode
+
 - File validation and metadata.
 - Waveform and playback.
 - Pitch/onset/tempo analysis.
@@ -23,6 +25,7 @@ These are separate problems and must not be collapsed into one "AI transcription
 - No network upload.
 
 ### Groq-assisted mode
+
 - Explicitly disclose that the selected audio/transcript payload is sent to Groq.
 - Select an available transcription model based on current provider docs and account access.
 - Request verbose timestamp output where supported.
@@ -50,6 +53,7 @@ These are separate problems and must not be collapsed into one "AI transcription
 Chord recognition must use an actual audio-analysis/model pipeline. An LLM may explain or help structure results but must not fabricate chord labels from lyrics or song title.
 
 Challenges include:
+
 - Bass note and inversion ambiguity.
 - Distorted guitar harmonics.
 - Dense arrangements and overlapping instruments.
@@ -63,6 +67,7 @@ Represent multiple candidates when evidence is ambiguous. Include time ranges, c
 ## 5. Lyric synchronization
 
 Word-level timestamps are an initial alignment aid only. Singing differs from speech:
+
 - One syllable may span multiple notes.
 - A word may be melismatic.
 - Words can overlap accompaniment and reverberation.
@@ -74,6 +79,7 @@ Provide waveform playback, line/word correction, manual timing handles and a mov
 ## 6. Groq reliability and rate limits
 
 The adapter must:
+
 - Read rate-limit and retry metadata from responses when available.
 - Handle HTTP 429 without tight retry loops.
 - Honor Retry-After/reset information where present.
@@ -90,6 +96,7 @@ Provider model IDs, accepted formats, maximum file sizes, duration constraints, 
 ## 7. Accuracy evaluation
 
 Build a consented, licensed test corpus covering:
+
 - Solo voice, choir, acoustic guitar, electric guitar, piano, bass and full band.
 - Studio and live recordings.
 - Multiple genres and languages relevant to intended users.
@@ -97,6 +104,7 @@ Build a consented, licensed test corpus covering:
 - Clean and noisy recordings.
 
 Measure separately:
+
 - Word error rate for lyrics.
 - Timestamp error for words and chord onsets.
 - Chord frame/segment accuracy.

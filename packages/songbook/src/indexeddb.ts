@@ -27,7 +27,8 @@ function decodeCursor(cursor: string, query: string): number {
     throw new Error("Invalid song-list cursor.");
   }
   if (
-    typeof value !== "object" || value === null ||
+    typeof value !== "object" ||
+    value === null ||
     (value as CursorState).version !== 1 ||
     (value as CursorState).query !== query ||
     !Number.isSafeInteger((value as CursorState).offset) ||
@@ -41,15 +42,18 @@ function decodeCursor(cursor: string, query: string): number {
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed."));
+    request.onerror = () =>
+      reject(request.error ?? new Error("IndexedDB request failed."));
   });
 }
 
 function transactionResult(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB transaction aborted."));
-    transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB transaction failed."));
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction aborted."));
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error("IndexedDB transaction failed."));
   });
 }
 
@@ -62,13 +66,15 @@ export class IndexedDbSongRepository implements SongRepository {
   private constructor(private readonly database: IDBDatabase) {}
 
   static async open(
-    options: { name?: string; version?: number; factory?: IDBFactory } = {}
+    options: { name?: string; version?: number; factory?: IDBFactory } = {},
   ): Promise<IndexedDbSongRepository> {
     const factory = options.factory ?? globalThis.indexedDB;
-    if (!factory) throw new Error("IndexedDB is unavailable in this environment.");
+    if (!factory)
+      throw new Error("IndexedDB is unavailable in this environment.");
     const name = options.name ?? DEFAULT_DATABASE;
     const version = options.version ?? DEFAULT_VERSION;
-    if (!Number.isSafeInteger(version) || version < 1) throw new Error("IndexedDB version must be a positive integer.");
+    if (!Number.isSafeInteger(version) || version < 1)
+      throw new Error("IndexedDB version must be a positive integer.");
 
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = factory.open(name, version);
@@ -78,19 +84,27 @@ export class IndexedDbSongRepository implements SongRepository {
         const store = db.objectStoreNames.contains(STORE)
           ? request.transaction!.objectStore(STORE)
           : db.createObjectStore(STORE, { keyPath: "id" });
-        if (!store.indexNames.contains("title")) store.createIndex("title", "title", { unique: false });
-        if (!store.indexNames.contains("updatedAt")) store.createIndex("updatedAt", "updatedAt", { unique: false });
+        if (!store.indexNames.contains("title"))
+          store.createIndex("title", "title", { unique: false });
+        if (!store.indexNames.contains("updatedAt"))
+          store.createIndex("updatedAt", "updatedAt", { unique: false });
       };
       request.onblocked = () => {
         if (!settled) {
           settled = true;
-          reject(new Error("IndexedDB upgrade is blocked by another open Musician's Notebook tab. Close older tabs and retry."));
+          reject(
+            new Error(
+              "IndexedDB upgrade is blocked by another open Musician's Notebook tab. Close older tabs and retry.",
+            ),
+          );
         }
       };
       request.onerror = () => {
         if (!settled) {
           settled = true;
-          reject(request.error ?? new Error("Could not open the song library."));
+          reject(
+            request.error ?? new Error("Could not open the song library."),
+          );
         }
       };
       request.onsuccess = () => {
@@ -110,7 +124,9 @@ export class IndexedDbSongRepository implements SongRepository {
   async getById(id: SongId): Promise<Song | null> {
     const transaction = this.database.transaction(STORE, "readonly");
     const done = transactionResult(transaction);
-    const value = await requestResult<Song | undefined>(transaction.objectStore(STORE).get(id));
+    const value = await requestResult<Song | undefined>(
+      transaction.objectStore(STORE).get(id),
+    );
     await done;
     return value ?? null;
   }
@@ -124,30 +140,52 @@ export class IndexedDbSongRepository implements SongRepository {
     const offset = query.cursor ? decodeCursor(query.cursor, normalized) : 0;
     const transaction = this.database.transaction(STORE, "readonly");
     const done = transactionResult(transaction);
-    const all = await requestResult<Song[]>(transaction.objectStore(STORE).getAll());
+    const all = await requestResult<Song[]>(
+      transaction.objectStore(STORE).getAll(),
+    );
     await done;
 
     const matches = all
-      .filter((song) => !normalized || [song.title, ...song.artists].some((value) => normalizeQuery(value).includes(normalized)))
+      .filter(
+        (song) =>
+          !normalized ||
+          [song.title, ...song.artists].some((value) =>
+            normalizeQuery(value).includes(normalized),
+          ),
+      )
       .sort((a, b) => {
         const left = normalizeQuery(a.title);
         const right = normalizeQuery(b.title);
-        return (left < right ? -1 : left > right ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        return (
+          (left < right ? -1 : left > right ? 1 : 0) ||
+          (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+        );
       });
     const items = matches.slice(offset, offset + limit);
     const nextOffset = offset + items.length;
     return {
       items,
       ...(nextOffset < matches.length
-        ? { nextCursor: encodeCursor({ version: 1, query: normalized, offset: nextOffset }) }
-        : {})
+        ? {
+            nextCursor: encodeCursor({
+              version: 1,
+              query: normalized,
+              offset: nextOffset,
+            }),
+          }
+        : {}),
     };
   }
 
   async save(song: Song): Promise<void> {
     const validation = validateSong(song);
     if (!validation.valid) {
-      throw new TypeError("Refusing to persist an invalid song aggregate: " + validation.issues.map((issue) => issue.path + " (" + issue.code + ")").join(", "));
+      throw new TypeError(
+        "Refusing to persist an invalid song aggregate: " +
+          validation.issues
+            .map((issue) => issue.path + " (" + issue.code + ")")
+            .join(", "),
+      );
     }
     const transaction = this.database.transaction(STORE, "readwrite");
     const done = transactionResult(transaction);
@@ -168,7 +206,9 @@ export class IndexedDbSongRepository implements SongRepository {
   async count(): Promise<number> {
     const transaction = this.database.transaction(STORE, "readonly");
     const done = transactionResult(transaction);
-    const count = await requestResult<number>(transaction.objectStore(STORE).count());
+    const count = await requestResult<number>(
+      transaction.objectStore(STORE).count(),
+    );
     await done;
     return count;
   }

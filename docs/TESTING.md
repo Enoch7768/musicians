@@ -12,6 +12,7 @@
 ## 2. Essential CI
 
 Every pull request should run:
+
 1. Dependency install using committed lockfile.
 2. Formatting check.
 3. Typecheck.
@@ -49,6 +50,7 @@ Do not add unrelated scheduled jobs, redundant matrix combinations, or live prov
 ## 5. Repository contract tests
 
 Run the same contract suite against SQLite and IndexedDB:
+
 - Create/read/update/delete.
 - Ordering and search.
 - Transactions.
@@ -60,6 +62,7 @@ Run the same contract suite against SQLite and IndexedDB:
 ## 6. Groq contract tests
 
 Use mocked HTTP responses; normal CI must not consume a live Groq quota.
+
 - Success and malformed response.
 - Invalid/missing key.
 - 401/403.
@@ -110,6 +113,7 @@ Report algorithmic limits and measured errors; do not assert universal perfect r
 ## 10. Release evidence
 
 A release candidate needs a test report with:
+
 - Commit SHA and build environment.
 - Exact commands executed.
 - Pass/fail/skip counts.
@@ -118,10 +122,10 @@ A release candidate needs a test report with:
 - Audio evaluation metrics and corpus version.
 - Security/dependency audit result.
 
-
 ## 11. Initial workspace commands
 
 The root package currently exposes:
+
 - `pnpm typecheck`
 - `pnpm test`
 - `pnpm build`
@@ -129,11 +133,9 @@ The root package currently exposes:
 
 The domain package has a Node test-runner smoke test. These commands and the test source are scaffolding only: the dependency lockfile has not yet been generated and none of these commands has been executed as part of the repository bootstrap. Do not report them as passing until run on a real checkout with the pinned toolchain. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
 
-
 ## Property-style domain tests
 
 The analysis suite includes round-trip checks across integer semitone offsets -12 through +12. Chord transposition checks root, slash bass and chord interval structure; key transposition checks tonic, scale type and melodic-minor direction. These checks should be run with the standard workspace test command and expanded as additional invariants are implemented. Do not treat committed test source as passing evidence.
-
 
 ## Phase 0 workspace and shell checks
 

@@ -14,6 +14,7 @@ This document defines the canonical, versionable song representation. Implementa
 ## 2. Core entities
 
 ### Song
+
 - id
 - title
 - artists (zero or more)
@@ -28,6 +29,7 @@ This document defines the canonical, versionable song representation. Implementa
 - createdAt, updatedAt, schemaVersion
 
 ### Section
+
 - id, songId, type (intro, verse, pre-chorus, chorus, bridge, instrumental, outro, custom)
 - title/label
 - order
@@ -35,12 +37,14 @@ This document defines the canonical, versionable song representation. Implementa
 - lines/events
 
 ### LyricLine
+
 - id, sectionId, text
 - ordered chord anchors
 - optional word tokens and alignment records
 - optional line-level timing
 
 ### ChordEvent
+
 - id
 - anchor: character offset or token ID, with explicit offset convention
 - chord structure: root, quality, intervals/extensions, alterations, optional bass
@@ -50,11 +54,13 @@ This document defines the canonical, versionable song representation. Implementa
 - review state
 
 ### AudioAsset
+
 - id, local relative storage key, media type, byte length, duration, checksum
 - source metadata and user consent/network processing history
 - never store an arbitrary external path as a trusted path
 
 ### SourceRecord
+
 - provider/source name
 - canonical URL
 - source type (chart, metadata, user upload, recording)
@@ -65,6 +71,7 @@ This document defines the canonical, versionable song representation. Implementa
 - user review status
 
 ### Setlist and SetlistEntry
+
 - setlist id, title, order
 - song id
 - per-performance key, notation preferences, capo/tuning, tempo override, notes
@@ -83,6 +90,7 @@ A chord anchor identifies a location in lyric text, not a screen coordinate. Def
 ## 5. Verification states
 
 Suggested states:
+
 - unreviewed: newly imported or inferred.
 - needs-review: conflicts, low confidence, unsupported symbol or alignment issue.
 - reviewed: musician has inspected and accepted.
@@ -93,6 +101,7 @@ A result cannot become verified solely because an AI model returned it.
 ## 6. Canonical JSON interchange
 
 The backup format must include:
+
 - manifest with format name, version, creation time and app version.
 - songs, sections, lines, chord events, setlists and preferences.
 - optional audio/artwork payloads referenced by safe relative paths.

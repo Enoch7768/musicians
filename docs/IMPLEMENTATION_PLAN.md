@@ -7,6 +7,7 @@ This is the authoritative build sequence. Do not skip foundational gates or mark
 **Goal:** Establish a reproducible, secure, testable workspace before product implementation.
 
 Tasks:
+
 1. Confirm default branch, repository permissions, Node/package manager, Tauri prerequisites, Rust toolchain and Windows build target.
 2. Select and pin compatible stable versions; commit lockfiles.
 3. Create monorepo workspace and package boundaries from ARCHITECTURE.md.
@@ -25,6 +26,7 @@ Exit gate: committed lockfile; clean install, typecheck, format check, unit test
 **Goal:** Correct deterministic theory before UI or AI.
 
 Tasks:
+
 1. Pitch class, enharmonic spelling and interval primitives.
 2. Major and natural/harmonic/melodic minor scales.
 3. Diatonic triads and seventh chords.
@@ -48,6 +50,7 @@ The deterministic domain package now includes pitch and spelling, four scale con
 Storage versioning, SQLite/IndexedDB migration rules, repository behavior and import safety are specified in [STORAGE_AND_MIGRATIONS.md](STORAGE_AND_MIGRATIONS.md). Initial SQLite and IndexedDB adapters, native command routing and reusable repository tests are now implemented; their full CI/platform verification remains open.
 
 Tasks:
+
 1. Finalize schema and migration strategy.
 2. Implement SQLite and IndexedDB repository adapters.
 3. Shared repository contract tests.
@@ -61,6 +64,7 @@ Exit gate: create/edit/close/reopen/export/import a song without data loss on bo
 ## Phase 3 — Song editor and notation views
 
 Tasks:
+
 1. Build song editor with structured sections and lines.
 2. Place chords at character/token anchors.
 3. Render chord names and selected number systems.
@@ -74,6 +78,7 @@ Exit gate: edit chord placement, change key/system, save, reopen and confirm can
 ## Phase 4 — Song discovery and chart import
 
 Tasks:
+
 1. Select compliant search providers and document terms.
 2. Implement provider adapter and normalized result model.
 3. Search title, artist, album and lyric phrase where provider permits.
@@ -87,6 +92,7 @@ Exit gate: imported content has traceable provenance, no prohibited scraping, an
 ## Phase 5 — Audio analysis and transcription
 
 Tasks:
+
 1. Audio file validation, decode, waveform and metadata.
 2. Local pitch/onset/tempo feature extraction.
 3. Chord hypothesis engine with confidence and alternatives.
@@ -102,6 +108,7 @@ Exit gate: representative audio corpus is evaluated; limitations and metrics are
 ## Phase 6 — Tuner, metronome and performance
 
 Tasks:
+
 1. Microphone permission and audio input lifecycle.
 2. Pitch detector validated for guitar and bass frequency ranges.
 3. String profiles and custom tunings.
@@ -116,6 +123,7 @@ Exit gate: tuner validated against reference signals and physical instruments; m
 ## Phase 7 — Polish, accessibility and release
 
 Tasks:
+
 1. Finalize distinctive dark/light design system.
 2. Responsive desktop/tablet/mobile layouts.
 3. Keyboard navigation, screen-reader labels and contrast audit.
@@ -140,13 +148,11 @@ Exit gate: release checklist in TESTING.md passes; no critical/high security fin
 
 If an agent proposes a change to confirmed product decisions, it must document the reason and ask for approval before implementing it. Update DECISIONS.md and related specs when a decision is approved.
 
-
 ## Phase 0 execution update — 2026-12-16
 
 Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
 
 Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; successful essential CI. Phase 0 remains open.
-
 
 ### Phase 1 implementation update — diatonic triads
 
@@ -156,38 +162,31 @@ A deterministic triad builder now stacks thirds from the selected scale, so natu
 
 Added the first deterministic APIs for Roman numerals, Nashville number analysis with selectable minor convention, fixed/movable Do solfege, and structure-preserving chord transposition (including slash bass). Tests cover representative diatonic/chromatic cases and both notation conventions, but have not been run. Full key-aware spelling, extended chord grammar and modulation are still pending.
 
-
 ### Phase 1 implementation update — diatonic seventh chords
 
 Added scale-derived seventh-chord generation. The implementation stacks thirds from each selected scale and classifies the resulting interval signature, including the less-common augmented-major seventh and minor-major seventh families. Test source now checks all seven degrees in major, natural minor, harmonic minor and melodic minor. Tests remain unexecuted.
-
 
 ### Phase 1 implementation update — extended chord grammar
 
 The parser now handles a practical, explicitly bounded subset of common extended and altered chord symbols, retaining root/bass distinction and suffix serialization. Added interval-level tests for compound extensions, alterations, add/omit modifiers and malformed symbols. These tests remain unexecuted. The full grammar and spelling-aware chord-tone model remain open.
 
-
 ### Phase 1 implementation update — key context
 
 Added deterministic key/progression transposition and explicit section-level key-change tracking. The implementation preserves mode and melodic-minor direction, applies a shared spelling preference to key/chords, and validates unique section identifiers. It reports declared key changes only; automatic harmonic modulation detection and diatonic spelling are still open. Test source is committed but unexecuted.
-
 
 ### Phase 1 implementation update — diatonic spelling
 
 Scale results now include key-aware note names in addition to pitch classes. The spelling follows the expected letter sequence and computes accidentals for each degree, including sharp/flat major keys and harmonic/melodic minor raised degrees. Also corrected minor-prefix parsing and an obsolete test expectation for C13. Added tests are committed but unexecuted.
 
-
 ### Phase 1 implementation update — chord spelling and harmonic function
 
 Added spellChordTones to preserve written root spelling and interval intent for altered and compound chord tones. Added analyzeHarmonicFunction for bounded deterministic classification of diatonic harmony, secondary dominants, parallel-mode borrowed triads and chromatic chords. It is intentionally not a complete functional-harmony or modulation engine. Test source is committed but unexecuted.
-
 
 ### Phase 0 application-shell update — 2026-12-16
 
 Selected framework-free TypeScript + DOM with Vite 8.4.4, a small explicit PWA service worker, and Tauri 2.13.1 for the Windows wrapper. Both shells now have source/configuration scaffolds and root development/build commands. The service worker intentionally excludes audio uploads and provider traffic.
 
 The shell scaffolds are committed but not built in the target environment. The available execution environment has Node 22.16.0 (the project requires 26.15.0), no pnpm, no Rust toolchain, and cannot resolve registry.npmjs.org. Therefore it cannot generate a trustworthy lockfile or run project commands. Run tools/verify-phase0.ps1 on the target Windows machine and commit pnpm-lock.yaml. Essential CI is already configured; a successful run and Windows verification are still required. Phase 0 remains open.
-
 
 ### Essential CI implementation — 2026-12-16
 

@@ -53,6 +53,7 @@ The UI decision is recorded in D-013: framework-free TypeScript + DOM, with nati
 ## 4. Runtime applications
 
 ### Windows desktop
+
 - Tauri shell with narrowly scoped capabilities.
 - SQLite database and app-managed local file directory.
 - Native secure credential storage for Groq key where supported.
@@ -61,6 +62,7 @@ The UI decision is recorded in D-013: framework-free TypeScript + DOM, with nati
 - Local export/import and file access with explicit user selection.
 
 ### Mobile/tablet PWA
+
 - Installable manifest and service worker.
 - IndexedDB for songbook records and metadata.
 - Browser-managed local audio/file access; support varies by browser and OS.
@@ -71,6 +73,7 @@ The UI decision is recorded in D-013: framework-free TypeScript + DOM, with nati
 ## 5. Persistence ports
 
 The initial SongRepository interface and adapters are now present. Keep repository interfaces separate from application code:
+
 - SongRepository (initial SQLite and IndexedDB adapters implemented; runtime verification pending)
 - SetlistRepository
 - PreferencesRepository
@@ -89,6 +92,7 @@ PWA data belongs in IndexedDB and browser-managed storage. Explain that browser 
 ## 7. Audio pipeline
 
 Use bounded, cancellable jobs:
+
 1. Validate file type, size, duration and decode support.
 2. Decode and inspect sample rate/channels.
 3. Convert to analysis representation without overwriting source.
@@ -103,6 +107,7 @@ Long tasks must not block UI rendering. Use workers where supported, with fallba
 ## 8. Groq boundary
 
 Define a provider interface for transcription. Groq implementation owns:
+
 - Endpoint/model configuration.
 - Authentication.
 - Upload sizing and supported formats.
@@ -123,6 +128,7 @@ Do not implement unauthorized scraping or download copyrighted charts/lyrics fro
 ## 10. Backup format
 
 Use a versioned archive containing a manifest, structured song data, preferences, optional media, and integrity hashes. Import must:
+
 - Validate manifest and schema version.
 - Reject path traversal, symlinks, oversized entries and decompression bombs.
 - Verify checksums.
@@ -144,10 +150,10 @@ No analytics by default. Diagnostics must be local and opt-in for export. Logs m
 - Audio jobs are cancellable and bounded.
 - Backup round trips preserve canonical data and relationships.
 
-
 ## 13. Phase 0 workspace and application shells (2026-12-16)
 
 The repository now contains:
+
 - Root pnpm workspace with apps/* and packages/*.
 - Node.js 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3 pins.
 - A framework-free TypeScript + DOM PWA surface bundled by Vite 8.4.4.
@@ -156,7 +162,6 @@ The repository now contains:
 - A framework-independent @musicians/domain package.
 
 These are initial application shells, not finished product features. SQLite, IndexedDB, audio processing, credential storage and installer bundling remain later work. The pnpm lockfile and actual install/build/Windows verification remain mandatory before Phase 0 can close. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
-
 
 ## 14. Storage and migration implementation contract
 

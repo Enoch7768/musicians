@@ -7,6 +7,7 @@ assignees: ""
 ---
 
 ## Musician workflow
+
 What are you trying to do?
 
 ## Current limitation
@@ -16,5 +17,6 @@ What are you trying to do?
 ## Instruments / platforms affected
 
 ## Acceptance criteria
+
 - [ ]
 - [ ]

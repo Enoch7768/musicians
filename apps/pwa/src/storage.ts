@@ -1,12 +1,10 @@
 import { invoke } from "@tauri-apps/api/core";
-import {
-  IndexedDbSongRepository
-} from "@musicians/songbook/indexeddb";
+import { IndexedDbSongRepository } from "@musicians/songbook/indexeddb";
 import type { Song, SongId } from "@musicians/song-model";
 import type {
   SongListPage,
   SongListQuery,
-  SongRepository
+  SongRepository,
 } from "@musicians/songbook";
 
 class TauriSongRepository implements SongRepository {
@@ -18,7 +16,7 @@ class TauriSongRepository implements SongRepository {
     return invoke("list_songs", {
       query: query.query ?? null,
       limit: query.limit ?? null,
-      cursor: query.cursor ?? null
+      cursor: query.cursor ?? null,
     });
   }
 
@@ -38,11 +36,13 @@ class TauriSongRepository implements SongRepository {
 let browserRepository: IndexedDbSongRepository | undefined;
 
 /** Select the native SQLite store in Tauri and IndexedDB in a normal browser. */
-export async function openSongLibrary(isDesktop = false): Promise<SongRepository> {
+export async function openSongLibrary(
+  isDesktop = false,
+): Promise<SongRepository> {
   if (isDesktop) return new TauriSongRepository();
   browserRepository ??= await IndexedDbSongRepository.open({
     name: "musicians-notebook-pwa",
-    version: 1
+    version: 1,
   });
   return browserRepository;
 }

@@ -5,36 +5,68 @@ import { validateSong } from "@musicians/song-model";
 import { registerSongRepositoryContract } from "./repository-contract.mjs";
 
 const makeSong = (id = "song-1", title = "Example", artists = []) => ({
-  schemaVersion: 1, id, title, artists, sections: [], sources: [],
+  schemaVersion: 1,
+  id,
+  title,
+  artists,
+  sections: [],
+  sources: [],
   verification: "unreviewed",
   createdAt: "2026-12-16T10:00:00.000Z",
-  updatedAt: "2026-12-16T10:00:00.000Z"
+  updatedAt: "2026-12-16T10:00:00.000Z",
 });
 
 function memoryRepository() {
   const songs = new Map();
   let failSave = false;
   return {
-    async getById(id) { const value = songs.get(id); return value ? structuredClone(value) : null; },
+    async getById(id) {
+      const value = songs.get(id);
+      return value ? structuredClone(value) : null;
+    },
     async list(options = {}) {
       const query = (options.query ?? "").trim().toLocaleLowerCase();
       const matching = [...songs.values()]
-        .filter((song) => !query || [song.title, ...song.artists].some((value) => value.toLocaleLowerCase().includes(query)))
-        .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+        .filter(
+          (song) =>
+            !query ||
+            [song.title, ...song.artists].some((value) =>
+              value.toLocaleLowerCase().includes(query),
+            ),
+        )
+        .sort(
+          (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
+        );
       const limit = Math.min(100, Math.max(1, options.limit ?? 50));
       const offset = options.cursor ? Number(options.cursor) : 0;
-      const items = matching.slice(offset, offset + limit).map((song) => structuredClone(song));
-      return { items, ...(offset + limit < matching.length ? { nextCursor: String(offset + limit) } : {}) };
+      const items = matching
+        .slice(offset, offset + limit)
+        .map((song) => structuredClone(song));
+      return {
+        items,
+        ...(offset + limit < matching.length
+          ? { nextCursor: String(offset + limit) }
+          : {}),
+      };
     },
     async save(song) {
-      if (failSave) { failSave = false; throw new Error("Injected write failure"); }
+      if (failSave) {
+        failSave = false;
+        throw new Error("Injected write failure");
+      }
       const validation = validateSong(song);
       if (!validation.valid) throw new TypeError("Invalid song aggregate.");
       songs.set(song.id, structuredClone(validation.value));
     },
-    async delete(id) { return songs.delete(id); },
-    async count() { return songs.size; },
-    failNextSave() { failSave = true; }
+    async delete(id) {
+      return songs.delete(id);
+    },
+    async count() {
+      return songs.size;
+    },
+    failNextSave() {
+      failSave = true;
+    },
   };
 }
 

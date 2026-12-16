@@ -21,6 +21,7 @@ There are two independent version numbers:
 Never use a database migration number as a song document schema version.
 
 A song schema change must:
+
 - Add or update an explicit migration from each supported prior version.
 - Preserve unknown optional metadata where safe; reject unknown required semantics.
 - Validate the migrated result using the current `validateSong` function.
@@ -54,6 +55,7 @@ The initial SQLite migration currently creates songs, sections, lyric lines, cho
 ## 5. Repository contract
 
 The shared contract should expose asynchronous operations:
+
 - `getById(id)`
 - `list({ query, limit, cursor })`
 - `save(song)` (create or replace one complete validated aggregate)
@@ -63,6 +65,7 @@ The shared contract should expose asynchronous operations:
 A successful `save` is atomic for the complete song aggregate. A failed save must leave the prior aggregate readable. Implement optimistic concurrency only when a concrete multi-tab or multi-window conflict policy is agreed; do not silently use last-write-wins for conflicting edits.
 
 The reusable Node contract suite currently covers:
+
 - Create, read, update and delete.
 - Duplicate IDs and validation failures.
 - Stable section/line/chord ordering.
@@ -74,12 +77,14 @@ The reusable Node contract suite currently covers:
 ## 6. Backup and restore boundary
 
 Backup is not a raw database dump. It is a versioned interchange document containing:
+
 - Format identifier, format version, app version and creation timestamp.
 - Canonical songs and setlists.
 - Optional user preferences.
 - Optional media entries referenced by safe relative paths, with declared byte lengths and SHA-256 checksums.
 
 Before import changes the library:
+
 1. Enforce archive and uncompressed-size limits.
 2. Reject absolute paths, traversal segments, symlinks and duplicate archive paths.
 3. Validate manifest and supported format/schema versions.

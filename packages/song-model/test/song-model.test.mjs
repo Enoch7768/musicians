@@ -9,20 +9,32 @@ const validSong = () => ({
   artists: ["Composer"],
   originalKey: { tonic: "C", mode: "major", scale: "major" },
   meter: { numerator: 4, denominator: 4 },
-  sections: [{
-    id: "section-1", kind: "verse", order: 0,
-    lines: [{
-      id: "line-1", text: "Hello 🌍",
-      chords: [{
-        id: "chord-1", symbol: "C", anchor: { kind: "character", offset: 6 },
-        provenance: "manual", verification: "unreviewed"
-      }]
-    }]
-  }],
+  sections: [
+    {
+      id: "section-1",
+      kind: "verse",
+      order: 0,
+      lines: [
+        {
+          id: "line-1",
+          text: "Hello 🌍",
+          chords: [
+            {
+              id: "chord-1",
+              symbol: "C",
+              anchor: { kind: "character", offset: 6 },
+              provenance: "manual",
+              verification: "unreviewed",
+            },
+          ],
+        },
+      ],
+    },
+  ],
   sources: [],
   verification: "unreviewed",
   createdAt: "2026-12-16T10:00:00.000Z",
-  updatedAt: "2026-12-16T10:00:00.000Z"
+  updatedAt: "2026-12-16T10:00:00.000Z",
 });
 
 test("accepts a canonical song with Unicode code-point anchors", () => {
@@ -43,7 +55,9 @@ test("rejects chord anchors beyond Unicode code-point line length", () => {
   song.sections[0].lines[0].chords[0].anchor.offset = 99;
   const result = validateSong(song);
   assert.equal(result.valid, false);
-  assert.ok(result.issues.some((issue) => issue.code === "anchor_out_of_range"));
+  assert.ok(
+    result.issues.some((issue) => issue.code === "anchor_out_of_range"),
+  );
 });
 
 test("rejects confidence on manually entered chords", () => {

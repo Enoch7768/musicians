@@ -5,6 +5,7 @@ Read this document before making any code changes. It is intended to let a new a
 ## 1. Source of truth
 
 Read in this order:
+
 1. Root README.
 2. docs/PRD.md.
 3. docs/ARCHITECTURE.md.
@@ -81,6 +82,7 @@ Follow SECURITY.md. Never commit keys, recordings, local databases or backups. T
 ## 7. Handoff format
 
 At the end of a work session, update the tracker and include:
+
 - Current phase and task.
 - Completed work with commit references.
 - Exact test commands/results.
@@ -89,7 +91,6 @@ At the end of a work session, update the tracker and include:
 - Any decisions requiring maintainer approval.
 
 A new agent should be able to resume from these files without asking the user to restate product requirements.
-
 
 ## 8. Current handoff state — 2026-12-16
 
@@ -105,7 +106,6 @@ A new agent should be able to resume from these files without asking the user to
 - Essential CI is defined in `.github/workflows/ci.yml`: Ubuntu quality checks and Windows Tauri build. The first CI run exports a lockfile artifact if missing; commit it so later installs are frozen. No green run has yet been observed; latest GitHub Actions run remains pending without reported jobs.
 - Run `tools/verify-phase0.ps1` on the target Windows machine, commit `pnpm-lock.yaml`, fix failures, and capture exact output. Phase 0 remains open.
 
-
 ## 9. Latest implementation handoff — notation increment (2026-12-16)
 
 - New module: `packages/domain/src/analysis.ts`.
@@ -118,14 +118,12 @@ A new agent should be able to resume from these files without asking the user to
 - Next Phase 1 tasks: add seventh-chord derivation from scales; expand chord grammar to extensions/alterations/add/omit tones; add key-aware spelled note generation and key transposition/modulation; then exhaustive/property tests.
 - Phase 0 remains open; do not represent the application as release-ready or skip its install/build/Windows gates.
 
-
 ### Phase 1 latest — diatonic seventh chords
 
 - `packages/domain/src/scales.ts` now exports `getDiatonicSeventhChords` and the `DiatonicSeventhChord`/`SeventhChordQuality` types.
 - The generator derives four-note tertian stacks from the selected scale and classifies seven supported interval shapes.
 - `packages/domain/test/domain.test.mjs` contains expected quality sequences for all seven degrees in major, natural minor, harmonic minor and melodic minor.
 - Tests remain unexecuted; do not claim a pass.
-
 
 ### Phase 1 latest — extended chord parser
 
@@ -135,7 +133,6 @@ A new agent should be able to resume from these files without asking the user to
 - Tests were added to `packages/domain/test/theory.test.mjs`; **not executed**.
 - Treat this as a practical subset, not a complete chord grammar. Check ambiguous symbols and enharmonic spelling before expanding further.
 
-
 ### Phase 1 latest — key context and progression transposition
 
 - New module: `packages/domain/src/keys.ts`.
@@ -144,7 +141,6 @@ A new agent should be able to resume from these files without asking the user to
 - Section key-change reporting is explicit metadata comparison across adjacent sections; it is not automatic harmonic analysis.
 - Tests are in `packages/domain/test/analysis.test.mjs`; they are authored but **not executed**.
 
-
 ### Phase 1 latest — key-aware scale spelling and parser fixes
 
 - `getScale(...)` now returns `noteNames` alongside numeric pitch classes.
@@ -152,7 +148,6 @@ A new agent should be able to resume from these files without asking the user to
 - Accidentals are bounded to double sharps/flats; impossible requests fail explicitly.
 - Fixed chord-quality prefix precedence for `min` versus `m`, and updated the old C13 rejection test to assert the now-supported chord instead.
 - Test source has not been executed. Continue with key-aware chord tone spelling, theory edge cases and automatic modulation suggestions.
-
 
 ### Phase 1 latest — chord spelling and harmonic-function analysis
 
@@ -163,51 +158,41 @@ A new agent should be able to resume from these files without asking the user to
 - Test source covers chord spelling, V/V, borrowed iv/bVII and chromatic chords. Tests remain unexecuted.
 - Continue by auditing chord-parser edge cases and building richer modulation suggestions only after a tested key-estimation approach is defined.
 
-
 ### Latest correction — harmonic classification precedence
 
 The diatonic triad/seventh check now runs before secondary-dominant detection. This is essential: G7 in C major is diatonic V7, not V7/V. D7 remains V7/V, and A7 is V7/ii. Regression test source added; not executed.
-
 
 ### Test coverage update
 
 The analysis test suite now includes deterministic transposition round-trip checks for all integer offsets from -12 through +12. It checks chord root, slash bass and interval shape restoration, plus key tonic, scale type and melodic-minor direction. These are test sources only; execution remains unverified.
 
-
 ### Latest parser hardening
 
 The chord parser rejects duplicate modifier tokens and enharmonically colliding alterations whose distinct compound-degree labels would collapse to one pitch-class interval (such as b5/#11 and #5/b13). Regression test source is committed but not executed.
-
 
 ### Latest theory increment — borrowed seventh chords and notation quality
 
 Parallel-mode borrowing now recognizes seventh-chord matches, not only triads (for example Fm7 and Abmaj7 in C major). Roman and Nashville labels retain the distinction between minor seventh, minor-major seventh, half-diminished seventh and diminished seventh. Regression test sources have been added; execution remains pending.
 
-
 ### Latest theory increment — secondary leading-tone chords
 
 The analyser now recognizes diminished-family chords a semitone below a non-tonic scale degree as secondary leading-tone candidates. It distinguishes diminished triad, half-diminished seventh and fully diminished seventh labels, and keeps exact diatonic leading-tone chords classified as diatonic. Regression test source is committed but not executed. This is a chord-level candidate, not proof of resolution; richer progression context is still required.
-
 
 ### Latest theory increment — progression-aware resolution context
 
 `analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` now adds an immediate next-chord check for secondary dominant and secondary leading-tone candidates. It marks the candidate resolved only when the next chord root equals the target scale degree; otherwise it reports not resolved or no following chord. This deliberately does not infer modulation or evaluate voice-leading. Regression test source is committed but not executed.
 
-
 ### Latest theory increment — expanded modal interchange
 
 Borrowed-chord matching now searches other supported scale collections at the same tonic (major, natural minor, harmonic minor, melodic minor ascending/jazz and descending). The result identifies `borrowedFrom` and `borrowedDirection`. Current-scale matches and secondary dominant/leading-tone candidates keep precedence. Tests include E♭ augmented as a harmonic-minor-derived chord in C major. Tests remain unexecuted. This is not a complete church-mode or phrase-level analysis engine.
-
 
 ### Latest theory increment — chord-only key-centre suggestions
 
 The domain API now exports `suggestKeyCenters(chordSymbols)`. It ranks up to five hypotheses from the 24 major/natural-minor keys using exact diatonic triad/seventh matches, tonic-quality occurrences, adjacent dominant-to-tonic patterns and out-of-collection penalties. Results include evidence counts, low/medium/high confidence and a warning that melody, bass emphasis, phrase endings and arrangement need review. It is not a key detector and does not detect modulation; no melody, bass-duration or phrase-boundary evidence is available yet. Tests for C major, A minor, cadence evidence, empty input and short progressions are authored but unexecuted. Phase 0 install/build/test gates remain open.
 
-
 ### Latest theory increment — section-aware key-centre comparison
 
 New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section contains a unique `sectionId` and chord symbols. The result returns per-section `suggestKeyCenters` hypotheses and adjacent boundary interpretations: `stable`, `sustainedChangeCandidate`, `temporaryTonicizationCandidate`, `possibleChangeNeedsConfirmation`, `ambiguous`, or `insufficientEvidence`. A sustained-change candidate requires the destination to lead in the current and following section; a temporary-tonicization candidate requires the source hypothesis to return in the following section. This remains chord-only and does not confirm modulation. Tests are authored but unexecuted. Next, validate scoring edge cases and add confidence/relative-key safeguards before using these suggestions in UI.
-
 
 ### Phase 0 shell handoff — 2026-12-16
 
@@ -217,7 +202,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Root commands: pnpm desktop:dev, pnpm desktop:build.
 - Verification script: tools/verify-phase0.ps1.
 - Do not mark shell build, Windows prerequisites, pnpm lockfile, CI or Phase 0 exit gate complete until actual Windows command output is available.
-
 
 ### Essential CI handoff — 2026-12-16
 

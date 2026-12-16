@@ -27,6 +27,7 @@ Scale-degree analysis must account for altered degrees and the selected scale co
 ## 4. Chord model
 
 Represent chord structure independently of its display symbol:
+
 - Root pitch/spelling.
 - Quality (major, minor, diminished, augmented, sus2, sus4, power, etc.).
 - Intervals or extension/alteration set.
@@ -49,6 +50,7 @@ Harmonic and melodic minor produce different diatonic chord qualities. Derive th
 ## 6. Nashville number conventions
 
 Nashville notation has real-world variations. Provide selectable conventions instead of silently enforcing one:
+
 - Major-referential degree numbers with quality suffixes/accidentals.
 - Minor-tonic convention where tonic is 1m (or configured display).
 - Explicit accidental display for chromatic/borrowed degrees.
@@ -69,6 +71,7 @@ For minor keys, analyze against the selected minor scale and preserve chromatic 
 ## 8. Solfege
 
 Support:
+
 - Fixed Do: syllables attach to absolute pitch classes according to selected language convention.
 - Movable Do: Do is tonic of the selected major key.
 - Minor solfege options: La-based relative minor and Do-based minor with lowered syllables (e.g. Do, Re, Me, Fa, Sol, Le, Te), configurable.
@@ -80,6 +83,7 @@ The UI must identify fixed vs movable Do and the minor convention.
 ## 9. Transposition
 
 Transposition changes pitch while preserving musical structure:
+
 - Root and bass note shift by the same interval.
 - Chord quality, extensions, omissions and inversion are preserved.
 - Lyrics and chord anchor positions do not change.
@@ -100,6 +104,7 @@ Chord symbol and voicing are separate. A chord can have multiple guitar/bass/pia
 ## 12. Validation examples
 
 Tests must cover:
+
 - All 12 tonics for each supported scale.
 - Enharmonic spellings.
 - Every diatonic triad and seventh chord.
@@ -111,10 +116,10 @@ Tests must cover:
 - Modulation and mixed-scale passages.
 - Invalid and ambiguous chord input.
 
-
 ## 13. Implemented domain subset (2026-12-16)
 
 The first implementation increment is intentionally smaller than the full specification:
+
 - Pitch classes are integers 0–11; enharmonic note spellings are parsed into that identity.
 - Pitch-class formatting supports sharp and flat display preferences.
 - Chromatic transposition wraps modulo twelve.
@@ -134,11 +139,9 @@ The diatonic triad and seventh-chord generators now stack thirds from the select
 - Chord transposition moves the root and optional slash bass by the same integer semitone offset and preserves the supported suffix/quality. It returns both the rendered symbol and reparsed structured chord.
 - The notation tests have been authored but not executed. These APIs are an initial deterministic subset, not a complete analysis engine. Key-aware spelling, full chord extensions/alterations, key transposition and modulation remain outstanding.
 
-
 ## 15. Diatonic seventh-chord generation
 
 `getDiatonicSeventhChords(tonic, scaleType, direction?)` stacks the root, third, fifth and seventh from the selected scale. It classifies the interval signature rather than assuming a major-key pattern. Supported classifications are major seventh, minor seventh, dominant seventh, half-diminished seventh, diminished seventh, minor-major seventh and augmented-major seventh. Unsupported shapes fail explicitly. Coverage has been authored for all seven degrees in each supported scale context; execution remains pending.
-
 
 ## 16. Extended and altered chord grammar
 
@@ -155,7 +158,6 @@ The parser now accepts a bounded subset of common chord extensions and modifiers
 
 This is an explicit subset, not a complete universal chord-symbol grammar. Unsupported or malformed tokens throw an error. The parser preserves the original suffix for round-trip display; interval content is represented as pitch-class offsets. Enharmonic/key-aware spelling of every chord tone remains future work. Tests are authored but have not been executed.
 
-
 ## 17. Key transposition and explicit section modulation
 
 The domain package now provides `transposeKey`, `transposeProgression` and `findSectionKeyChanges`.
@@ -166,11 +168,9 @@ The domain package now provides `transposeKey`, `transposeProgression` and `find
 - Duplicate/blank section IDs and invalid tonic spellings are rejected.
 - This is metadata-based modulation tracking, not automatic harmonic modulation detection. It does not infer a new key from chord sequences.
 
-
 ## 18. Diatonic scale spelling
 
 `getScale` now returns both pitch-class `notes` and letter-aware `noteNames`. The spelling algorithm advances one note letter per scale degree from the written tonic, then computes the accidental required to reach the target pitch. This preserves diatonic spelling in keys such as C♯ major (E♯ and B♯) and G♭ major (C♭), and correctly spells the raised seventh in harmonic minor and raised sixth/seventh in melodic minor. It permits up to double accidentals and fails explicitly when a spelling would exceed that bound. Pitch-class data remains unchanged for algorithms that need enharmonic equivalence.
-
 
 ## 19. Chord-tone spelling and bounded harmonic-function analysis
 
@@ -178,41 +178,33 @@ The spellChordTones(chordSymbol) API returns each chord tone's pitch class, spel
 
 The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API classifies supported cases as diatonic, secondary dominant, borrowed (parallel natural major/minor triad or seventh-chord match), or chromatic. It recognizes a conventional secondary dominant when a major/dominant-seventh chord lies a perfect fifth above a non-tonic scale degree. It checks diatonic seventh-chord shapes before assigning other labels. A tonic dominant-seventh chord is not automatically called a secondary dominant. This is a deterministic, intentionally bounded classifier—not full functional harmony, modal interchange theory, or an automatic key estimator. Every classification retains the Roman label and a plain-language explanation.
 
-
 ### Harmonic classification precedence correction
 
 The analyzer first checks exact diatonic triad and seventh-chord matches. Only chords that fail that check are considered secondary-dominant candidates. This prevents a diatonic dominant seventh such as G7 in C major from being mislabeled as V7/V. Regression cases include G7 (diatonic), D7 (V7/V), and A7 (V7/ii). Test execution remains pending.
-
 
 ### Chord grammar ambiguity checks
 
 The bounded parser rejects repeated modifier tokens and enharmonically colliding alterations that would collapse to one pitch-class interval while claiming different compound degrees (for example b5 with #11, or #5 with b13). This avoids silently losing one intended spelling in the interval-set representation. These checks do not attempt to validate every theoretically possible chord spelling.
 
-
 ### Seventh-chord notation and borrowed harmony extension
 
 Harmonic classification now checks parallel-mode seventh-chord shapes as well as triads, so examples such as Fm7 and Abmaj7 in C major can be identified as borrowed from the parallel minor collection. Roman and Nashville quality markers now retain seventh-chord distinctions: minor seventh, minor-major seventh, half-diminished seventh and diminished seventh no longer collapse to plain minor/diminished labels. This remains a bounded notation convention and should be reviewed against user-selectable style preferences in the eventual UI.
-
 
 ### Secondary leading-tone chords
 
 The bounded harmonic analyser recognizes diminished-family triads, half-diminished sevenths and fully diminished sevenths whose root lies one semitone below a non-tonic scale degree. It labels these as `vii°/target`, `viiø7/target` or `vii°7/target` and reports the target degree. Exact diatonic matches are checked first, so the ordinary leading-tone chord in the selected key remains diatonic. This is a candidate classification based on root/quality and does not prove voice-leading or actual resolution; the UI must present it as an analytical suggestion.
 
-
 ### Progression-aware resolution context
 
 `analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` annotates each chord with its existing bounded harmonic classification and checks the immediately following chord. Secondary-dominant and secondary-leading-tone candidates receive `resolved`, `notResolved` or `noFollowingChord` based on whether the next chord root equals the stated target scale degree. Other chords use `notApplicable`. This is intentionally a narrow root-target check: it does not assess inversion, voice-leading, phrase-level tonicization, deceptive-resolution interpretation or prove a modulation.
-
 
 ### Expanded modal interchange source collections
 
 Borrowed-chord detection now checks tertian triad and seventh-chord matches against every other supported scale collection at the same tonic: major, natural minor, harmonic minor and melodic minor (ascending/jazz and classical descending contexts). A borrowed result exposes `borrowedFrom` and `borrowedDirection` so the UI can identify the source collection. The selected scale is excluded, and exact current-key diatonic and secondary-function matches retain precedence. This is a bounded collection match, not a complete catalogue of church modes, chromatic-mediant relationships or phrase-level modal analysis.
 
-
 ### Chord-only key-centre suggestions
 
 `suggestKeyCenters(chordSymbols)` ranks up to five major/natural-minor key-centre hypotheses across all twelve tonic pitch classes. Its bounded score combines exact diatonic triad/seventh matches, tonic-chord occurrences, and adjacent dominant-to-tonic root/quality patterns; roots outside the candidate scale are penalized. The result includes per-candidate evidence counts, a coarse low/medium/high confidence label, and an explicit warning that melody, bass emphasis, phrase endings and arrangement must be checked. This is not automatic key detection or modulation detection: it does not model note durations, melody, bass lines, phrase boundaries, section changes or the full harmonic vocabulary. Short and ambiguous progressions should remain low-confidence.
-
 
 ### Section-aware key-centre comparison
 

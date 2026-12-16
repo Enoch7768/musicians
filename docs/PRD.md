@@ -12,20 +12,20 @@ The product must feel intentionally designed for musicians. It must not resemble
 
 ## 2. Confirmed decisions
 
-| Area | Decision |
-|---|---|
-| Platforms | Windows desktop + installable mobile/tablet PWA |
-| Persistence | Local-first, manual backup/export/import |
-| Themes | Purpose-designed dark and light themes |
-| AI | Groq optional; guarded by rate-limit-aware orchestration |
-| Keys | 12 major + 12 minor tonics |
-| Minor modes | Natural, harmonic, melodic minor |
-| Notation | Nashville, Roman numerals, Do Re Mi, chord names, combinations |
-| Song discovery | External search and chart import with source/version review |
-| Audio | Recording upload, speech transcription, local audio analysis |
-| Instruments | Guitar and bass tuners |
-| Practice | Metronome, click track, count-in, subdivisions |
-| Performance | Synchronized lyrics/chords, playback-follow, setlists |
+| Area           | Decision                                                       |
+| -------------- | -------------------------------------------------------------- |
+| Platforms      | Windows desktop + installable mobile/tablet PWA                |
+| Persistence    | Local-first, manual backup/export/import                       |
+| Themes         | Purpose-designed dark and light themes                         |
+| AI             | Groq optional; guarded by rate-limit-aware orchestration       |
+| Keys           | 12 major + 12 minor tonics                                     |
+| Minor modes    | Natural, harmonic, melodic minor                               |
+| Notation       | Nashville, Roman numerals, Do Re Mi, chord names, combinations |
+| Song discovery | External search and chart import with source/version review    |
+| Audio          | Recording upload, speech transcription, local audio analysis   |
+| Instruments    | Guitar and bass tuners                                         |
+| Practice       | Metronome, click track, count-in, subdivisions                 |
+| Performance    | Synchronized lyrics/chords, playback-follow, setlists          |
 
 ## 3. Target users
 
@@ -37,31 +37,39 @@ The product must feel intentionally designed for musicians. It must not resemble
 ## 4. Core user journeys
 
 ### 4.1 Create and maintain a song
+
 Create a song; enter title, artist, original key, meter and tempo; add sections and lyric lines; place chord events at exact character/word positions; save locally; reopen and edit offline.
 
 ### 4.2 Transpose and change notation
+
 Open a song; choose target key; choose notation system and spelling preference; view the same canonical progression rendered in the selected key and notation without duplicating or damaging the original chart.
 
 ### 4.3 Discover and import
+
 Search by title, artist, album, lyric phrase, or other metadata; inspect matching versions; compare chart sources; review source attribution, key, arrangement and confidence; import a selected chart into the local library; edit and verify it.
 
 Search results must distinguish songs with identical titles and alternate live/studio arrangements. Search availability depends on external providers and network access.
 
 ### 4.4 Analyze audio
+
 Select a local audio file; see format/duration validation and a clear network disclosure; choose local analysis and/or Groq transcription; process in bounded jobs; review lyrics, timestamps, key, tempo and chord hypotheses; inspect uncertain spans; correct results; save only after user confirmation.
 
 ### 4.5 Tune an instrument
+
 Grant microphone access; select guitar/bass and tuning; optionally select a string; view detected note, target note, frequency and cents deviation; tune until stable. Tuner processing must be local.
 
 ### 4.6 Practice and perform
+
 Choose BPM, meter, count-in and subdivisions; start/stop click; open a setlist; select per-song key and notation; display readable lyrics/chords; optionally follow playback timing and scroll.
 
 ### 4.7 Backup and restore
+
 Export a versioned archive; optionally include audio; validate archive manifest and checksums on import; preview changes; restore without overwriting existing data silently.
 
 ## 5. Functional requirements
 
 ### Song library
+
 - Create, read, update, delete, duplicate, search, tag, favorite, sort and organize songs.
 - Support custom sections and ordering.
 - Preserve original source chart and user-edited chart separately where necessary.
@@ -69,6 +77,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Support per-song key, capo, tuning, meter, tempo and arrangement notes.
 
 ### Music theory and notation
+
 - Support all 12 pitch classes with configurable sharp/flat spelling.
 - Support major, natural minor, harmonic minor and melodic minor.
 - Build triads, seventh chords, extensions, suspensions, diminished/augmented chords, slash chords and inversions.
@@ -79,6 +88,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Never infer a song's key solely from its first chord.
 
 ### Lyrics and synchronization
+
 - Place chord events at exact lyric character offsets or structured token anchors.
 - Store optional audio timestamps independently from text positions.
 - Support word-level lyric timestamps and chord-event timestamps.
@@ -87,6 +97,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Make uncertain alignment visible and editable.
 
 ### Song discovery
+
 - Use provider adapters rather than scraping arbitrary sites.
 - Store provider, canonical URL, retrieval date, attribution, version/arrangement and applicable license/terms metadata.
 - Do not bypass paywalls, access controls, robots rules or provider terms.
@@ -94,6 +105,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Require review before imported content is marked verified.
 
 ### Audio and AI
+
 - Local audio analysis should work without Groq.
 - Groq is optional and must be rate-limit-aware.
 - Speech-to-text is not chord recognition.
@@ -102,6 +114,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Never promise 100% accuracy; require human confirmation for authoritative charts.
 
 ### Tuner and metronome
+
 - Guitar: common 6-string and configurable alternate tunings.
 - Bass: 4/5/6-string and configurable alternate tunings.
 - Tuner must display frequency, target note, cents deviation, signal stability and input status.
@@ -109,6 +122,7 @@ Export a versioned archive; optionally include audio; validate archive manifest 
 - Use audio scheduling rather than UI timers for beat accuracy.
 
 ### Local-first and portability
+
 - No mandatory account or cloud service.
 - Core library, editing, theory, transposition, tuner and metronome work offline.
 - External discovery and Groq require internet.

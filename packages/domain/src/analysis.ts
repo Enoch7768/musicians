@@ -1,5 +1,16 @@
-import { formatPitchClass, parseNote, type PitchClass, type SpellingPreference } from "./pitch.js";
-import { getScale, getDiatonicTriads, getDiatonicSeventhChords, type ScaleType, type MelodicMinorDirection } from "./scales.js";
+import {
+  formatPitchClass,
+  parseNote,
+  type PitchClass,
+  type SpellingPreference,
+} from "./pitch.js";
+import {
+  getScale,
+  getDiatonicTriads,
+  getDiatonicSeventhChords,
+  type ScaleType,
+  type MelodicMinorDirection,
+} from "./scales.js";
 import { parseChord, type Chord, type ChordQuality } from "./chords.js";
 
 export type MinorNashvilleConvention = "majorReferential" | "minorTonic";
@@ -10,26 +21,39 @@ export interface DegreeAnalysis {
   readonly label: string;
 }
 
-function degreeForPitch(pitchClass: PitchClass, tonic: string, scaleType: ScaleType, direction: MelodicMinorDirection, spelling: string) {
+function degreeForPitch(
+  pitchClass: PitchClass,
+  tonic: string,
+  scaleType: ScaleType,
+  direction: MelodicMinorDirection,
+  spelling: string,
+) {
   const scale = getScale(tonic, scaleType, direction);
   const exact = scale.notes.findIndex((note) => note === pitchClass);
   if (exact >= 0) return { degree: exact + 1, accidental: 0 as const };
   const candidates: Array<{ degree: number; accidental: -1 | 1 }> = [];
   scale.notes.forEach((note, index) => {
-    if ((note + 1) % 12 === pitchClass) candidates.push({ degree: index + 1, accidental: 1 });
-    if ((note + 11) % 12 === pitchClass) candidates.push({ degree: index + 1, accidental: -1 });
+    if ((note + 1) % 12 === pitchClass)
+      candidates.push({ degree: index + 1, accidental: 1 });
+    if ((note + 11) % 12 === pitchClass)
+      candidates.push({ degree: index + 1, accidental: -1 });
   });
   if (candidates.length === 1) return candidates[0]!;
   // When a pitch lies between two scale degrees, retain the musician's written
   // enharmonic choice (D# -> #II, Eb -> bIII) instead of guessing from pitch alone.
   const parsedSpelling = parseNote(spelling);
   const preferred = parsedSpelling.accidental < 0 ? -1 : 1;
-  const matching = candidates.find((candidate) => candidate.accidental === preferred);
+  const matching = candidates.find(
+    (candidate) => candidate.accidental === preferred,
+  );
   if (matching) return matching;
   throw new Error("Pitch cannot be mapped unambiguously to this scale");
 }
 
-function qualityMarker(quality: ChordQuality, notation: "roman" | "nashville"): string {
+function qualityMarker(
+  quality: ChordQuality,
+  notation: "roman" | "nashville",
+): string {
   if (notation === "roman") {
     if (quality === "diminished") return "°";
     if (quality === "halfDiminished7") return "ø7";
@@ -69,11 +93,23 @@ export function analyzeRomanNumeral(
   direction: MelodicMinorDirection = "ascending",
 ): string {
   const chord = parseChord(chordSymbol);
-  const degree = degreeForPitch(chord.rootPitchClass, tonic, scaleType, direction, chord.root);
-  const diminished = ["diminished", "halfDiminished7", "diminished7"].includes(chord.quality);
+  const degree = degreeForPitch(
+    chord.rootPitchClass,
+    tonic,
+    scaleType,
+    direction,
+    chord.root,
+  );
+  const diminished = ["diminished", "halfDiminished7", "diminished7"].includes(
+    chord.quality,
+  );
   const minor = ["minor", "minor7", "minorMajor7"].includes(chord.quality);
-  const numeral = diminished || minor ? ROMAN[degree.degree - 1]!.toLowerCase() : ROMAN[degree.degree - 1]!;
-  const accidental = degree.accidental === -1 ? "♭" : degree.accidental === 1 ? "♯" : "";
+  const numeral =
+    diminished || minor
+      ? ROMAN[degree.degree - 1]!.toLowerCase()
+      : ROMAN[degree.degree - 1]!;
+  const accidental =
+    degree.accidental === -1 ? "♭" : degree.accidental === 1 ? "♯" : "";
   return accidental + numeral + qualityMarker(chord.quality, "roman");
 }
 
@@ -86,14 +122,25 @@ export function analyzeNashvilleNumber(
   direction: MelodicMinorDirection = "ascending",
 ): string {
   const chord = parseChord(chordSymbol);
-  const contextTonic = convention === "minorTonic" && scaleType !== "major"
-    ? tonic
-    : convention === "majorReferential" && scaleType !== "major"
-      ? formatPitchClass((parseNote(tonic).pitchClass + 3) % 12)
-      : tonic;
-  const contextScale: ScaleType = convention === "majorReferential" && scaleType !== "major" ? "major" : scaleType;
-  const degree = degreeForPitch(chord.rootPitchClass, contextTonic, contextScale, direction, chord.root);
-  const accidental = degree.accidental === -1 ? "♭" : degree.accidental === 1 ? "♯" : "";
+  const contextTonic =
+    convention === "minorTonic" && scaleType !== "major"
+      ? tonic
+      : convention === "majorReferential" && scaleType !== "major"
+        ? formatPitchClass((parseNote(tonic).pitchClass + 3) % 12)
+        : tonic;
+  const contextScale: ScaleType =
+    convention === "majorReferential" && scaleType !== "major"
+      ? "major"
+      : scaleType;
+  const degree = degreeForPitch(
+    chord.rootPitchClass,
+    contextTonic,
+    contextScale,
+    direction,
+    chord.root,
+  );
+  const accidental =
+    degree.accidental === -1 ? "♭" : degree.accidental === 1 ? "♯" : "";
   const marker = qualityMarker(chord.quality, "nashville");
   return accidental + String(degree.degree) + marker;
 }
@@ -107,20 +154,69 @@ export interface SolfegeOptions {
   readonly minorConvention?: MinorSolfegeConvention;
 }
 
-const FIXED = ["Do", "Di", "Re", "Ri", "Mi", "Fa", "Fi", "Sol", "Si", "La", "Li", "Ti"] as const;
-const MAJOR_MOVABLE = ["Do", "Di", "Re", "Me", "Mi", "Fa", "Fi", "Sol", "Le", "La", "Te", "Ti"] as const;
-const MINOR_DO_BASED = ["Do", "Di", "Re", "Me", "Mi", "Fa", "Fi", "Sol", "Le", "La", "Te", "Ti"] as const;
+const FIXED = [
+  "Do",
+  "Di",
+  "Re",
+  "Ri",
+  "Mi",
+  "Fa",
+  "Fi",
+  "Sol",
+  "Si",
+  "La",
+  "Li",
+  "Ti",
+] as const;
+const MAJOR_MOVABLE = [
+  "Do",
+  "Di",
+  "Re",
+  "Me",
+  "Mi",
+  "Fa",
+  "Fi",
+  "Sol",
+  "Le",
+  "La",
+  "Te",
+  "Ti",
+] as const;
+const MINOR_DO_BASED = [
+  "Do",
+  "Di",
+  "Re",
+  "Me",
+  "Mi",
+  "Fa",
+  "Fi",
+  "Sol",
+  "Le",
+  "La",
+  "Te",
+  "Ti",
+] as const;
 
 /** Return a chromatic syllable; movable Do requires a tonic. */
-export function getSolfege(pitch: string | number, options: SolfegeOptions): string {
-  const pitchClass = typeof pitch === "number" ? pitch : parseNote(pitch).pitchClass;
+export function getSolfege(
+  pitch: string | number,
+  options: SolfegeOptions,
+): string {
+  const pitchClass =
+    typeof pitch === "number" ? pitch : parseNote(pitch).pitchClass;
   if (!Number.isInteger(pitchClass) || pitchClass < 0 || pitchClass > 11) {
-    throw new Error("Solfege pitch must be a pitch class from 0 through 11 or a note name");
+    throw new Error(
+      "Solfege pitch must be a pitch class from 0 through 11 or a note name",
+    );
   }
   if (options.system === "fixedDo") return FIXED[pitchClass]!;
   if (!options.tonic) throw new Error("Movable Do requires a tonic");
   const relative = (pitchClass - parseNote(options.tonic).pitchClass + 12) % 12;
-  if (options.scaleType && options.scaleType !== "major" && options.minorConvention === "doBased") {
+  if (
+    options.scaleType &&
+    options.scaleType !== "major" &&
+    options.minorConvention === "doBased"
+  ) {
     return MINOR_DO_BASED[relative]!;
   }
   // La-based minor uses the relative-major Do as its reference.
@@ -142,18 +238,30 @@ export function transposeChord(
   semitones: number,
   preference: SpellingPreference = "sharp",
 ): TransposedChord {
-  if (!Number.isInteger(semitones)) throw new Error("Transposition must be an integer number of semitones");
+  if (!Number.isInteger(semitones))
+    throw new Error("Transposition must be an integer number of semitones");
   const original = parseChord(chordSymbol);
-  const root = formatPitchClass(((original.rootPitchClass + semitones) % 12 + 12) % 12, preference);
-  const bass = original.bassPitchClass === undefined
-    ? undefined
-    : formatPitchClass(((original.bassPitchClass + semitones) % 12 + 12) % 12, preference);
+  const root = formatPitchClass(
+    (((original.rootPitchClass + semitones) % 12) + 12) % 12,
+    preference,
+  );
+  const bass =
+    original.bassPitchClass === undefined
+      ? undefined
+      : formatPitchClass(
+          (((original.bassPitchClass + semitones) % 12) + 12) % 12,
+          preference,
+        );
   const symbol = root + original.suffix + (bass ? "/" + bass : "");
   return { symbol, chord: parseChord(symbol) };
 }
 
-
-export type HarmonicClassification = "diatonic" | "secondaryDominant" | "secondaryLeadingTone" | "borrowed" | "chromatic";
+export type HarmonicClassification =
+  | "diatonic"
+  | "secondaryDominant"
+  | "secondaryLeadingTone"
+  | "borrowed"
+  | "chromatic";
 
 export interface HarmonicFunctionAnalysis {
   readonly romanNumeral: string;
@@ -166,7 +274,9 @@ export interface HarmonicFunctionAnalysis {
 
 const ROMAN_BY_DEGREE = ["I", "II", "III", "IV", "V", "VI", "VII"] as const;
 
-function triadQualityForChord(quality: ChordQuality): "major" | "minor" | "diminished" | "augmented" | undefined {
+function triadQualityForChord(
+  quality: ChordQuality,
+): "major" | "minor" | "diminished" | "augmented" | undefined {
   if (quality === "major") return "major";
   if (quality === "minor") return "minor";
   if (quality === "diminished") return "diminished";
@@ -186,15 +296,26 @@ export function analyzeHarmonicFunction(
   direction: MelodicMinorDirection = "ascending",
 ): HarmonicFunctionAnalysis {
   const chord = parseChord(chordSymbol);
-  const romanNumeral = analyzeRomanNumeral(chordSymbol, tonic, scaleType, direction);
+  const romanNumeral = analyzeRomanNumeral(
+    chordSymbol,
+    tonic,
+    scaleType,
+    direction,
+  );
   const currentScale = getScale(tonic, scaleType, direction);
   const chordTriadQuality = triadQualityForChord(chord.quality);
   const currentTriads = getDiatonicTriads(tonic, scaleType, direction);
   const currentSevenths = getDiatonicSeventhChords(tonic, scaleType, direction);
-  const matchingCurrent = currentTriads.find((triad) =>
-    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  const matchingSeventh = currentSevenths.find((seventh) =>
-    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+  const matchingCurrent = currentTriads.find(
+    (triad) =>
+      triad.rootPitchClass === chord.rootPitchClass &&
+      triad.quality === chordTriadQuality,
+  );
+  const matchingSeventh = currentSevenths.find(
+    (seventh) =>
+      seventh.rootPitchClass === chord.rootPitchClass &&
+      seventh.quality === chord.quality,
+  );
   if (matchingCurrent || matchingSeventh) {
     return {
       romanNumeral,
@@ -205,12 +326,16 @@ export function analyzeHarmonicFunction(
     };
   }
 
-// A dominant-quality chord whose root is a fifth above a non-tonic scale
+  // A dominant-quality chord whose root is a fifth above a non-tonic scale
   // degree is a conventional secondary dominant candidate.
-  if ((chord.quality === "dominant7" || chord.quality === "major")
-    && chord.rootPitchClass !== parseNote(tonic).pitchClass) {
+  if (
+    (chord.quality === "dominant7" || chord.quality === "major") &&
+    chord.rootPitchClass !== parseNote(tonic).pitchClass
+  ) {
     const targetPitchClass = ((chord.rootPitchClass + 5) % 12) as PitchClass;
-    const targetDegree = currentScale.notes.findIndex((note) => note === targetPitchClass);
+    const targetDegree = currentScale.notes.findIndex(
+      (note) => note === targetPitchClass,
+    );
     if (targetDegree > 0) {
       return {
         romanNumeral: `V${chord.quality === "dominant7" ? "7" : ""}/${ROMAN_BY_DEGREE[targetDegree]}`,
@@ -223,11 +348,20 @@ export function analyzeHarmonicFunction(
 
   // A diminished-family chord a semitone below a non-tonic scale degree
   // can function as that degree's secondary leading-tone chord.
-  if (["diminished", "halfDiminished7", "diminished7"].includes(chord.quality)) {
+  if (
+    ["diminished", "halfDiminished7", "diminished7"].includes(chord.quality)
+  ) {
     const targetPitchClass = ((chord.rootPitchClass + 1) % 12) as PitchClass;
-    const targetDegree = currentScale.notes.findIndex((note) => note === targetPitchClass);
+    const targetDegree = currentScale.notes.findIndex(
+      (note) => note === targetPitchClass,
+    );
     if (targetDegree > 0) {
-      const marker = chord.quality === "diminished" ? "°" : chord.quality === "halfDiminished7" ? "ø7" : "°7";
+      const marker =
+        chord.quality === "diminished"
+          ? "°"
+          : chord.quality === "halfDiminished7"
+            ? "ø7"
+            : "°7";
       return {
         romanNumeral: `vii${marker}/${ROMAN_BY_DEGREE[targetDegree]}`,
         classification: "secondaryLeadingTone",
@@ -240,32 +374,53 @@ export function analyzeHarmonicFunction(
   // Search the other supported scale collections for a matching tertian
   // chord. This extends borrowing beyond the parallel natural major/minor
   // pair while keeping the source collection explicit.
-  const supportedContexts: ReadonlyArray<{ type: ScaleType; direction: MelodicMinorDirection }> = [
+  const supportedContexts: ReadonlyArray<{
+    type: ScaleType;
+    direction: MelodicMinorDirection;
+  }> = [
     { type: "major", direction: "ascending" },
     { type: "naturalMinor", direction: "ascending" },
     { type: "harmonicMinor", direction: "ascending" },
     { type: "melodicMinor", direction: "ascending" },
     { type: "melodicMinor", direction: "descending" },
   ];
-  const candidateContexts = supportedContexts.filter((context) => context.type !== scaleType
-    || (context.type === "melodicMinor" && context.direction !== direction));
+  const candidateContexts = supportedContexts.filter(
+    (context) =>
+      context.type !== scaleType ||
+      (context.type === "melodicMinor" && context.direction !== direction),
+  );
   for (const context of candidateContexts) {
-    const candidateTriads = getDiatonicTriads(tonic, context.type, context.direction);
-    const candidateSevenths = getDiatonicSeventhChords(tonic, context.type, context.direction);
-    const matchingTriad = candidateTriads.find((triad) =>
-      triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-    const matchingSeventh = candidateSevenths.find((seventh) =>
-      seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+    const candidateTriads = getDiatonicTriads(
+      tonic,
+      context.type,
+      context.direction,
+    );
+    const candidateSevenths = getDiatonicSeventhChords(
+      tonic,
+      context.type,
+      context.direction,
+    );
+    const matchingTriad = candidateTriads.find(
+      (triad) =>
+        triad.rootPitchClass === chord.rootPitchClass &&
+        triad.quality === chordTriadQuality,
+    );
+    const matchingSeventh = candidateSevenths.find(
+      (seventh) =>
+        seventh.rootPitchClass === chord.rootPitchClass &&
+        seventh.quality === chord.quality,
+    );
     const borrowedDegree = matchingSeventh?.degree ?? matchingTriad?.degree;
     if (borrowedDegree !== undefined) {
       const chordLevel = matchingSeventh ? "seventh-chord" : "triad";
-      const sourceName = context.type === "naturalMinor"
-        ? "natural minor"
-        : context.type === "harmonicMinor"
-          ? "harmonic minor"
-          : context.type === "melodicMinor"
-            ? `melodic minor (${context.direction})`
-            : "major";
+      const sourceName =
+        context.type === "naturalMinor"
+          ? "natural minor"
+          : context.type === "harmonicMinor"
+            ? "harmonic minor"
+            : context.type === "melodicMinor"
+              ? `melodic minor (${context.direction})`
+              : "major";
       return {
         romanNumeral,
         classification: "borrowed",
@@ -280,12 +435,13 @@ export function analyzeHarmonicFunction(
   return {
     romanNumeral,
     classification: "chromatic",
-    explanation: "The chord does not match the selected or any other supported scale collection, and no supported secondary-function pattern was found.",
+    explanation:
+      "The chord does not match the selected or any other supported scale collection, and no supported secondary-function pattern was found.",
   };
 }
 
-
-export type HarmonicResolutionStatus = "resolved" | "notResolved" | "noFollowingChord" | "notApplicable";
+export type HarmonicResolutionStatus =
+  "resolved" | "notResolved" | "noFollowingChord" | "notApplicable";
 
 export interface HarmonicProgressionItem {
   readonly index: number;
@@ -308,14 +464,31 @@ export function analyzeHarmonicProgression(
 ): readonly HarmonicProgressionItem[] {
   const scale = getScale(tonic, scaleType, direction);
   return chordSymbols.map<HarmonicProgressionItem>((chordSymbol, index) => {
-    const analysis = analyzeHarmonicFunction(chordSymbol, tonic, scaleType, direction);
-    if (analysis.targetDegree === undefined
-      || (analysis.classification !== "secondaryDominant"
-        && analysis.classification !== "secondaryLeadingTone")) {
-      return { index, chord: chordSymbol, analysis, resolutionToNext: "notApplicable" };
+    const analysis = analyzeHarmonicFunction(
+      chordSymbol,
+      tonic,
+      scaleType,
+      direction,
+    );
+    if (
+      analysis.targetDegree === undefined ||
+      (analysis.classification !== "secondaryDominant" &&
+        analysis.classification !== "secondaryLeadingTone")
+    ) {
+      return {
+        index,
+        chord: chordSymbol,
+        analysis,
+        resolutionToNext: "notApplicable",
+      };
     }
     if (index === chordSymbols.length - 1) {
-      return { index, chord: chordSymbol, analysis, resolutionToNext: "noFollowingChord" };
+      return {
+        index,
+        chord: chordSymbol,
+        analysis,
+        resolutionToNext: "noFollowingChord",
+      };
     }
     const targetPitchClass = scale.notes[analysis.targetDegree - 1]!;
     const nextRoot = parseChord(chordSymbols[index + 1]!).rootPitchClass;
@@ -323,11 +496,11 @@ export function analyzeHarmonicProgression(
       index,
       chord: chordSymbol,
       analysis,
-      resolutionToNext: nextRoot === targetPitchClass ? "resolved" : "notResolved",
+      resolutionToNext:
+        nextRoot === targetPitchClass ? "resolved" : "notResolved",
     };
   });
 }
-
 
 export interface KeyCenterCandidate {
   readonly tonic: string;
@@ -346,8 +519,18 @@ export interface KeyCenterSuggestions {
 }
 
 const KEY_CANDIDATE_TONICS = [
-  "C", "C#", "D", "Eb", "E", "F",
-  "F#", "G", "Ab", "A", "Bb", "B",
+  "C",
+  "C#",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
 ] as const;
 
 /**
@@ -356,7 +539,9 @@ const KEY_CANDIDATE_TONICS = [
  * dominant-to-tonic motion. This is a suggestion engine, not key detection:
  * it does not use melody, bass duration, meter, phrase boundaries or audio.
  */
-export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSuggestions {
+export function suggestKeyCenters(
+  chordSymbols: readonly string[],
+): KeyCenterSuggestions {
   if (chordSymbols.length === 0) {
     throw new Error("Key-centre suggestions require at least one chord");
   }
@@ -376,10 +561,16 @@ export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSug
 
       for (const chord of chords) {
         const triadQuality = triadQualityForChord(chord.quality);
-        const exactTriad = triads.some((item) =>
-          item.rootPitchClass === chord.rootPitchClass && item.quality === triadQuality);
-        const exactSeventh = sevenths.some((item) =>
-          item.rootPitchClass === chord.rootPitchClass && item.quality === chord.quality);
+        const exactTriad = triads.some(
+          (item) =>
+            item.rootPitchClass === chord.rootPitchClass &&
+            item.quality === triadQuality,
+        );
+        const exactSeventh = sevenths.some(
+          (item) =>
+            item.rootPitchClass === chord.rootPitchClass &&
+            item.quality === chord.quality,
+        );
         const rootInScale = scale.notes.includes(chord.rootPitchClass);
 
         if (exactTriad || exactSeventh) {
@@ -392,9 +583,12 @@ export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSug
           outOfCollectionChordCount += 1;
         }
 
-        const isTonicQuality = scaleType === "major"
-          ? chord.quality === "major" || chord.quality === "major7"
-          : chord.quality === "minor" || chord.quality === "minor7" || chord.quality === "minorMajor7";
+        const isTonicQuality =
+          scaleType === "major"
+            ? chord.quality === "major" || chord.quality === "major7"
+            : chord.quality === "minor" ||
+              chord.quality === "minor7" ||
+              chord.quality === "minorMajor7";
         if (chord.rootPitchClass === scale.tonicPitchClass && isTonicQuality) {
           score += 1;
           tonicOccurrences += 1;
@@ -405,14 +599,20 @@ export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSug
         const current = chords[index]!;
         const next = chords[index + 1]!;
         const dominantRoot = (scale.tonicPitchClass + 7) % 12;
-        const dominantQuality = current.quality === "major" || current.quality === "dominant7";
-        const tonicQuality = scaleType === "major"
-          ? next.quality === "major" || next.quality === "major7"
-          : next.quality === "minor" || next.quality === "minor7" || next.quality === "minorMajor7";
-        if (current.rootPitchClass === dominantRoot
-          && dominantQuality
-          && next.rootPitchClass === scale.tonicPitchClass
-          && tonicQuality) {
+        const dominantQuality =
+          current.quality === "major" || current.quality === "dominant7";
+        const tonicQuality =
+          scaleType === "major"
+            ? next.quality === "major" || next.quality === "major7"
+            : next.quality === "minor" ||
+              next.quality === "minor7" ||
+              next.quality === "minorMajor7";
+        if (
+          current.rootPitchClass === dominantRoot &&
+          dominantQuality &&
+          next.rootPitchClass === scale.tonicPitchClass &&
+          tonicQuality
+        ) {
           score += 2.5;
           dominantResolutions += 1;
         }
@@ -430,23 +630,29 @@ export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSug
     }
   }
 
-  candidates.sort((left, right) =>
-    right.score - left.score
-    || right.dominantResolutions - left.dominantResolutions
-    || right.tonicOccurrences - left.tonicOccurrences
-    || left.tonic.localeCompare(right.tonic)
-    || left.scaleType.localeCompare(right.scaleType));
+  candidates.sort(
+    (left, right) =>
+      right.score - left.score ||
+      right.dominantResolutions - left.dominantResolutions ||
+      right.tonicOccurrences - left.tonicOccurrences ||
+      left.tonic.localeCompare(right.tonic) ||
+      left.scaleType.localeCompare(right.scaleType),
+  );
 
-  const margin = candidates.length > 1 ? candidates[0]!.score - candidates[1]!.score : 0;
-  const confidence = chords.length < 3 || margin < 0.5
-    ? "low"
-    : margin >= 1.5 && candidates[0]!.matchedChordCount >= Math.ceil(chords.length * 0.75)
-      ? "high"
-      : "medium";
+  const margin =
+    candidates.length > 1 ? candidates[0]!.score - candidates[1]!.score : 0;
+  const confidence =
+    chords.length < 3 || margin < 0.5
+      ? "low"
+      : margin >= 1.5 &&
+          candidates[0]!.matchedChordCount >= Math.ceil(chords.length * 0.75)
+        ? "high"
+        : "medium";
 
   return {
     candidates: candidates.slice(0, 5),
     confidence,
-    explanation: "These are ranked chord-only hypotheses. Check the melody, bass emphasis, phrase endings and arrangement before selecting a key; a short or ambiguous progression may support several candidates.",
+    explanation:
+      "These are ranked chord-only hypotheses. Check the melody, bass emphasis, phrase endings and arrangement before selecting a key; a short or ambiguous progression may support several candidates.",
   };
 }

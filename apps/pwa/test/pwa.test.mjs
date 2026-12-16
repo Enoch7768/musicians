@@ -3,7 +3,10 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const manifest = JSON.parse(
-  await readFile(new URL("../public/manifest.webmanifest", import.meta.url), "utf8"),
+  await readFile(
+    new URL("../public/manifest.webmanifest", import.meta.url),
+    "utf8",
+  ),
 );
 const serviceWorker = await readFile(
   new URL("../public/sw.js", import.meta.url),
@@ -20,7 +23,10 @@ test("PWA manifest is installable and scoped to its deployment path", () => {
 
 test("service worker caches same-origin navigation and static assets", () => {
   assert.match(serviceWorker, /url\.origin !== self\.location\.origin/);
-  assert.match(serviceWorker, /STATIC_DESTINATIONS\.has\(request\.destination\)/);
+  assert.match(
+    serviceWorker,
+    /STATIC_DESTINATIONS\.has\(request\.destination\)/,
+  );
   assert.match(serviceWorker, /request\.mode === "navigate"/);
   assert.ok(serviceWorker.includes('url.pathname.endsWith(".js")'));
   assert.ok(serviceWorker.includes('url.pathname.endsWith(".woff2")'));
@@ -30,5 +36,8 @@ test("service worker caches same-origin navigation and static assets", () => {
 test("service worker does not cache audio, video or cross-origin requests", () => {
   assert.doesNotMatch(serviceWorker, /"audio"/);
   assert.doesNotMatch(serviceWorker, /"video"/);
-  assert.match(serviceWorker, /url\.origin !== self\.location\.origin\) return/);
+  assert.match(
+    serviceWorker,
+    /url\.origin !== self\.location\.origin\) return/,
+  );
 });

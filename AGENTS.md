@@ -3,7 +3,9 @@
 This file applies to the entire repository.
 
 ## Required reading
+
 Before implementation, read:
+
 - README.md
 - docs/AGENT_HANDOFF.md
 - docs/PRD.md
@@ -18,6 +20,7 @@ Before implementation, read:
 - SECURITY.md
 
 ## Non-negotiable rules
+
 1. Follow the confirmed product decisions in docs/DECISIONS.md and docs/PRD.md.
 2. Start at the earliest incomplete phase in docs/IMPLEMENTATION_TRACKER.md. Do not skip prerequisites.
 3. Inspect the repository, current branch, git status and recent history before changing files.
@@ -32,4 +35,5 @@ Before implementation, read:
 12. Ask before changing product scope, licensing, storage model, platform targets or provider strategy.
 
 ## Handoff
+
 At the end of a task, record the commit, exact commands and test outcomes, known issues, and next task in docs/IMPLEMENTATION_TRACKER.md and the session summary. A future agent must be able to continue without chat history.

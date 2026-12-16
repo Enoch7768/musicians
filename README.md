@@ -37,24 +37,24 @@ See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and ver
 
 ## Documentation map
 
-| Document | Purpose |
-|---|---|
-| [Product requirements](docs/PRD.md) | Scope, users, features, non-goals, acceptance criteria |
-| [Storage and migrations](docs/STORAGE_AND_MIGRATIONS.md) | SQLite/IndexedDB strategy, repository contract and backup safety |
-| [Architecture](docs/ARCHITECTURE.md) | Applications, packages, runtime boundaries, storage |
-| [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | Phases, dependencies, milestones, exit gates |
-| [Music theory specification](docs/MUSIC_THEORY_SPEC.md) | Keys, scales, chords, notation, transposition rules |
-| [Song data model](docs/SONG_DATA_MODEL.md) | Canonical song, lyric, chord, timing, source schema |
-| [Audio and transcription](docs/AUDIO_AND_TRANSCRIPTION.md) | DSP, Groq, alignment, confidence, limitations |
-| [Phase 0 audit](docs/PHASE_0_AUDIT.md) | Repository baseline, toolchain decisions and verification gaps |
-| [Security](SECURITY.md) | Threat model, secrets, local data, reporting |
-| [Testing strategy](docs/TESTING.md) | Unit, property, integration, audio and release tests |
-| [Architecture decisions](docs/DECISIONS.md) | Accepted decisions and rationale |
-| [Implementation tracker](docs/IMPLEMENTATION_TRACKER.md) | Agent handoff and verified progress |
-| [Agent handoff](docs/AGENT_HANDOFF.md) | Rules for any coding agent continuing the project |
-| [Contributing](CONTRIBUTING.md) | Development and review workflow |
-| [Support](SUPPORT.md) | Bug reports and help |
-| [Changelog](CHANGELOG.md) | User-visible changes |
+| Document                                                   | Purpose                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Product requirements](docs/PRD.md)                        | Scope, users, features, non-goals, acceptance criteria           |
+| [Storage and migrations](docs/STORAGE_AND_MIGRATIONS.md)   | SQLite/IndexedDB strategy, repository contract and backup safety |
+| [Architecture](docs/ARCHITECTURE.md)                       | Applications, packages, runtime boundaries, storage              |
+| [Implementation plan](docs/IMPLEMENTATION_PLAN.md)         | Phases, dependencies, milestones, exit gates                     |
+| [Music theory specification](docs/MUSIC_THEORY_SPEC.md)    | Keys, scales, chords, notation, transposition rules              |
+| [Song data model](docs/SONG_DATA_MODEL.md)                 | Canonical song, lyric, chord, timing, source schema              |
+| [Audio and transcription](docs/AUDIO_AND_TRANSCRIPTION.md) | DSP, Groq, alignment, confidence, limitations                    |
+| [Phase 0 audit](docs/PHASE_0_AUDIT.md)                     | Repository baseline, toolchain decisions and verification gaps   |
+| [Security](SECURITY.md)                                    | Threat model, secrets, local data, reporting                     |
+| [Testing strategy](docs/TESTING.md)                        | Unit, property, integration, audio and release tests             |
+| [Architecture decisions](docs/DECISIONS.md)                | Accepted decisions and rationale                                 |
+| [Implementation tracker](docs/IMPLEMENTATION_TRACKER.md)   | Agent handoff and verified progress                              |
+| [Agent handoff](docs/AGENT_HANDOFF.md)                     | Rules for any coding agent continuing the project                |
+| [Contributing](CONTRIBUTING.md)                            | Development and review workflow                                  |
+| [Support](SUPPORT.md)                                      | Bug reports and help                                             |
+| [Changelog](CHANGELOG.md)                                  | User-visible changes                                             |
 
 ## Intended application architecture
 
@@ -90,7 +90,6 @@ These are the intended workspace commands, not verified results. The lockfile is
 
 See [LICENSE](LICENSE). Third-party assets, datasets, libraries, and music sources retain their own licenses and terms.
 
-
 ## Application shell commands
 
 ```powershell
@@ -102,11 +101,9 @@ pnpm desktop:build
 
 The PWA and Tauri shells plus initial local storage adapters are implemented, but have not yet been verified in a completed Node 26/Windows CI run. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
 
-
 ## Continuous integration
 
 The essential GitHub Actions workflow checks TypeScript, unit tests, the PWA build and formatting on Ubuntu, and builds the Tauri desktop app on Windows. It uses Node 26.15.0 and pnpm 12.29.0. The first run exports a generated lockfile artifact if one is not yet committed; commit that file so later CI installs are frozen and reproducible.
-
 
 ## Windows development setup
 

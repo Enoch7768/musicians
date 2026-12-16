@@ -23,6 +23,7 @@ Thanks for helping build Musician's Notebook.
 ## Pull requests
 
 A change should include:
+
 - A clear problem statement and scope.
 - Tests for changed behavior.
 - Updated documentation and tracker.

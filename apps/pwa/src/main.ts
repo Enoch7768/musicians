@@ -1,17 +1,19 @@
 import "./styles.css";
 import { openSongLibrary } from "./storage.js";
 
-const connectionStatus = document.querySelector<HTMLElement>("#connection-status");
+const connectionStatus =
+  document.querySelector<HTMLElement>("#connection-status");
 let localLibraryStatus = "opening";
 
 function updateConnectionStatus(): void {
   if (!connectionStatus) return;
   const network = navigator.onLine ? "Online" : "Offline";
-  connectionStatus.textContent = localLibraryStatus === "ready"
-    ? `${network} · local song library ready`
-    : localLibraryStatus === "error"
-      ? `${network} · local library unavailable`
-      : `${network} · opening local library…`;
+  connectionStatus.textContent =
+    localLibraryStatus === "ready"
+      ? `${network} · local song library ready`
+      : localLibraryStatus === "error"
+        ? `${network} · local library unavailable`
+        : `${network} · opening local library…`;
 }
 
 window.addEventListener("online", updateConnectionStatus);
@@ -20,14 +22,16 @@ updateConnectionStatus();
 
 const isTauriDesktop = "__TAURI_INTERNALS__" in window;
 
-void openSongLibrary(isTauriDesktop).then(() => {
-  localLibraryStatus = "ready";
-  updateConnectionStatus();
-}).catch((error: unknown) => {
-  localLibraryStatus = "error";
-  console.error("Local song library could not be opened", error);
-  updateConnectionStatus();
-});
+void openSongLibrary(isTauriDesktop)
+  .then(() => {
+    localLibraryStatus = "ready";
+    updateConnectionStatus();
+  })
+  .catch((error: unknown) => {
+    localLibraryStatus = "error";
+    console.error("Local song library could not be opened", error);
+    updateConnectionStatus();
+  });
 
 if ("serviceWorker" in navigator && import.meta.env.PROD && !isTauriDesktop) {
   window.addEventListener("load", () => {

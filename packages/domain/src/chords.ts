@@ -105,7 +105,7 @@ export function parseChord(input: string): Chord {
   else if (quality === "diminished" && extensions.includes(7)) quality = "diminished7";
   else if (quality === "minor" && extensions.some((extension) => extension >= 7)) quality = "minor7";
   else if (quality === "major" && majorExtension && extensions.some((extension) => extension >= 7)) quality = "major7";
-  else if (quality === "major" && extensions.includes(7)) quality = "dominant7";
+  else if (quality === "major" && extensions.some((extension) => extension >= 7)) quality = "dominant7";
 
   const intervals = new Set<number>(SHAPES[quality]);
   for (const extension of extensions) {

@@ -117,7 +117,6 @@ The separate bootstrap workflow was removed to keep CI minimal. The Essential CI
 
 The package-manager pin was advanced from 12.28.0 to 12.29.0 after checking the current stable npm release channel on 2026-12-16. The root manifest, verifier, README and CI now agree on pnpm 12.29.0. Install it directly with `npm install --global pnpm@12.29.0`; Corepack is not required.
 
-
 ## Latest verification update — 2026-12-16
 
 The earlier pending CI statements above are historical and are superseded by Essential CI run #130:

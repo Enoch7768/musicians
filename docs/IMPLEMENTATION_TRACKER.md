@@ -299,7 +299,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Current `main` subsequently received the lockfile bootstrap commit `f3a59d10d5675007668c3d4decdc140aa9e5f5df` (`[skip ci]`); the tested application code is unchanged by that lockfile-only commit.
 - Phase 0 is 19/21. The only remaining checks are the maintainer's actual Windows-machine prerequisite verification and recording the exact local PowerShell verification output. Hosted Windows CI is not a substitute for that local-machine evidence.
 
-
 ### 2026-12-16 — Phase 2 backup/restore verification confirmation
 
 - Essential CI run #130 executed the unit-test job and Windows native SQLite test job successfully after the versioned backup, conflict preview and atomic restore implementation landed.

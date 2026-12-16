@@ -255,7 +255,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Latest commit at the time this section was written will be recorded after the docs commit; current Actions run must be checked again.
 - Next actions: let the newest CI run complete; fix any type, test, Rust or formatting failures; then test PWA in a real browser and Tauri on Windows. After that add setlists/collections/tags/favorites and cross-platform backup portability tests.
 
-
 ## 2026-12-16 — CI verification refresh
 
 - Essential CI run #130 passed both jobs for the backup/restore implementation commit `28b6bf2865192826d02990ab8ab31da3b20aec8d`.

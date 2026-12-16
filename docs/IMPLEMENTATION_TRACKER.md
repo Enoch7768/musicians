@@ -39,7 +39,9 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Chord transposition preserving quality and moving slash bass with root (implementation committed; execution unverified).
 - [x] Key/progression transposition and explicit section-level key-change tracking (implementation and tests committed; execution unverified).
 - [x] Key-aware diatonic scale spelling for major and minor variants (implementation and test source committed; execution unverified).
-- [ ] Automatic modulation suggestions and key-aware chord-tone spelling.
+- [x] Key-aware chord-tone spelling with explicit altered/compound degree intent (implementation and test source committed; execution unverified).
+- [x] Bounded harmonic-function classification for diatonic chords, secondary dominants, parallel-mode borrowed triads and chromatic chords (implementation and test source committed; execution unverified).
+- [ ] Automatic modulation suggestions and broader modal/borrowed-chord analysis.
 - [ ] Exhaustive/property tests.
 
 ## Phase 2 — Local storage and songbook
@@ -103,6 +105,12 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 chord spelling and harmonic-function increment
+
+- Added spellChordTones, which spells chord tones from the written root and interval intent, preserving compound alterations such as b9, #9, #11 and b13. Implied extensions in 11th/13th chords retain their compound degree identity.
+- Added analyzeHarmonicFunction with bounded classifications for diatonic triads/sevenths, secondary dominants, parallel-major/minor borrowed triads and chromatic chords. It deliberately avoids treating a tonic dominant-seventh as a secondary dominant.
+- Added tests for altered chord spelling, 13th-chord tone spelling, V/V, borrowed iv/bVII and chromatic chords. Not executed.
 
 ### 2026-12-16 — Phase 1 spelling and parser-correction increment
 

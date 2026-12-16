@@ -115,7 +115,16 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(analyzeRomanNumeral("Bm7b5", "C"), "viiø7");
   assert.equal(analyzeNashvilleNumber("Bm7b5", "C"), "7ø7");
   assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");
-  assert.equal(analyzeHarmonicFunction("F#dim", "C").classification, "chromatic");
+  assert.deepEqual(analyzeHarmonicFunction("F#dim", "C"), {
+    romanNumeral: "vii°/V",
+    classification: "secondaryLeadingTone",
+    targetDegree: 5,
+    explanation: "The diminished-family chord root is a semitone below scale degree 5.",
+  });
+  assert.equal(analyzeHarmonicFunction("F#dim7", "C").romanNumeral, "vii°7/V");
+  assert.equal(analyzeHarmonicFunction("F#m7b5", "C").romanNumeral, "viiø7/V");
+  assert.equal(analyzeHarmonicFunction("Bdim", "C").classification, "diatonic");
+  assert.equal(analyzeHarmonicFunction("Bdim7", "C").classification, "chromatic");
 });
 
 

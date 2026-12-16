@@ -67,6 +67,10 @@ export function parseChord(input: string): Chord {
   const tokens = rest.match(/(?:add(?:2|4|9|11|13)|omit(?:3|5)|no(?:3|5)|(?:b5|#5|b9|#9|#11|b13)|(?:6|7|9|11|13)|sus(?:2|4)?)/g) ?? [];
   if (tokens.join("") !== rest) throw new Error(`Unsupported chord quality: ${suffix}`);
 
+  if (new Set(tokens).size !== tokens.length) {
+    throw new Error(`Duplicate chord modifier: ${suffix}`);
+  }
+
   for (const token of tokens) {
     if (/^(?:6|7|9|11|13)$/.test(token)) {
       const extension = Number(token) as 6 | 7 | 9 | 11 | 13;
@@ -90,6 +94,11 @@ export function parseChord(input: string): Chord {
     }
     if (token === "sus2") quality = "sus2";
     if (token === "sus4" || token === "sus") quality = "sus4";
+  }
+
+  const alteredPitchClasses = alterations.map((alteration) => ALTERATION_INTERVALS[alteration]);
+  if (new Set(alteredPitchClasses).size !== alteredPitchClasses.length) {
+    throw new Error(`Conflicting enharmonic chord alterations: ${suffix}`);
   }
 
   if (quality === "minor" && extensions.includes(7) && alterations.includes("b5")) quality = "halfDiminished7";

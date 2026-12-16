@@ -81,3 +81,74 @@ test("IndexedDB version changes close older repository connections", async () =>
   await assert.rejects(older.count());
   newer.close();
 });
+
+
+const makeSetlist = (id = "setlist-1") => ({
+  schemaVersion: 1,
+  id,
+  title: "Sunday service",
+  entries: [
+    { id: "entry-1", songId: "song-1", order: 0, capoOverride: 2 },
+    { id: "entry-2", songId: "song-2", order: 1, tempoBpmOverride: 96 },
+  ],
+  createdAt: "2026-12-16T10:00:00.000Z",
+  updatedAt: "2026-12-16T10:00:00.000Z",
+});
+
+const makeCollection = (id = "collection-1") => ({
+  schemaVersion: 1,
+  id,
+  name: "Acoustic set",
+  songIds: ["song-1", "song-2"],
+  createdAt: "2026-12-16T10:00:00.000Z",
+  updatedAt: "2026-12-16T10:00:00.000Z",
+});
+
+test("IndexedDB persists setlists and collections across close/reopen", async () => {
+  const factory = new IDBFactory();
+  const name = "songbook-organizations-durable";
+  const first = await IndexedDbSongRepository.open({ factory, name });
+  const setlist = makeSetlist();
+  const collection = makeCollection();
+  await first.saveSetlist(setlist);
+  await first.saveCollection(collection);
+  first.close();
+
+  const reopened = await IndexedDbSongRepository.open({ factory, name });
+  assert.deepEqual(await reopened.getSetlist(setlist.id), setlist);
+  assert.deepEqual(await reopened.listSetlists(), [setlist]);
+  assert.deepEqual(await reopened.getCollection(collection.id), collection);
+  assert.deepEqual(await reopened.listCollections(), [collection]);
+  reopened.close();
+});
+
+test("IndexedDB rejects invalid and duplicate organization records without changing saved records", async () => {
+  const repository = await createRepository();
+  const setlist = makeSetlist();
+  const collection = makeCollection();
+  await repository.saveSetlist(setlist);
+  await repository.saveCollection(collection);
+  await assert.rejects(repository.saveSetlist({ ...setlist, entries: [{ ...setlist.entries[0], order: -1 }] }));
+  await assert.rejects(repository.saveCollection({ ...collection, songIds: ["song-1", "song-1"] }));
+  await assert.rejects(repository.replaceAllSetlists([setlist, setlist]));
+  await assert.rejects(repository.replaceAllCollections([collection, collection]));
+  assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
+  assert.deepEqual(await repository.getCollection(collection.id), collection);
+});
+
+test("IndexedDB version 1 song libraries upgrade without losing songs", async () => {
+  const factory = new IDBFactory();
+  const name = "songbook-v1-to-v2-upgrade";
+  const old = await IndexedDbSongRepository.open({ factory, name, version: 1 });
+  const song = makeSong("upgrade-song", "Keep me");
+  await old.save(song);
+  old.close();
+
+  const upgraded = await IndexedDbSongRepository.open({ factory, name, version: 2 });
+  assert.deepEqual(await upgraded.getById(song.id), song);
+  await upgraded.saveSetlist(makeSetlist());
+  await upgraded.saveCollection(makeCollection());
+  assert.equal((await upgraded.listSetlists()).length, 1);
+  assert.equal((await upgraded.listCollections()).length, 1);
+  upgraded.close();
+});

@@ -36,14 +36,10 @@ const EXTENSION_INTERVALS: Readonly<Record<number, number>> = {
 const ALTERATION_INTERVALS: Readonly<Record<ChordAlteration, number>> = {
   b5: 6, "#5": 8, b9: 1, "#9": 3, "#11": 6, b13: 8,
 };
-const NATURAL_EXTENSION_INTERVALS: Readonly<Record<number, number>> = {
-  5: 7, 9: 2, 11: 5, 13: 9,
-};
-
 /**
  * Parse a deliberately bounded, explicit chord grammar.
  * Supported examples: C9, Cmaj9, Cm11, C7b5, C7#5, C7b9#11,
- * Cadd9, C6, C7sus4, C7omit3 and C7(no5).
+ * Cadd9, C6, C7sus4 and C7omit3.
  */
 export function parseChord(input: string): Chord {
   const value = input.trim().replaceAll("♯", "#").replaceAll("♭", "b");
@@ -97,8 +93,10 @@ export function parseChord(input: string): Chord {
   }
 
   if (quality === "minor" && extensions.includes(7) && alterations.includes("b5")) quality = "halfDiminished7";
+  else if (quality === "diminished" && extensions.includes(7)) quality = "diminished7";
   else if (quality === "minor" && extensions.some((extension) => extension >= 7)) quality = "minor7";
   else if (quality === "major" && majorExtension && extensions.some((extension) => extension >= 7)) quality = "major7";
+  else if (quality === "major" && extensions.includes(7)) quality = "dominant7";
 
   const intervals = new Set<number>(SHAPES[quality]);
   for (const extension of extensions) {

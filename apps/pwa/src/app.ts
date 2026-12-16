@@ -842,7 +842,9 @@ export class SongbookApp {
       const meterText = ask(
         "Performance meter, e.g. 6/8 (blank clears the override)",
         entry.meterOverride
-          ? entry.meterOverride.numerator + "/" + entry.meterOverride.denominator
+          ? entry.meterOverride.numerator +
+              "/" +
+              entry.meterOverride.denominator
           : undefined,
       );
       if (meterText === null) return;
@@ -850,7 +852,8 @@ export class SongbookApp {
       if (meterText.trim()) {
         const match = /^(\d+)\s*\/\s*(\d+)$/.exec(meterText.trim());
         if (!match) {
-          this.message = "Meter must use numerator/denominator format, e.g. 4/4.";
+          this.message =
+            "Meter must use numerator/denominator format, e.g. 4/4.";
           this.render();
           return;
         }
@@ -886,10 +889,13 @@ export class SongbookApp {
       const tempo = tempoText.trim() ? Number(tempoText) : undefined;
       const capo = capoText.trim() ? Number(capoText) : undefined;
       if (
-        (tempo !== undefined && (!Number.isFinite(tempo) || tempo <= 0 || tempo > 1000)) ||
-        (capo !== undefined && (!Number.isInteger(capo) || capo < 0 || capo > 24))
+        (tempo !== undefined &&
+          (!Number.isFinite(tempo) || tempo <= 0 || tempo > 1000)) ||
+        (capo !== undefined &&
+          (!Number.isInteger(capo) || capo < 0 || capo > 24))
       ) {
-        this.message = "Tempo must be 0–1000 BPM and capo must be an integer from 0 to 24.";
+        this.message =
+          "Tempo must be 0–1000 BPM and capo must be an integer from 0 to 24.";
         this.render();
         return;
       }

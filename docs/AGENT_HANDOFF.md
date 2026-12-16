@@ -94,7 +94,7 @@ A new agent should be able to resume from these files without asking the user to
 ## 8. Current handoff state — 2026-12-16
 
 - Current branch: `main`.
-- Current verified HEAD when this handoff was recorded: `bf9790a5b3227ac7aba7bb3cee00818273f597bc`.
+- Workspace and documentation changes are committed directly to `main`; fetch the branch head before continuing.
 - Phase 0 audit: `docs/PHASE_0_AUDIT.md`.
 - Workspace skeleton exists: root package/workspace manifests, strict TypeScript config and minimal `@musicians/domain`.
 - Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 are pinned.

@@ -231,3 +231,9 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added apps/desktop/src-tauri with Tauri 2.13.1, minimal core:default capability, Windows MSVC toolchain file and installer bundling disabled pending release assets/policy.
 - Added root desktop:dev and desktop:build commands plus tools/verify-phase0.ps1.
 - Source/configuration presence verified through the GitHub tree. No install, lockfile generation, TypeScript check, unit test, PWA build, formatting check or Windows Tauri build has run. This environment has Node 22.16.0, no pnpm/Rust, and cannot resolve the npm registry. Phase 0 remains open pending the Windows verification script and lockfile.
+
+
+### 2026-12-16 — Phase 0 isolated PWA smoke checks
+
+- The PWA manifest/service-worker assertions were exercised in an isolated Node 22.16.0 harness: 3 tests passed, 0 failed; the service-worker JavaScript syntax check also passed.
+- This isolated check covers manifest fields, same-origin static-asset caching, navigation fallback, audio/video exclusion and cache namespace isolation. It is not a substitute for the pinned Node 26.15.0 + pnpm workspace test/build run.

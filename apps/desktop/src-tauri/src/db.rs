@@ -429,6 +429,39 @@ mod tests {
     }
 
     #[test]
+    fn replace_all_is_atomic_and_rolls_back_an_invalid_snapshot() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let original = sample_song();
+        save_song_connection(&mut connection, &original).unwrap();
+
+        let mut replacement = sample_song();
+        replacement["id"] = json!("song-2");
+        replacement["title"] = json!("Replacement");
+        replace_all_songs_connection(&mut connection, &[replacement.clone()]).unwrap();
+        assert_eq!(scalar_count(&connection, "songs"), 1);
+        let stored: String = connection.query_row(
+            "SELECT song_json FROM songs WHERE id = 'song-2'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), replacement);
+
+        let mut invalid = sample_song();
+        invalid["id"] = json!("song-3");
+        invalid["sections"][0]["lines"] = json!("not-an-array");
+        assert!(replace_all_songs_connection(&mut connection, &[invalid]).is_err());
+        assert_eq!(scalar_count(&connection, "songs"), 1);
+        assert_eq!(scalar_count(&connection, "song_sections"), 1);
+        assert!(connection.query_row(
+            "SELECT COUNT(*) FROM songs WHERE id = 'song-2'",
+            [],
+            |row| row.get::<_, i64>(0),
+        ).unwrap() == 1);
+    }
+
+    #[test]
     fn deleting_song_cascades_to_all_owned_records() {
         let directory = tempdir().unwrap();
         let path = directory.path().join("library.sqlite3");

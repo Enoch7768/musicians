@@ -767,7 +767,11 @@ export class SongbookApp {
       const targetIndex = entryIndex + (direction === "up" ? -1 : 1);
       if (targetIndex < 0 || targetIndex >= setlist.entries.length) return;
       const entries = [...setlist.entries];
-      [entries[entryIndex], entries[targetIndex]] = [entries[targetIndex], entries[entryIndex]];
+      const currentEntry = entries[entryIndex];
+      const targetEntry = entries[targetIndex];
+      if (!currentEntry || !targetEntry) return;
+      entries[entryIndex] = targetEntry;
+      entries[targetIndex] = currentEntry;
       await this.repository.saveSetlist({
         ...setlist,
         entries: entries.map((entry, order) => ({ ...entry, order })),

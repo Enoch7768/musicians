@@ -57,6 +57,7 @@ test("chord parser distinguishes qualities and slash bass notes", () => {
   assert.equal(slash.rootPitchClass, 2);
   assert.equal(slash.bassPitchClass, 6);
   assert.equal(parseChord("Bdim7").quality, "diminished7");
+  assert.equal(parseChord("Cmin7").quality, "minor7");
 });
 
 test("unsupported chord symbols fail loudly instead of guessing", () => {
@@ -110,4 +111,13 @@ test("extended slash chords retain an independent bass note", () => {
 test("unsupported or malformed extension tokens are rejected", () => {
   assert.throws(() => parseChord("Cmaj14"), /Unsupported chord quality/);
   assert.throws(() => parseChord("C7banana"), /Unsupported chord quality/);
+});
+
+
+test("scale spellings follow diatonic letter order and key signatures", () => {
+  assert.deepEqual(getScale("C#", "major").noteNames, ["C#", "D#", "E#", "F#", "G#", "A#", "B#"]);
+  assert.deepEqual(getScale("Gb", "major").noteNames, ["Gb", "Ab", "Bb", "Cb", "Db", "Eb", "F"]);
+  assert.deepEqual(getScale("A", "harmonicMinor").noteNames, ["A", "B", "C", "D", "E", "F", "G#"]);
+  assert.deepEqual(getScale("A", "melodicMinor").noteNames, ["A", "B", "C", "D", "E", "F#", "G#"]);
+  assert.deepEqual(getScale("A", "melodicMinor", "descending").noteNames, ["A", "B", "C", "D", "E", "F", "G"]);
 });

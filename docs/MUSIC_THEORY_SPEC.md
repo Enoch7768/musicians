@@ -154,3 +154,14 @@ The parser now accepts a bounded subset of common chord extensions and modifiers
 - Slash bass remains separate from the root and is included in the structured result.
 
 This is an explicit subset, not a complete universal chord-symbol grammar. Unsupported or malformed tokens throw an error. The parser preserves the original suffix for round-trip display; interval content is represented as pitch-class offsets. Enharmonic/key-aware spelling of every chord tone remains future work. Tests are authored but have not been executed.
+
+
+## 17. Key transposition and explicit section modulation
+
+The domain package now provides `transposeKey`, `transposeProgression` and `findSectionKeyChanges`.
+
+- Key transposition shifts the tonic while retaining scale type and melodic-minor direction.
+- Progression transposition applies the same integer semitone offset to the key, every chord root and each slash bass; spelling preference is shared between key and chord output.
+- Section key contexts are explicit data attached to section IDs. The change detector reports adjacent sections whose tonic pitch class, scale type or melodic-minor direction differs.
+- Duplicate/blank section IDs and invalid tonic spellings are rejected.
+- This is metadata-based modulation tracking, not automatic harmonic modulation detection. It does not infer a new key from chord sequences.

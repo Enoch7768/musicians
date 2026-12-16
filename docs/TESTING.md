@@ -1,0 +1,120 @@
+# Testing Strategy
+
+## 1. Principles
+
+- Test musical correctness independently from UI.
+- Prefer deterministic fixtures and property-based tests.
+- Test both storage adapters against shared contracts.
+- Measure audio accuracy on a documented corpus.
+- Do not report tests as passing unless they were executed.
+- Keep CI essential and fast; expensive audio evaluation can run as an explicit release job.
+
+## 2. Essential CI
+
+Every pull request should run:
+1. Dependency install using committed lockfile.
+2. Formatting check.
+3. Lint.
+4. Typecheck.
+5. Unit tests for changed packages and required shared packages.
+6. Production build for PWA and desktop shell where runner prerequisites permit.
+7. Secret and dependency vulnerability checks using maintained tools.
+
+Do not add unrelated scheduled jobs, redundant matrix combinations, or live provider calls to ordinary CI.
+
+## 3. Music theory tests
+
+- All 12 tonic pitch classes.
+- Major, natural minor, harmonic minor and melodic minor.
+- Diatonic chord qualities and extensions.
+- Enharmonic spelling.
+- Nashville conventions and minor-key configuration.
+- Roman numeral analysis and chromatic alterations.
+- Fixed/movable solfege and minor solfege variants.
+- Slash chords, inversions, altered chords.
+- Transposition composition and round-trip properties.
+- Modulation and section-specific key context.
+- Invalid input and unsupported chord syntax.
+
+## 4. Song model tests
+
+- Stable IDs and schema validation.
+- Chord anchor behavior after lyric edits.
+- Timestamp timebase and precision.
+- Provenance and verification-state transitions.
+- Serialization/deserialization round trip.
+- Migrations from every supported prior schema.
+- Backup import rejects traversal, symlink, oversized and malformed entries.
+- Failed import rolls back atomically.
+
+## 5. Repository contract tests
+
+Run the same contract suite against SQLite and IndexedDB:
+- Create/read/update/delete.
+- Ordering and search.
+- Transactions.
+- Concurrent update conflict behavior.
+- Migration.
+- Media reference integrity.
+- Export/import.
+
+## 6. Groq contract tests
+
+Use mocked HTTP responses; normal CI must not consume a live Groq quota.
+- Success and malformed response.
+- Invalid/missing key.
+- 401/403.
+- 413/unsupported format.
+- 429 with Retry-After and reset headers.
+- 5xx and network timeout.
+- Cancellation.
+- Queue concurrency.
+- Cache hit/miss.
+- No secret leakage in logs or built frontend assets.
+
+Run a separate opt-in provider smoke test only with an explicitly configured developer key and clear quota warning.
+
+## 7. Audio tests
+
+- Synthetic sine waves at known frequencies.
+- Harmonic-rich and noisy signals.
+- Reference guitar/bass string frequencies.
+- Detuned signals with known cents offset.
+- Sample-rate/channel conversion.
+- Onset and tempo fixtures.
+- Chord fixtures with known voicings and inversions.
+- Long audio and memory bounds.
+- Browser/device microphone permission failure.
+
+Report algorithmic limits and measured errors; do not assert universal perfect recognition.
+
+## 8. Metronome tests
+
+- BPM and subdivisions.
+- Meter accents.
+- Tap-tempo smoothing.
+- Long-duration drift measurement.
+- Pause/resume and background/visibility behavior.
+- Audio context suspension and recovery.
+- Device latency caveats.
+
+## 9. UI and accessibility tests
+
+- Keyboard navigation and focus visibility.
+- Screen reader labels and semantic structure.
+- Contrast in both themes.
+- Reduced motion.
+- Responsive breakpoints and zoom.
+- PWA offline launch and cached asset behavior.
+- Desktop permissions and file dialogs.
+
+## 10. Release evidence
+
+A release candidate needs a test report with:
+- Commit SHA and build environment.
+- Exact commands executed.
+- Pass/fail/skip counts.
+- Platform/device coverage.
+- Known defects and limitations.
+- Audio evaluation metrics and corpus version.
+- Security/dependency audit result.

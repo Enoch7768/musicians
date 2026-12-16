@@ -84,3 +84,25 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 ## Evidence log
 
 No implementation or automated test evidence has been recorded yet. Update this section with commit SHA, commands and results as work is completed.
+
+
+## Phase 0 evidence update — 2026-12-16
+
+Completed repository work:
+- [x] Inspect existing repository tree and documentation-only baseline.
+- [x] Add Node.js 26.15.0 pin.
+- [x] Add pnpm 12.28.0 workspace and root scripts.
+- [x] Add strict TypeScript base configuration.
+- [x] Add minimal `@musicians/domain` package and smoke-test source.
+- [x] Research and record current Node, pnpm, TypeScript and Prettier versions.
+- [x] Record Phase 0 audit and prerequisites.
+
+Not yet verified:
+- [ ] Run pnpm install and commit pnpm-lock.yaml.
+- [ ] Run typecheck, tests, build and format check.
+- [ ] Verify Rust/MSVC/WebView2 on Windows.
+- [ ] Select PWA framework.
+- [ ] Build Tauri and PWA shells.
+- [ ] Add essential CI.
+
+**Important:** No test or build command has been executed in this session. The smoke test exists as source code only. Phase 0 is not complete.

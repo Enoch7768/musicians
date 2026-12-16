@@ -26,6 +26,8 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - pnpm **12.28.0** (pinned in root `package.json`)
 - TypeScript **7.0.2**
 - Prettier **3.10.3**
+- Vite **8.4.4** for the PWA build
+- Tauri **2.13.1** for the Windows desktop wrapper
 - pnpm workspace with `apps/*` and `packages/*`
 - Framework-independent `@musicians/domain` package with initial pitch, key-aware scale spelling and root-aware chord-tone spelling, diatonic triad/seventh-chord, extended/altered chord, key/progression transposition, section key changes, Nashville, Roman numeral, solfege and transposition primitives
 
@@ -53,7 +55,7 @@ See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and ver
 
 ## Intended application architecture
 
-The current architecture is a TypeScript monorepo with shared domain packages, a framework-free TypeScript + DOM PWA surface built by Vite, and a Tauri 2 Windows wrapper that loads the same build. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. See D-013 through D-015 for the accepted shell decisions.
+The current architecture is a TypeScript monorepo with shared domain packages, a framework-free TypeScript + DOM PWA surface built by Vite 8.4.4, and a Tauri 2.13.1 Windows wrapper that loads the same build. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. See D-013 through D-015 for the accepted shell decisions.
 
 Shared domain logic must be framework-independent. The PWA must not require a server to open, edit, transpose, tune, or use the metronome. Online song search and Groq transcription naturally require connectivity.
 

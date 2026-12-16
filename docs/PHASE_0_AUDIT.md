@@ -13,14 +13,14 @@ The initial recursive tree contained project documentation and governance files 
 | Tool | Selected version | Evidence/status |
 |---|---:|---|
 | Node.js | 26.15.0 | Active LTS; release published 2026-12-09 |
-| pnpm | 12.28.0 | Stable release published 2026-12-07; includes security fix for crafted JSON stack overflow |
+| pnpm | 12.29.0 | Latest stable release checked 2026-12-16; selected from the current npm release channel |
 | TypeScript | 7.0.2 | Current stable release; 7.1 RC is not selected |
 | Prettier | 3.10.3 | Current stable release; 4.0 remains alpha |
 
 Sources checked 2026-12-16:
 - Node.js release schedule: https://github.com/nodejs/release
 - Node.js 26.15.0 release: https://nodejs.org/en/blog/release/v26.15.0
-- pnpm 12.29.0 release notes: https://pnpm.io/blog/releases/12.28.0
+- pnpm 12.29.0 release notes: https://www.npmjs.com/package/pnpm
 - TypeScript releases: https://github.com/microsoft/TypeScript/releases
 - Prettier 3.10.3 package/version history: https://www.npmjs.com/package/prettier
 
@@ -66,7 +66,7 @@ Do not mark Phase 0 complete yet. The current session can write to GitHub but ca
 
 ## Next actions
 
-1. Install Corepack 0.37.0 with `npm install --global corepack@0.37.0` (Node 26 does not bundle Corepack).
+1. Install direct pnpm 12.29.0 installation with `npm install --global corepack@0.37.0` (Node 26 does not bundle Corepack).
 2. Run `corepack enable pnpm` and `corepack install` to activate the package manager pinned in package.json.
 3. Run `pnpm install` and commit the generated lockfile.
 3. Run `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm format:check`; fix any failures.
@@ -115,3 +115,8 @@ An isolated Node v22.16.0 harness exercising the PWA manifest and service-worker
 Added .github/workflows/ci.yml with a Linux quality job (typecheck, tests, PWA/domain build, formatting) and a Windows Tauri build job. Both use Node 26.15.0 and pnpm 12.29.0. The workflow uses a frozen install when the lockfile exists. For the initial bootstrap only, it can resolve without a committed lockfile and uploads the generated lockfile as a short-lived artifact for committing.
 
 The separate bootstrap workflow was removed to keep CI minimal. Workflow source is present, but no GitHub Actions run has been observed for the latest commit during this session. The lockfile, passing CI result, and target-machine verification remain outstanding.
+
+
+### Toolchain pin correction
+
+The package-manager pin was advanced from 12.28.0 to 12.29.0 after checking the current stable npm release channel on 2026-12-16. The root manifest, verifier, README and CI now agree on pnpm 12.29.0. Install it directly with `npm install --global pnpm@12.29.0`; Corepack is not required.

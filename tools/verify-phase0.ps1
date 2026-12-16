@@ -1,4 +1,4 @@
-# Run from the repository root in PowerShell.
+# Run from the repository root in Developer PowerShell for Visual Studio, or a shell with cl.exe on PATH.
 $ErrorActionPreference = "Stop"
 
 function Require-Command([string]$Name, [string]$Hint) {

@@ -76,7 +76,7 @@ export async function openSongLibrary(
   if (isDesktop) return new TauriSongRepository();
   browserRepository ??= await IndexedDbSongRepository.open({
     name: "musicians-notebook-pwa",
-    version: 1,
+    version: 2,
   });
   return browserRepository;
 }

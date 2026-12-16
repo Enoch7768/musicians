@@ -1,3 +1,17 @@
+## Unreleased
+
+### Added
+- Local songbook library interface for creating, searching, editing and deleting songs.
+- Structured song sections, lyric lines and editable chord anchors.
+- Versioned JSON songbook backup export and validated import.
+- Import conflict preview with keep-existing and explicit replace-existing choices.
+- Atomic full-library restore for IndexedDB and desktop SQLite.
+
+### Verification
+- Latest confirmed Ubuntu quality job passed typecheck, tests, PWA build and formatting before the backup/restore increment.
+- Backup/restore tests and the latest Windows SQLite run are pending CI verification.
+- Windows Tauri build remains unverified.
+
 # Changelog
 
 All notable changes to this project will be documented here.

@@ -38,7 +38,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Fixed-Do and movable-Do solfege with La-based and Do-based minor options (implementation committed; execution unverified).
 - [x] Chord transposition preserving quality and moving slash bass with root (implementation committed; execution unverified).
 - [x] Key/progression transposition and explicit section-level key-change tracking (implementation and tests committed; execution unverified).
-- [ ] Automatic modulation suggestions and key-aware diatonic spelling.
+- [x] Key-aware diatonic scale spelling for major and minor variants (implementation and test source committed; execution unverified).
+- [ ] Automatic modulation suggestions and key-aware chord-tone spelling.
 - [ ] Exhaustive/property tests.
 
 ## Phase 2 — Local storage and songbook
@@ -102,6 +103,13 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 spelling and parser-correction increment
+
+- `getScale` now returns `noteNames` spelled by diatonic letter progression, preserving E♯/B♯ in C♯ major, C♭ in G♭ major, and raised degrees in harmonic/melodic minor.
+- Added spelling tests for C♯ major, G♭ major, A harmonic minor and both melodic-minor directions. **Not executed**.
+- Fixed `min` prefix ordering so symbols such as `Cmin7` parse as minor seventh chords.
+- Corrected a legacy test that still expected C13 to be unsupported after the extended parser had implemented it. **Not executed**.
 
 ### 2026-12-16 — Phase 1 key transposition and section context
 

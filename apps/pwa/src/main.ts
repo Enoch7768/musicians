@@ -2,7 +2,7 @@ import "./styles.css";
 import { openSongLibrary } from "./storage.js";
 
 const connectionStatus = document.querySelector<HTMLElement>("#connection-status");
-let localLibraryStatus = "Opening local library…";
+let localLibraryStatus = "opening";
 
 function updateConnectionStatus(): void {
   if (!connectionStatus) return;
@@ -18,17 +18,16 @@ window.addEventListener("online", updateConnectionStatus);
 window.addEventListener("offline", updateConnectionStatus);
 updateConnectionStatus();
 
-void openSongLibrary().then((repository) => {
+const isTauriDesktop = "__TAURI_INTERNALS__" in window;
+
+void openSongLibrary(isTauriDesktop).then(() => {
   localLibraryStatus = "ready";
-  window.addEventListener("pagehide", () => repository.close(), { once: true });
   updateConnectionStatus();
 }).catch((error: unknown) => {
   localLibraryStatus = "error";
   console.error("Local song library could not be opened", error);
   updateConnectionStatus();
 });
-
-const isTauriDesktop = "__TAURI_INTERNALS__" in window;
 
 if ("serviceWorker" in navigator && import.meta.env.PROD && !isTauriDesktop) {
   window.addEventListener("load", () => {

@@ -18,14 +18,15 @@ test("PWA manifest is installable and scoped to its deployment path", () => {
   assert.ok(manifest.icons.some((icon) => icon.src === "./icons/icon.svg"));
 });
 
-test("service worker only caches same-origin static assets and navigation shell", () => {
+test("service worker caches same-origin navigation and static assets", () => {
   assert.match(serviceWorker, /url\.origin !== self\.location\.origin/);
-  assert.match(serviceWorker, /STATIC_DESTINATIONS/);
-  assert.match(serviceWorker, /\\\\\.\(\?:js\|css\|svg\|woff2\?\)\$/);
+  assert.match(serviceWorker, /STATIC_DESTINATIONS\.has\(request\.destination\)/);
   assert.match(serviceWorker, /request\.mode === "navigate"/);
+  assert.match(serviceWorker, /woff2/);
 });
 
-test("service worker does not implement audio or cross-origin request caching", () => {
-  assert.doesNotMatch(serviceWorker, /request\.destination === "audio"/);
+test("service worker does not cache audio, video or cross-origin requests", () => {
+  assert.doesNotMatch(serviceWorker, /"audio"/);
+  assert.doesNotMatch(serviceWorker, /"video"/);
   assert.match(serviceWorker, /url\.origin !== self\.location\.origin\) return/);
 });

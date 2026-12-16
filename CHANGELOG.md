@@ -10,9 +10,11 @@
 
 ### Verification
 
-- Latest confirmed Ubuntu quality job passed typecheck, tests, PWA build and formatting before the backup/restore increment.
-- Backup/restore tests and the latest Windows SQLite run are pending CI verification.
-- Windows Tauri build remains unverified.
+- Essential CI run #130 passed both jobs for the songbook backup/restore increment.
+- Ubuntu: typecheck, unit tests, PWA/domain build and formatting passed.
+- Windows: native SQLite tests and Tauri desktop build passed after Rust MSVC setup.
+- `pnpm-lock.yaml` is committed; CI now uses frozen-lockfile installs.
+- Phase 0 still requires local verification on the maintainer's Windows development machine.
 
 # Changelog
 

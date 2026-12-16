@@ -44,7 +44,6 @@ The project is currently at the documentation-first foundation stage. No applica
 
 - Added section-aware key-centre comparison to distinguish stable sections, sustained-change candidates, temporary tonicization candidates and ambiguous/insufficient evidence.
 
-
 ### Fixed
 
 - Added native SQLite command-boundary validation for required song aggregate structure, nested record IDs, chord provenance/verification, Unicode chord-anchor bounds, inferred confidence and timing values. Optional key/meter/tempo/capo validation parity remains pending. CI verification pending.

@@ -264,7 +264,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Phase 0 is 19/21. Remaining: maintainer runs `tools/verify-phase0.ps1` on the actual Windows development PC and records exact output. Do not claim this local gate passed based only on hosted CI.
 - After that gate, resume the earliest incomplete product phase from `docs/IMPLEMENTATION_TRACKER.md`; current feature work already present includes Phase 1 theory analysis and Phase 2 local songbook persistence and backup/restore.
 
-
 ## 2026-12-16 — SQLite validation boundary follow-up
 
 - The native Tauri command boundary now validates the canonical song aggregate structurally before writes; this closes the gap where direct invoke calls could bypass the browser-side `validateSong` checks.

@@ -109,7 +109,6 @@ Before import changes the library, validate the complete document and show count
 6. Execute backup validation, conflict preview and rollback tests on both adapters.
 7. Extend portable backup to setlists and preferences only after those models are implemented.
 
-
 ## 9. Native command validation boundary
 
 Tauri commands are an independent persistence boundary and must not rely solely on the PWA/TypeScript caller having validated an aggregate. The SQLite adapter now validates schema version, required root fields, timestamp shape, verification values, artist entries, section/line/chord/source structures, unique nested IDs, chord provenance and verification, Unicode code-point anchor bounds, inferred-only confidence, and non-negative integer onset/duration values before writing. Native regression tests cover valid round-trip input, invalid anchors, provenance, confidence and duplicate IDs. Optional key/meter/tempo/capo validation parity with `@musicians/song-model` remains an explicit follow-up; keep both validators aligned as the portable schema evolves.

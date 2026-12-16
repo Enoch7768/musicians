@@ -313,7 +313,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Exercises key transposition for all 60 tonic/scale contexts over offsets -12 through +12, checking tonic pitch class, scale type, direction and restoration.
 - Test source committed in `8097a3107ffc972990d7b2d01ec16c079770fc66`. Execution is pending the newly triggered Essential CI run; do not report these tests as passing until CI completes.
 
-
 ### 2026-12-16 — Native SQLite trust-boundary validation
 
 - Hardened `write_song` so direct Tauri SQLite commands validate the canonical song's required root fields, schema version, timestamps, verification state, artist list, section/line/chord/source structure, globally unique nested record IDs, Unicode code-point chord-anchor bounds, chord provenance/verification, inferred-only confidence and non-negative integer timing before any database write.

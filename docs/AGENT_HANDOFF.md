@@ -254,3 +254,13 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - New tests: packages/songbook/test/backup.test.mjs; reusable repository contract now tests replaceAll; native db.rs tests verify SQLite replacement and rollback. These latest changes have not yet been executed by CI.
 - Latest commit at the time this section was written will be recorded after the docs commit; current Actions run must be checked again.
 - Next actions: let the newest CI run complete; fix any type, test, Rust or formatting failures; then test PWA in a real browser and Tauri on Windows. After that add setlists/collections/tags/favorites and cross-platform backup portability tests.
+
+
+## 2026-12-16 — CI verification refresh
+
+- Essential CI run #130 passed both jobs for the backup/restore implementation commit `28b6bf2865192826d02990ab8ab31da3b20aec8d`.
+- Ubuntu: typecheck, unit tests, PWA/domain build and formatting passed; lockfile publication steps completed.
+- Windows: Rust MSVC target setup, native SQLite tests and Tauri desktop build passed.
+- The generated `pnpm-lock.yaml` is committed on `main` in `f3a59d10d5675007668c3d4decdc140aa9e5f5df`; frozen-lockfile CI installation is now available.
+- Phase 0 is 19/21. Remaining: maintainer runs `tools/verify-phase0.ps1` on the actual Windows development PC and records exact output. Do not claim this local gate passed based only on hosted CI.
+- After that gate, resume the earliest incomplete product phase from `docs/IMPLEMENTATION_TRACKER.md`; current feature work already present includes Phase 1 theory analysis and Phase 2 local songbook persistence and backup/restore.

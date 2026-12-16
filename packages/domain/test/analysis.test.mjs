@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   analyzeNashvilleNumber,
   analyzeHarmonicFunction,
+  analyzeHarmonicProgression,
   analyzeRomanNumeral,
   getSolfege,
   transposeChord,
@@ -154,4 +155,24 @@ test("key transposition round-trips preserve all supported scale contexts", () =
       assert.equal(restored.direction ?? "ascending", context.direction ?? "ascending");
     }
   }
+});
+
+
+test("progression analysis checks whether secondary-function candidates reach their target", () => {
+  const dominant = analyzeHarmonicProgression(["D7", "G"], "C");
+  assert.equal(dominant[0].analysis.romanNumeral, "V7/V");
+  assert.equal(dominant[0].resolutionToNext, "resolved");
+
+  const deceptive = analyzeHarmonicProgression(["D7", "Am"], "C");
+  assert.equal(deceptive[0].resolutionToNext, "notResolved");
+
+  const leadingTone = analyzeHarmonicProgression(["F#dim7", "G"], "C");
+  assert.equal(leadingTone[0].analysis.romanNumeral, "vii°7/V");
+  assert.equal(leadingTone[0].resolutionToNext, "resolved");
+
+  const finalCandidate = analyzeHarmonicProgression(["D7"], "C");
+  assert.equal(finalCandidate[0].resolutionToNext, "noFollowingChord");
+
+  const ordinary = analyzeHarmonicProgression(["G7", "C"], "C");
+  assert.equal(ordinary[0].resolutionToNext, "notApplicable");
 });

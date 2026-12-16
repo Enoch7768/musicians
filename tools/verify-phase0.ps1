@@ -32,7 +32,8 @@ if ($rustTarget -notcontains "x86_64-pc-windows-msvc") {
 
 $webViewRoots = @(
   "HKLM:\SOFTWARE\Microsoft\EdgeUpdate\Clients",
-  "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients"
+  "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients",
+  "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients"
 )
 $webViewInstalled = $false
 foreach ($root in $webViewRoots) {

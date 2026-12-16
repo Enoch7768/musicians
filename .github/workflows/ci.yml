@@ -9,9 +9,11 @@ on:
 permissions:
   contents: write
 
+# Only the newest push to a branch should consume runners. The lockfile bootstrap
+# step rebases its generated artifact against the current main before publishing.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -35,7 +37,7 @@ jobs:
           if [[ -f pnpm-lock.yaml ]]; then
             pnpm install --frozen-lockfile
           else
-            echo "::warning::pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
+            echo "::warning::pnpm-lock.yaml is not committed yet; generating it during the bootstrap install."
             pnpm install --no-frozen-lockfile
           fi
       - name: Typecheck
@@ -44,28 +46,40 @@ jobs:
         run: pnpm test
       - name: Build PWA and domain packages
         run: pnpm build
-      - name: Apply repository formatting
-        run: pnpm exec prettier --write .
       - name: Check formatting
         run: pnpm format:check
-      - name: Commit formatting and initial lockfile
+      - name: Commit initial lockfile safely
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -u
-          if [[ -f pnpm-lock.yaml ]]; then git add pnpm-lock.yaml; fi
-          if git diff --cached --quiet; then
-            echo "No formatting or lockfile changes to commit."
-            exit 0
+          if [[ -f pnpm-lock.yaml ]]; then
+            echo "pnpm-lock.yaml already exists in this checkout."
+          else
+            pnpm install --lockfile-only --no-frozen-lockfile
           fi
-          git commit -m "chore: format workspace and bootstrap pnpm lockfile [skip ci]"
-          git push origin HEAD:main
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            pnpm install --lockfile-only --no-frozen-lockfile
+            git add pnpm-lock.yaml
+            if git diff --cached --quiet; then
+              echo "The current main branch already has an up-to-date lockfile."
+              exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: bootstrap pnpm lockfile [skip ci]"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "main advanced during lockfile publication; retrying against its latest tip."
+          done
+          echo "::error::Could not publish the generated lockfile after three attempts."
+          exit 1
 
   windows-desktop:
-    name: Windows Tauri build
+    name: Windows Tauri build and SQLite tests
     runs-on: windows-latest
     steps:
       - name: Check out repository
@@ -93,5 +107,7 @@ jobs:
             Write-Warning "pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
             pnpm install --no-frozen-lockfile
           }
+      - name: Run native SQLite tests
+        run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Build Windows desktop application
         run: pnpm desktop:build

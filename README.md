@@ -2,7 +2,7 @@
 
 A local-first musician's workstation for building, organizing, transposing, discovering, studying, and performing songs.
 
-**Project status:** Early development. The PWA songbook interface, shared song model, initial SQLite/IndexedDB persistence, and versioned songbook backup/restore workflow are implemented. Ubuntu CI quality checks have passed on a recent run; Windows native SQLite and Tauri verification remain outstanding. Phase 0 is still open.
+**Project status:** Early development. The PWA songbook interface, shared song model, SQLite/IndexedDB persistence, and versioned songbook backup/restore workflow are implemented. Essential CI run #130 passed Ubuntu quality checks and the Windows native SQLite/Tauri build. Phase 0 remains open only for verification on the maintainer's actual Windows development machine and recording its exact output.
 
 ## Product vision
 
@@ -99,11 +99,11 @@ pnpm desktop:dev
 pnpm desktop:build
 ```
 
-The PWA shell and browser build have passed a recent Ubuntu CI quality job. Windows Tauri build and native SQLite verification remain outstanding. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
+The PWA shell and browser build, Windows Tauri build and native SQLite tests passed Essential CI run #130. Local verification on the maintainer's Windows machine remains outstanding. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
 
 ## Continuous integration
 
-The essential GitHub Actions workflow checks TypeScript, unit tests, the PWA build and formatting on Ubuntu, and builds the Tauri desktop app on Windows. It uses Node 26.15.0 and pnpm 12.29.0. The first run exports a generated lockfile artifact if one is not yet committed; commit that file so later CI installs are frozen and reproducible.
+The essential GitHub Actions workflow checks TypeScript, unit tests, the PWA build and formatting on Ubuntu, and builds the Tauri desktop app on Windows. It uses Node 26.15.0 and pnpm 12.29.0. The generated `pnpm-lock.yaml` is now committed, and CI uses frozen-lockfile installs.
 
 ## Windows development setup
 

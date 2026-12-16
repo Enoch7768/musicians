@@ -164,3 +164,8 @@ A new agent should be able to resume from these files without asking the user to
 ### Latest correction — harmonic classification precedence
 
 The diatonic triad/seventh check now runs before secondary-dominant detection. This is essential: G7 in C major is diatonic V7, not V7/V. D7 remains V7/V, and A7 is V7/ii. Regression test source added; not executed.
+
+
+### Test coverage update
+
+The analysis test suite now includes deterministic transposition round-trip checks for all integer offsets from -12 through +12. It checks chord root, slash bass and interval shape restoration, plus key tonic, scale type and melodic-minor direction. These are test sources only; execution remains unverified.

@@ -630,6 +630,61 @@ pub fn replace_all_collections(database: tauri::State<'_, std::sync::Mutex<Conne
     replace_organization_records(&mut connection, "collections", &collections, validate_collection_value)
 }
 
+fn replace_all_notebook_connection(
+    connection: &mut Connection,
+    songs: &[Value],
+    setlists: &[Value],
+    collections: &[Value],
+) -> Result<(), String> {
+    let mut song_ids = std::collections::HashSet::new();
+    for song in songs {
+        validate_song_value(song)?;
+        let id = required_string(song, "id")?;
+        if !song_ids.insert(id.to_string()) { return Err("Replacement contains duplicate song IDs.".into()); }
+    }
+    let mut setlist_ids = std::collections::HashSet::new();
+    for record in setlists {
+        validate_setlist_value(record)?;
+        let id = required_string(record, "id")?;
+        if !setlist_ids.insert(id.to_string()) { return Err("Replacement contains duplicate setlist IDs.".into()); }
+    }
+    let mut collection_ids = std::collections::HashSet::new();
+    for record in collections {
+        validate_collection_value(record)?;
+        let id = required_string(record, "id")?;
+        if !collection_ids.insert(id.to_string()) { return Err("Replacement contains duplicate collection IDs.".into()); }
+    }
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM songs", []).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM setlists", []).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM collections", []).map_err(|error| error.to_string())?;
+    for song in songs { write_song(&transaction, song)?; }
+    for record in setlists {
+        transaction.execute(
+            "INSERT INTO setlists (id, title, updated_at, record_json) VALUES (?1, ?2, ?3, ?4)",
+            params![required_string(record, "id")?, required_string(record, "title")?, required_string(record, "updatedAt")?, encode(record)?],
+        ).map_err(|error| error.to_string())?;
+    }
+    for record in collections {
+        transaction.execute(
+            "INSERT INTO collections (id, name, updated_at, record_json) VALUES (?1, ?2, ?3, ?4)",
+            params![required_string(record, "id")?, required_string(record, "name")?, required_string(record, "updatedAt")?, encode(record)?],
+        ).map_err(|error| error.to_string())?;
+    }
+    transaction.commit().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn replace_all_notebook(
+    database: tauri::State<'_, std::sync::Mutex<Connection>>,
+    songs: Vec<Value>,
+    setlists: Vec<Value>,
+    collections: Vec<Value>,
+) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    replace_all_notebook_connection(&mut connection, &songs, &setlists, &collections)
+}
+
 #[tauri::command]
 pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
     let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;

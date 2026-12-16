@@ -12,7 +12,7 @@ import {
   previewBackup,
   restoreSongbook,
   type BackupPreview,
-  type SongBackup,
+  type AnySongBackup,
 } from "@musicians/songbook/backup";
 import {
   findSong,
@@ -155,7 +155,7 @@ export class SongbookApp {
     localStorage.getItem("mn-theme") === "light" ? "light" : "dark";
   private isNewSong = false;
   private loadSequence = 0;
-  private backupCandidate: SongBackup | null = null;
+  private backupCandidate: AnySongBackup | null = null;
   private backupPreview: BackupPreview | null = null;
 
   constructor(
@@ -322,7 +322,7 @@ export class SongbookApp {
     if (!preview.valid) {
       return `<section class="backup-preview" role="alert"><div><strong>Backup could not be read.</strong><p>${preview.issues.map((issue) => escapeHtml(issue.message)).join("<br>")}</p></div><button class="text-button" type="button" data-action="cancel-import">Dismiss</button></section>`;
     }
-    return `<section class="backup-preview"><div class="backup-preview-heading"><div><strong>Backup ready to restore</strong><p>${preview.total} songs · ${preview.newSongs} new · ${preview.conflicts.length} ID conflicts</p></div><button class="text-button" type="button" data-action="cancel-import">Cancel</button></div>${
+    return `<section class="backup-preview"><div class="backup-preview-heading"><div><strong>Backup ready to restore</strong><p>${preview.total} songs · ${preview.newSongs} new · ${preview.conflicts.length} song ID conflicts · ${preview.setlists} setlists · ${preview.collections} collections</p></div><button class="text-button" type="button" data-action="cancel-import">Cancel</button></div>${
       preview.conflicts.length
         ? `<div class="backup-conflicts"><strong>Existing songs with matching IDs</strong>${preview.conflicts
             .slice(0, 8)
@@ -343,9 +343,10 @@ export class SongbookApp {
         throw new Error("Backup files must be 50 MB or smaller.");
       const parsed: unknown = JSON.parse(await file.text());
       const current = await exportSongbook(this.repository);
-      const preview = previewBackup(parsed, current.songs);
+      const [setlists, collections] = await Promise.all([this.repository.listSetlists(), this.repository.listCollections()]);
+      const preview = previewBackup(parsed, current.songs, setlists, collections);
       this.backupPreview = preview;
-      this.backupCandidate = preview.valid ? (parsed as SongBackup) : null;
+      this.backupCandidate = preview.valid ? (parsed as AnySongBackup) : null;
       this.message = preview.valid
         ? ""
         : "The selected file is not a valid Musician's Notebook backup.";
@@ -384,11 +385,11 @@ export class SongbookApp {
         this.backupCandidate,
         strategy,
       );
-      this.message = `Backup restored: ${result.restored} songs processed. Existing conflicts were ${strategy === "keep-existing" ? "kept" : "replaced"}.`;
+      this.message = `Backup restored: ${result.restored} songs, ${result.restoredSetlists} setlists and ${result.restoredCollections} collections processed. Existing conflicts were ${strategy === "keep-existing" ? "kept" : "replaced"}.`;
       this.backupCandidate = null;
       this.backupPreview = null;
       this.query = "";
-      await this.loadSongs();
+      await Promise.all([this.loadSongs(), this.loadOrganization()]);
     } catch (error) {
       this.message =
         error instanceof Error

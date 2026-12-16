@@ -14,6 +14,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             db::save_song,
             db::replace_all_songs,
+            db::replace_all_notebook,
             db::get_song,
             db::list_songs,
             db::delete_song,

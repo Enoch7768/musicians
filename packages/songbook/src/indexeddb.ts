@@ -289,6 +289,24 @@ export class IndexedDbSongRepository
     await done;
   }
 
+  async replaceAllNotebook(snapshot: { songs: Song[]; setlists: Setlist[]; collections: SongCollection[] }): Promise<void> {
+    const songs = validateUniqueRecords(snapshot.songs, validateSong, "song");
+    const setlists = validateUniqueRecords(snapshot.setlists, validateSetlist, "setlist");
+    const collections = validateUniqueRecords(snapshot.collections, validateSongCollection, "collection");
+    const transaction = this.database.transaction([STORE, SETLIST_STORE, COLLECTION_STORE], "readwrite");
+    const done = transactionResult(transaction);
+    const songStore = transaction.objectStore(STORE);
+    const setlistStore = transaction.objectStore(SETLIST_STORE);
+    const collectionStore = transaction.objectStore(COLLECTION_STORE);
+    songStore.clear();
+    setlistStore.clear();
+    collectionStore.clear();
+    for (const song of songs) songStore.put(song);
+    for (const setlist of setlists) setlistStore.put(setlist);
+    for (const collection of collections) collectionStore.put(collection);
+    await done;
+  }
+
   async getSetlist(id: string): Promise<Setlist | null> {
     return this.getRecord<Setlist>(SETLIST_STORE, id);
   }

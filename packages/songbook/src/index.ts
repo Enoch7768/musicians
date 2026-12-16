@@ -82,6 +82,11 @@ export interface SetlistRepository {
 }
 
 /** Persistence port for named groups that reference canonical songs by ID. */
+export interface NotebookRepository extends SongRepository, SetlistRepository, CollectionRepository {
+  /** Replace all three record families in one storage transaction. */
+  replaceAllNotebook(snapshot: { songs: Song[]; setlists: Setlist[]; collections: SongCollection[] }): Promise<void>;
+}
+
 export interface CollectionRepository {
   getCollection(id: string): Promise<SongCollection | null>;
   listCollections(): Promise<SongCollection[]>;

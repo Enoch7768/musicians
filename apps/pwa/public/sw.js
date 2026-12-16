@@ -1,6 +1,6 @@
 const CACHE_NAME = "musicians-notebook-shell-v1";
 const APP_SHELL = ["./", "./manifest.webmanifest", "./icons/icon.svg"];
-const STATIC_DESTINATIONS = new Set(["script", "style", "image", "font"]);
+const STATIC_DESTINATIONS = new Set(["script", "style", "font"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.endsWith("/sw.js")) return;
   const isStaticAsset = STATIC_DESTINATIONS.has(request.destination)
-    || /\\.(?:js|css|svg|woff2?)$/i.test(url.pathname);
+    || /\\.(?:js|css|woff2?)$/i.test(url.pathname);
   if (!isStaticAsset) return;
 
   event.respondWith(

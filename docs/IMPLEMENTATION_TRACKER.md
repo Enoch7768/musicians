@@ -53,6 +53,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.
 - [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
 - [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
+- [x] Add PWA manifest and offline-cache boundary test source.
 - [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.28.0.
 - [ ] Add minimal essential CI after lockfile and local commands are verified.
 - [ ] Record reproducible Windows setup/build evidence.

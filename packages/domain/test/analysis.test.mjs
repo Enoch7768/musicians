@@ -100,6 +100,13 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(analyzeHarmonicFunction("A7", "C").romanNumeral, "V7/II");
   assert.equal(analyzeHarmonicFunction("C7", "C").classification, "chromatic");
   assert.equal(analyzeHarmonicFunction("Fm", "C").classification, "borrowed");
+  assert.deepEqual(analyzeHarmonicFunction("Fm7", "C"), {
+    romanNumeral: "iv",
+    classification: "borrowed",
+    targetDegree: 4,
+    explanation: "The chord matches the seventh-chord on degree 4 of the parallel minor collection.",
+  });
+  assert.equal(analyzeHarmonicFunction("Abmaj7", "C").classification, "borrowed");
   assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");
   assert.equal(analyzeHarmonicFunction("F#dim", "C").classification, "chromatic");
 });

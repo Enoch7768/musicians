@@ -22,8 +22,8 @@ test("service worker caches same-origin navigation and static assets", () => {
   assert.match(serviceWorker, /url\.origin !== self\.location\.origin/);
   assert.match(serviceWorker, /STATIC_DESTINATIONS\.has\(request\.destination\)/);
   assert.match(serviceWorker, /request\.mode === "navigate"/);
-  assert.match(serviceWorker, /woff2/);
-  assert.ok(serviceWorker.includes("/\\.(?:js|css|woff2?)$/i"));
+  assert.ok(serviceWorker.includes('url.pathname.endsWith(".js")'));
+  assert.ok(serviceWorker.includes('url.pathname.endsWith(".woff2")'));
   assert.match(serviceWorker, /key\.startsWith\("musicians-notebook-"/);
 });
 

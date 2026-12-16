@@ -6,6 +6,8 @@ import {
   type ChordEvent,
   type Setlist,
   type SongCollection,
+  type MusicalKey,
+  type Meter,
 } from "@musicians/song-model";
 import {
   exportSongbook,
@@ -270,7 +272,7 @@ export class SongbookApp {
               const song = this.songs.find(
                 (value) => value.id === entry.songId,
               );
-              return `<li><span>${escapeHtml(song?.title ?? "Missing song reference")}</span><span class="setlist-entry-actions"><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="up" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song up" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="down" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song down" ${index === item.entries.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></span></li>`;
+              return `<li><span>${escapeHtml(song?.title ?? "Missing song reference")}</span><span class="setlist-entry-actions"><button type="button" class="text-button" data-action="edit-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Edit details</button><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="up" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song up" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="down" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song down" ${index === item.entries.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></span></li>`;
             })
             .join(
               "",
@@ -789,6 +791,123 @@ export class SongbookApp {
       });
       await this.loadOrganization();
       this.message = "Setlist order updated.";
+      this.render();
+      return;
+    }
+    if (action === "edit-setlist-entry") {
+      const setlist = this.setlists.find(
+        (item) => item.id === button.dataset.setlistId,
+      );
+      const entry = setlist?.entries.find(
+        (item) => item.id === button.dataset.entryId,
+      );
+      if (!setlist || !entry) return;
+
+      const ask = (label: string, current?: string | number): string | null =>
+        window.prompt(label, current === undefined ? "" : String(current));
+      const keyTonic = ask(
+        "Performance key tonic (blank clears the override)",
+        entry.keyOverride?.tonic,
+      );
+      if (keyTonic === null) return;
+      let keyOverride: MusicalKey | undefined;
+      if (keyTonic.trim()) {
+        const currentMode = entry.keyOverride?.mode ?? "major";
+        const modeInput = ask("Key mode: major or minor", currentMode);
+        if (modeInput === null) return;
+        const mode = modeInput.trim().toLowerCase();
+        if (mode !== "major" && mode !== "minor") {
+          this.message = "Key mode must be major or minor.";
+          this.render();
+          return;
+        }
+        keyOverride = {
+          tonic: keyTonic.trim(),
+          mode,
+          scale:
+            entry.keyOverride?.scale ??
+            (mode === "major" ? "major" : "natural-minor"),
+          ...(entry.keyOverride?.melodicMinorDirection
+            ? { melodicMinorDirection: entry.keyOverride.melodicMinorDirection }
+            : {}),
+        };
+      }
+
+      const meterText = ask(
+        "Performance meter, e.g. 6/8 (blank clears the override)",
+        entry.meterOverride
+          ? entry.meterOverride.numerator + "/" + entry.meterOverride.denominator
+          : undefined,
+      );
+      if (meterText === null) return;
+      let meterOverride: Meter | undefined;
+      if (meterText.trim()) {
+        const match = /^(\\d+)\\s*\\/\\s*(\\d+)$/.exec(meterText.trim());
+        if (!match) {
+          this.message = "Meter must use numerator/denominator format, e.g. 4/4.";
+          this.render();
+          return;
+        }
+        meterOverride = {
+          numerator: Number(match[1]),
+          denominator: Number(match[2]),
+        };
+      }
+
+      const tempoText = ask(
+        "Performance tempo in BPM (blank clears the override)",
+        entry.tempoBpmOverride,
+      );
+      if (tempoText === null) return;
+      const capoText = ask(
+        "Capo position, 0–24 (blank clears the override)",
+        entry.capoOverride,
+      );
+      if (capoText === null) return;
+      const tuningText = ask(
+        "Tuning override (blank clears the override)",
+        entry.tuningOverride,
+      );
+      if (tuningText === null) return;
+      const notes = ask("Performance notes (blank clears)", entry.notes);
+      if (notes === null) return;
+      const transitionNotes = ask(
+        "Transition notes (blank clears)",
+        entry.transitionNotes,
+      );
+      if (transitionNotes === null) return;
+
+      const tempo = tempoText.trim() ? Number(tempoText) : undefined;
+      const capo = capoText.trim() ? Number(capoText) : undefined;
+      if (
+        (tempo !== undefined && (!Number.isFinite(tempo) || tempo <= 0 || tempo > 1000)) ||
+        (capo !== undefined && (!Number.isInteger(capo) || capo < 0 || capo > 24))
+      ) {
+        this.message = "Tempo must be 0–1000 BPM and capo must be an integer from 0 to 24.";
+        this.render();
+        return;
+      }
+      const updatedEntry = {
+        ...entry,
+        ...(keyOverride ? { keyOverride } : { keyOverride: undefined }),
+        ...(meterOverride ? { meterOverride } : { meterOverride: undefined }),
+        ...(tempo !== undefined ? { tempoBpmOverride: tempo } : { tempoBpmOverride: undefined }),
+        ...(capo !== undefined ? { capoOverride: capo } : { capoOverride: undefined }),
+        ...(tuningText.trim() ? { tuningOverride: tuningText.trim() } : { tuningOverride: undefined }),
+        ...(notes.trim() ? { notes: notes.trim() } : { notes: undefined }),
+        ...(transitionNotes.trim()
+          ? { transitionNotes: transitionNotes.trim() }
+          : { transitionNotes: undefined }),
+      };
+      await this.repository.saveSetlist({
+        ...setlist,
+        entries: setlist.entries.map((item) =>
+          item.id === entry.id ? updatedEntry : item,
+        ),
+        updatedAt: new Date().toISOString(),
+      });
+      await this.loadOrganization();
+      this.message = "Performance details saved.";
       this.render();
       return;
     }

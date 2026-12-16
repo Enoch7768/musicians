@@ -1,5 +1,5 @@
 import { formatPitchClass, parseNote, type PitchClass, type SpellingPreference } from "./pitch.js";
-import { getScale, getDiatonicTriads, type ScaleType, type MelodicMinorDirection } from "./scales.js";
+import { getScale, getDiatonicTriads, getDiatonicSeventhChords, type ScaleType, type MelodicMinorDirection } from "./scales.js";
 import { parseChord, type Chord, type ChordQuality } from "./chords.js";
 
 export type MinorNashvilleConvention = "majorReferential" | "minorTonic";
@@ -158,9 +158,9 @@ export interface HarmonicFunctionAnalysis {
 const ROMAN_BY_DEGREE = ["I", "II", "III", "IV", "V", "VI", "VII"] as const;
 
 function triadQualityForChord(quality: ChordQuality): "major" | "minor" | "diminished" | "augmented" | undefined {
-  if (quality === "major" || quality === "major7" || quality === "dominant7") return "major";
-  if (quality === "minor" || quality === "minor7" || quality === "minorMajor7") return "minor";
-  if (quality === "diminished" || quality === "halfDiminished7" || quality === "diminished7") return "diminished";
+  if (quality === "major") return "major";
+  if (quality === "minor") return "minor";
+  if (quality === "diminished") return "diminished";
   if (quality === "augmented") return "augmented";
   return undefined;
 }
@@ -181,9 +181,11 @@ export function analyzeHarmonicFunction(
   const currentScale = getScale(tonic, scaleType, direction);
   const chordTriadQuality = triadQualityForChord(chord.quality);
   const currentTriads = getDiatonicTriads(tonic, scaleType, direction);
+  const currentSevenths = getDiatonicSeventhChords(tonic, scaleType, direction);
   // A dominant-quality chord whose root is a fifth above a non-tonic scale
   // degree is a conventional secondary dominant candidate.
-  if (chord.quality === "dominant7" || chord.quality === "major") {
+  if ((chord.quality === "dominant7" || chord.quality === "major")
+    && chord.rootPitchClass !== parseNote(tonic).pitchClass) {
     const targetPitchClass = ((chord.rootPitchClass + 5) % 12) as PitchClass;
     const targetDegree = currentScale.notes.findIndex((note) => note === targetPitchClass);
     if (targetDegree > 0) {
@@ -199,11 +201,15 @@ export function analyzeHarmonicFunction(
 
   const matchingCurrent = currentTriads.find((triad) =>
     triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  if (matchingCurrent) {
+  const matchingSeventh = currentSevenths.find((seventh) =>
+    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+  if (matchingCurrent || matchingSeventh) {
     return {
       romanNumeral,
       classification: "diatonic",
-      explanation: "The chord root and triad quality match the selected scale.",
+      explanation: matchingSeventh
+        ? "The chord root and seventh-chord quality match the selected scale."
+        : "The chord root and triad quality match the selected scale.",
     };
   }
 

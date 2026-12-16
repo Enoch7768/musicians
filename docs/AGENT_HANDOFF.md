@@ -114,3 +114,11 @@ A new agent should be able to resume from these files without asking the user to
 - Important: tests are source only and remain unexecuted because dependency installation is blocked in the current execution environment. Do not mark them passed.
 - Next Phase 1 tasks: add seventh-chord derivation from scales; expand chord grammar to extensions/alterations/add/omit tones; add key-aware spelled note generation and key transposition/modulation; then exhaustive/property tests.
 - Phase 0 remains open; do not represent the application as release-ready or skip its install/build/Windows gates.
+
+
+### Phase 1 latest — diatonic seventh chords
+
+- `packages/domain/src/scales.ts` now exports `getDiatonicSeventhChords` and the `DiatonicSeventhChord`/`SeventhChordQuality` types.
+- The generator derives four-note tertian stacks from the selected scale and classifies seven supported interval shapes.
+- `packages/domain/test/domain.test.mjs` contains expected quality sequences for all seven degrees in major, natural minor, harmonic minor and melodic minor.
+- Tests remain unexecuted; do not claim a pass.

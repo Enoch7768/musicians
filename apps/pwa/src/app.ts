@@ -474,6 +474,42 @@ export class SongbookApp {
       this.render();
       return;
     }
+    if (action === "export-backup") {
+      try {
+        const backup = await exportSongbook(this.repository);
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `musicians-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.message = `Backup exported with ${backup.songs.length} songs.`;
+      } catch (error) {
+        this.message = error instanceof Error ? error.message : "Could not export your songbook.";
+      }
+      this.render();
+      return;
+    }
+    if (action === "import-backup") {
+      this.root.querySelector<HTMLInputElement>('[data-role="backup-file"]')?.click();
+      return;
+    }
+    if (action === "cancel-import") {
+      this.backupCandidate = null;
+      this.backupPreview = null;
+      this.message = "";
+      this.render();
+      return;
+    }
+    if (action === "restore-keep") {
+      await this.applyBackup("keep-existing");
+      return;
+    }
+    if (action === "restore-replace") {
+      await this.applyBackup("replace-existing");
+      return;
+    }
     if (!this.editing) return;
     const sectionIndex = Number(button.dataset.section);
     const lineIndex = Number(button.dataset.line);

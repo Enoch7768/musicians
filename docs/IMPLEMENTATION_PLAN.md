@@ -142,3 +142,8 @@ If an agent proposes a change to confirmed product decisions, it must document t
 Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
 
 Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; UI framework selection; desktop and PWA shells; minimal CI. Phase 0 remains open.
+
+
+### Phase 1 implementation update — diatonic triads
+
+A deterministic triad builder now stacks thirds from the selected scale, so natural, harmonic and melodic minor qualities are derived from their actual interval content. Seventh chords, advanced chord syntax, notation conversions and full spelling rules remain to be implemented. Tests have been authored but not executed.

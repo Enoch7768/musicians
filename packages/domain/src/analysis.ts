@@ -325,3 +325,126 @@ export function analyzeHarmonicProgression(
     };
   });
 }
+
+
+export interface KeyCenterCandidate {
+  readonly tonic: string;
+  readonly scaleType: "major" | "naturalMinor";
+  readonly score: number;
+  readonly matchedChordCount: number;
+  readonly outOfCollectionChordCount: number;
+  readonly tonicOccurrences: number;
+  readonly dominantResolutions: number;
+}
+
+export interface KeyCenterSuggestions {
+  readonly candidates: readonly KeyCenterCandidate[];
+  readonly confidence: "low" | "medium" | "high";
+  readonly explanation: string;
+}
+
+const KEY_CANDIDATE_TONICS = [
+  "C", "C#", "D", "Eb", "E", "F",
+  "F#", "G", "Ab", "A", "Bb", "B",
+] as const;
+
+/**
+ * Rank major and natural-minor key-centre hypotheses for a chord sequence.
+ * Scores combine exact diatonic chord matches, tonic presence and adjacent
+ * dominant-to-tonic motion. This is a suggestion engine, not key detection:
+ * it does not use melody, bass duration, meter, phrase boundaries or audio.
+ */
+export function suggestKeyCenters(chordSymbols: readonly string[]): KeyCenterSuggestions {
+  if (chordSymbols.length === 0) {
+    throw new Error("Key-centre suggestions require at least one chord");
+  }
+  const chords = chordSymbols.map((symbol) => parseChord(symbol));
+  const candidates: KeyCenterCandidate[] = [];
+
+  for (const tonic of KEY_CANDIDATE_TONICS) {
+    for (const scaleType of ["major", "naturalMinor"] as const) {
+      const scale = getScale(tonic, scaleType);
+      const triads = getDiatonicTriads(tonic, scaleType);
+      const sevenths = getDiatonicSeventhChords(tonic, scaleType);
+      let score = 0;
+      let matchedChordCount = 0;
+      let outOfCollectionChordCount = 0;
+      let tonicOccurrences = 0;
+      let dominantResolutions = 0;
+
+      for (const chord of chords) {
+        const triadQuality = triadQualityForChord(chord.quality);
+        const exactTriad = triads.some((item) =>
+          item.rootPitchClass === chord.rootPitchClass && item.quality === triadQuality);
+        const exactSeventh = sevenths.some((item) =>
+          item.rootPitchClass === chord.rootPitchClass && item.quality === chord.quality);
+        const rootInScale = scale.notes.includes(chord.rootPitchClass);
+
+        if (exactTriad || exactSeventh) {
+          score += 3;
+          matchedChordCount += 1;
+        } else if (rootInScale) {
+          score += 0.5;
+        } else {
+          score -= 1.5;
+          outOfCollectionChordCount += 1;
+        }
+
+        const isTonicQuality = scaleType === "major"
+          ? chord.quality === "major" || chord.quality === "major7"
+          : chord.quality === "minor" || chord.quality === "minor7" || chord.quality === "minorMajor7";
+        if (chord.rootPitchClass === scale.tonicPitchClass && isTonicQuality) {
+          score += 1;
+          tonicOccurrences += 1;
+        }
+      }
+
+      for (let index = 0; index < chords.length - 1; index += 1) {
+        const current = chords[index]!;
+        const next = chords[index + 1]!;
+        const dominantRoot = (scale.tonicPitchClass + 7) % 12;
+        const dominantQuality = current.quality === "major" || current.quality === "dominant7";
+        const tonicQuality = scaleType === "major"
+          ? next.quality === "major" || next.quality === "major7"
+          : next.quality === "minor" || next.quality === "minor7" || next.quality === "minorMajor7";
+        if (current.rootPitchClass === dominantRoot
+          && dominantQuality
+          && next.rootPitchClass === scale.tonicPitchClass
+          && tonicQuality) {
+          score += 2.5;
+          dominantResolutions += 1;
+        }
+      }
+
+      candidates.push({
+        tonic,
+        scaleType,
+        score: Number((score / chords.length).toFixed(3)),
+        matchedChordCount,
+        outOfCollectionChordCount,
+        tonicOccurrences,
+        dominantResolutions,
+      });
+    }
+  }
+
+  candidates.sort((left, right) =>
+    right.score - left.score
+    || right.dominantResolutions - left.dominantResolutions
+    || right.tonicOccurrences - left.tonicOccurrences
+    || left.tonic.localeCompare(right.tonic)
+    || left.scaleType.localeCompare(right.scaleType));
+
+  const margin = candidates.length > 1 ? candidates[0]!.score - candidates[1]!.score : 0;
+  const confidence = chords.length < 3 || margin < 0.5
+    ? "low"
+    : margin >= 1.5 && candidates[0]!.matchedChordCount >= Math.ceil(chords.length * 0.75)
+      ? "high"
+      : "medium";
+
+  return {
+    candidates: candidates.slice(0, 5),
+    confidence,
+    explanation: "These are ranked chord-only hypotheses. Check the melody, bass emphasis, phrase endings and arrangement before selecting a key; a short or ambiguous progression may support several candidates.",
+  };
+}

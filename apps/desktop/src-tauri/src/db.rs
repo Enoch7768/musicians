@@ -130,7 +130,6 @@ fn insert_record(
     transaction: &Transaction<'_>,
     table: &str,
     id: &str,
-    parent_column: &str,
     parent_id: &str,
     position: usize,
     record: &Value,
@@ -142,7 +141,8 @@ fn insert_record(
         "song_sources" => "INSERT INTO song_sources (id, song_id, position, record_json) VALUES (?1, ?2, ?3, ?4)",
         _ => return Err("Unsupported song child table.".into()),
     };
-    let _ = parent_column;
+    let position = i64::try_from(position)
+        .map_err(|_| "Record position exceeds SQLite integer range.".to_string())?;
     transaction.execute(sql, params![id, parent_id, position, encode(record)?])
         .map_err(|error| error.to_string())?;
     Ok(())
@@ -174,21 +174,21 @@ fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(),
 
     for (section_index, section) in sections.iter().enumerate() {
         let section_id = required_string(section, "id")?;
-        insert_record(&transaction, "song_sections", section_id, "song_id", id, section_index, section)?;
+        insert_record(&transaction, "song_sections", section_id, id, section_index, section)?;
         let lines = section.get("lines").and_then(Value::as_array).ok_or("Section lines must be an array.")?;
         for (line_index, line) in lines.iter().enumerate() {
             let line_id = required_string(line, "id")?;
-            insert_record(&transaction, "lyric_lines", line_id, "section_id", section_id, line_index, line)?;
+            insert_record(&transaction, "lyric_lines", line_id, section_id, line_index, line)?;
             let chords = line.get("chords").and_then(Value::as_array).ok_or("Line chords must be an array.")?;
             for (chord_index, chord) in chords.iter().enumerate() {
                 let chord_id = required_string(chord, "id")?;
-                insert_record(&transaction, "chord_events", chord_id, "line_id", line_id, chord_index, chord)?;
+                insert_record(&transaction, "chord_events", chord_id, line_id, chord_index, chord)?;
             }
         }
     }
     for (source_index, source) in sources.iter().enumerate() {
         let source_id = required_string(source, "id")?;
-        insert_record(&transaction, "song_sources", source_id, "song_id", id, source_index, source)?;
+        insert_record(&transaction, "song_sources", source_id, id, source_index, source)?;
     }
     transaction.commit().map_err(|error| error.to_string())
 }

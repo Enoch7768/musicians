@@ -1,6 +1,6 @@
 # Implementation Tracker
 
-**Current status:** Phase 0 in progress; product feature implementation has not started.  
+**Current status:** Phase 0 remains open; Phase 1 music-theory implementation has started.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -28,10 +28,10 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Phase 1 — Music theory engine
 
-- [ ] Pitch classes and spelling.
-- [ ] Major, natural minor, harmonic minor and melodic minor scales.
-- [ ] Chord model/parser/formatter.
-- [ ] Diatonic triads and sevenths.
+- [x] Pitch-class identity, enharmonic note parsing and sharp/flat pitch-class formatting (implementation committed; execution unverified).
+- [x] Major, natural minor, harmonic minor and melodic minor pitch-class scale generation (all twelve tonics covered by test source; execution unverified).
+- [x] Initial chord model/parser for common triads, suspended, power and common seventh qualities, including slash-bass distinction (execution unverified).
+- [ ] Diatonic triads and sevenths generated from each scale context.
 - [ ] Extended/altered/suspended/slash chords.
 - [ ] Nashville conventions.
 - [ ] Roman numeral analysis.
@@ -100,6 +100,14 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 music-theory foundation
+
+- Added `pitch.ts`: integer pitch-class identity, enharmonic spelling parser, sharp/flat naming and chromatic transposition.
+- Added `scales.ts`: major, natural minor, harmonic minor and melodic minor (classical descending and jazz/ascending direction metadata).
+- Added `chords.ts`: explicit common chord qualities, intervals, slash-bass preservation and fail-loudly behavior for unsupported symbols.
+- Added theory test source for all 12 tonics, enharmonic equivalence, transposition, scale variants, slash chords and unsupported symbols.
+- Test source has **not been executed** because this environment cannot clone the repository or install dependencies. No passing test claim is made.
 
 ### 2026-12-16 — Phase 0 repository audit and workspace bootstrap
 

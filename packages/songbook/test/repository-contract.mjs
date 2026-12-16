@@ -61,9 +61,12 @@ export function registerSongRepositoryContract(test, createRepository, makeSong)
     const repository = await createRepository();
     const original = makeSong("song-atomic", "Original");
     await repository.save(original);
-    if (typeof repository.failNextSave !== "function") return;
-    repository.failNextSave();
-    await assert.rejects(repository.save({ ...original, title: "Should not persist" }));
+    await assert.rejects(repository.save({ ...original, title: "" }));
     assert.equal((await repository.getById(original.id)).title, "Original");
+    if (typeof repository.failNextSave === "function") {
+      repository.failNextSave();
+      await assert.rejects(repository.save({ ...original, title: "Injected failure" }));
+      assert.equal((await repository.getById(original.id)).title, "Original");
+    }
   });
 }

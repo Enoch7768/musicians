@@ -255,11 +255,9 @@ test("IndexedDB song deletion removes organization references atomically", async
       { id: "keep-2", songId: retained.id, order: 1 },
     ],
   );
-  assert.deepEqual(
-    (await repository.getCollection(collection.id)).songIds,
-    [retained.id],
-  );
-  assert.equal(await repository.getById(retained.id) !== null, true);
+  assert.deepEqual((await repository.getCollection(collection.id)).songIds, [
+    retained.id,
+  ]);
+  assert.equal((await repository.getById(retained.id)) !== null, true);
   repository.close();
 });
-

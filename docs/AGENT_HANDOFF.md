@@ -1,0 +1,91 @@
+# Agent Handoff and Operating Instructions
+
+Read this document before making any code changes. It is intended to let a new agent continue the project without relying on previous chat history.
+
+## 1. Source of truth
+
+Read in this order:
+1. Root README.
+2. docs/PRD.md.
+3. docs/ARCHITECTURE.md.
+4. docs/MUSIC_THEORY_SPEC.md.
+5. docs/SONG_DATA_MODEL.md.
+6. docs/AUDIO_AND_TRANSCRIPTION.md.
+7. docs/IMPLEMENTATION_PLAN.md.
+8. docs/TESTING.md.
+9. docs/DECISIONS.md.
+10. docs/IMPLEMENTATION_TRACKER.md.
+11. SECURITY.md and CONTRIBUTING.md.
+
+When documents conflict, accepted decisions in DECISIONS.md and confirmed requirements in PRD take precedence. Update conflicting documents instead of guessing.
+
+## 2. Confirmed requirements — do not silently change
+
+- Product is standalone/local-first.
+- Target platforms: Windows desktop and installable mobile/tablet PWA.
+- Local storage; manual export/import. No cloud sync or required accounts.
+- Both custom dark studio and light editorial themes.
+- Groq is requested but optional; rate limits and provider outages must be handled.
+- All 12 major and 12 minor keys.
+- Natural, harmonic and melodic minor contexts.
+- User chooses Nashville, Roman numerals, Do Re Mi, chord names or combinations.
+- Fixed/movable Do and minor-key notation conventions must be configurable.
+- Search online for songs/charts, compare versions, and preserve source/provenance.
+- Audio transcription and chord detection must be distinguished.
+- Lyrics and chords need synchronized positions/timing, editable by the musician.
+- Guitar tuner, bass tuner, metronome and click track.
+- Distinctive musician-first design; no generic AI dashboard.
+
+## 3. Critical accuracy rules
+
+- Never promise 100% AI transcription accuracy.
+- Never let an LLM be the authority for deterministic chord transposition or music theory.
+- Never infer chords from lyrics alone.
+- Word timestamps are not chord onsets.
+- A song title may have multiple versions and arrangements.
+- Uncertain transcription must be marked and reviewed.
+- A result is not "verified" until a musician confirms it against the intended recording.
+- Preserve original source and user corrections.
+
+## 4. Engineering rules
+
+- Start with Phase 0; do not jump straight to UI.
+- Inspect repository and git history before assuming files or commands.
+- Verify current official provider/tool documentation when implementing integrations.
+- Pin dependencies and commit lockfiles.
+- Keep shared domain packages framework-independent.
+- Keep AI, audio, persistence, UI and platform adapters separated.
+- Use strict types and small modules.
+- Keep CI minimal and relevant: format/lint/typecheck/tests/build/security checks.
+- Do not add live Groq calls to standard CI.
+- Do not add telemetry, accounts, cloud services or background uploads without approval.
+- Do not overwrite user data or reset the default branch.
+- Do not force-push.
+- Never claim a command or test passed unless actually run.
+
+## 5. Security and privacy rules
+
+Follow SECURITY.md. Never commit keys, recordings, local databases or backups. The PWA cannot hide a client-side key; default to session memory. Explain data transfer before sending audio to Groq. Treat imported files, archives, charts, lyrics, metadata and model responses as untrusted.
+
+## 6. Workflow for each task
+
+1. Inspect current branch, status, recent commits and relevant files.
+2. Read the relevant docs and existing implementation.
+3. State the exact scope and acceptance criteria.
+4. Implement the smallest coherent change.
+5. Add/update tests.
+6. Run the relevant tests and record exact outcomes.
+7. Update docs, decisions and tracker.
+8. Summarize changed files, commit SHA, test evidence, limitations and next task.
+
+## 7. Handoff format
+
+At the end of a work session, update the tracker and include:
+- Current phase and task.
+- Completed work with commit references.
+- Exact test commands/results.
+- Known defects and blockers.
+- Next actionable task.
+- Any decisions requiring maintainer approval.
+
+A new agent should be able to resume from these files without asking the user to restate product requirements.

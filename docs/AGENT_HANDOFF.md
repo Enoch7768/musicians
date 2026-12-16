@@ -101,3 +101,16 @@ A new agent should be able to resume from these files without asking the user to
 - No pnpm lockfile, desktop shell, PWA shell or CI workflow exists yet. Node 26 does not bundle Corepack; install Corepack 0.37.0 separately with npm before enabling the pnpm shim.
 - No install, typecheck, build, test or format command has been run in the current work session. The container could not resolve github.com for a local clone, so this environment cannot produce the lockfile.
 - Install Corepack 0.37.0 globally, enable pnpm, run a real pnpm install and commit the lockfile, then execute every root command and fix any failures before selecting/scaffolding platform shells.
+
+
+## 9. Latest implementation handoff — notation increment (2026-12-16)
+
+- New module: `packages/domain/src/analysis.ts`.
+- Public exports: `analyzeRomanNumeral`, `analyzeNashvilleNumber`, `getSolfege`, `transposeChord`.
+- New test file: `packages/domain/test/analysis.test.mjs`.
+- Roman and Nashville analysis require an explicit tonic and accept a selected scale context; Nashville convention is selectable.
+- Movable solfege requires a tonic; minor convention can be La-based or Do-based.
+- Chord transposition retains suffix/quality and moves slash bass with root.
+- Important: tests are source only and remain unexecuted because dependency installation is blocked in the current execution environment. Do not mark them passed.
+- Next Phase 1 tasks: add seventh-chord derivation from scales; expand chord grammar to extensions/alterations/add/omit tones; add key-aware spelled note generation and key transposition/modulation; then exhaustive/property tests.
+- Phase 0 remains open; do not represent the application as release-ready or skip its install/build/Windows gates.

@@ -31,7 +31,7 @@
 
 # Implementation Tracker
 
-**Current status:** Phase 0 application scaffolds and the essential CI workflow are in place. The committed lockfile, successful CI run, and local Windows verification remain open. Phase 1 music-theory implementation is active.  
+**Current status:** Phase 0 verification remains open. Phase 1 theory analysis and Phase 2 local persistence are in active implementation; neither is considered runtime-verified until CI and platform tests pass.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -81,16 +81,18 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Phase 2 — Local storage and songbook
 
-- [x] Add canonical versioned song/section/lyric/chord/source TypeScript records and untrusted-input validation (`@musicians/song-model`; compile/test execution pending).
-- [x] Document independent song-schema and storage-schema versioning plus SQLite/IndexedDB migration and repository-contract strategy.
-- [x] Add shared `SongRepository` port and validated save/find/remove use cases in `@musicians/songbook` (adapter contract tests pending).
-- [ ] Canonical schema and migrations.
-- [ ] SQLite adapter.
-- [ ] IndexedDB adapter.
-- [ ] Shared repository contract tests.
-- [ ] Song CRUD, collections and search.
-- [ ] Backup/import/export.
-- [ ] Data portability tests.
+- [x] Add canonical versioned song/section/lyric/chord/source records and runtime validation (`@musicians/song-model`; execution pending).
+- [x] Define independent song-record and physical-storage schema versions plus migration safety rules.
+- [x] Add shared `SongRepository` port and validated save/find/remove use cases.
+- [x] Add reusable repository contract suite for CRUD, update, search, pagination, Unicode anchors, provenance and invalid-write safety (execution pending).
+- [x] Implement initial Tauri SQLite adapter with checksum-verified migration, foreign keys, aggregate transactions and ordered child tables (Windows compile/runtime pending).
+- [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
+- [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
+- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability.
+- [ ] Add setlists, collections, tags and favorites.
+- [ ] Complete songbook UI CRUD and search.
+- [ ] Backup/import/export with conflict preview and all-or-nothing restore.
+- [ ] Cross-platform data portability and migration tests.
 
 ## Phase 3 — Song editor
 
@@ -273,3 +275,13 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Removed the separate bootstrap workflow to avoid duplicate CI.
 - Updated packageManager, engines.pnpm, and the PowerShell verifier to pnpm 12.29.0, the latest stable release checked on 2026-12-16.
 - Workflow source is committed. GitHub has not reported a run for the latest commits in this session, so CI is not yet verified. No lockfile or build/test success is claimed.
+
+
+### 2026-12-16 — Phase 2 local persistence implementation
+
+- Added a reusable repository contract suite covering empty libraries, create/read/replace/delete, deterministic search and pagination, Unicode chord anchors, source metadata and invalid-write safety.
+- Added an IndexedDB repository with a versioned database, title/updatedAt indexes, query-bound opaque cursors, validation before writes and a single atomic aggregate record. Added `fake-indexeddb` contract tests.
+- Added a Tauri SQLite repository using the OS app-data directory, checksum-verified initial migration, foreign-key cascades, ordered song/section/line/chord/source records, and transactional aggregate replacement.
+- Registered native Tauri commands and routed app startup to SQLite in Tauri or IndexedDB in a normal browser.
+- Updated storage, architecture handoff and README documentation.
+- **Verification:** source is committed, but the latest workflow has not yet completed. No SQLite/IndexedDB build or runtime success is claimed. Phase 0 lockfile and Windows verification gates remain open.

@@ -1,4 +1,4 @@
-**Phase 0 status — 17 of 21 implementation checks complete (81%).** The pnpm lockfile is committed and the Ubuntu quality job has passed typecheck, unit tests, PWA build and formatting. Phase 0 remains open pending a completed Windows Tauri build, target-machine prerequisite verification and an overall green CI run. Do not mark the phase complete until those results are recorded.
+**Phase 0 status — 19 of 21 implementation checks complete (90%).** The pnpm lockfile is committed. Essential CI run #130 passed both the Ubuntu quality job and Windows Tauri/SQLite job, including typecheck, unit tests, PWA build, formatting, native SQLite tests and the Windows desktop build. Phase 0 remains open only for verification on the maintainer's actual Windows development machine and recording its exact local setup/build output.
 
 ### 2026-12-16 — Phase 1 section-aware key-centre comparison
 
@@ -42,7 +42,7 @@
 
 # Implementation Tracker
 
-**Current status:** Phase 0 is 17/21 (81%); Phase 1 theory analysis is implemented with passing Ubuntu test coverage on the last completed quality job; Phase 2 songbook CRUD, local persistence and JSON backup/restore are implemented, with latest backup changes awaiting CI execution.  
+**Current status:** Phase 0 is 19/21 (90%); Essential CI run #130 passed both Ubuntu quality checks and Windows Tauri/SQLite checks, including the latest songbook backup/restore changes. Phase 1 theory analysis and Phase 2 songbook/local persistence/backup features are implemented. Remaining Phase 0 gates are local verification on the maintainer's Windows machine and retaining its exact command output.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -64,12 +64,12 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Verify Rust/MSVC/WebView2 prerequisites on target Windows machine.
 - [x] Select and document framework-free TypeScript + DOM UI approach with Vite bundling.
 - [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.
-- [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
+- [x] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2 (GitHub Actions Windows job, run #130, completed successfully).
 - [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
 - [x] Add PWA manifest and offline-cache boundary test source.
 - [x] Build and verify PWA shell on Node 26.15.0 with pnpm 12.29.0 in Ubuntu CI (latest feature changes await rerun).
 - [x] Add minimal essential CI for workspace checks and Windows desktop build; bootstrap fallback exports the first lockfile.
-- [ ] Verify the essential CI workflow completes successfully on GitHub.
+- [x] Verify the essential CI workflow completes successfully on GitHub (run #130, both jobs successful).
 - [ ] Record reproducible Windows setup/build evidence.
 
 ## Phase 1 — Music theory engine
@@ -289,3 +289,12 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Registered native Tauri commands and routed app startup to SQLite in Tauri or IndexedDB in a normal browser.
 - Updated storage, architecture handoff and README documentation.
 - **Verification:** source is committed, but the latest workflow has not yet completed. No SQLite/IndexedDB build or runtime success is claimed. Phase 0 lockfile and Windows verification gates remain open.
+
+### 2026-12-16 — Phase 0 hosted Windows and latest feature CI verification
+
+- Essential CI run #130 completed successfully for commit `28b6bf2865192826d02990ab8ab31da3b20aec8d`.
+- Ubuntu job passed dependency installation, TypeScript typecheck, unit tests, PWA/domain build, formatting and lockfile/format publication steps.
+- Windows job passed Node/pnpm setup, Rust MSVC target setup, dependency installation, native SQLite tests and `pnpm desktop:build`.
+- This run includes the songbook backup/restore increment and its tests. It supersedes earlier notes that the backup tests and Windows build were still pending.
+- Current `main` subsequently received the lockfile bootstrap commit `f3a59d10d5675007668c3d4decdc140aa9e5f5df` (`[skip ci]`); the tested application code is unchanged by that lockfile-only commit.
+- Phase 0 is 19/21. The only remaining checks are the maintainer's actual Windows-machine prerequisite verification and recording the exact local PowerShell verification output. Hosted Windows CI is not a substitute for that local-machine evidence.

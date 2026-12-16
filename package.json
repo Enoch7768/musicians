@@ -12,7 +12,9 @@
     "build": "pnpm --recursive --if-present build",
     "typecheck": "pnpm --recursive --if-present typecheck",
     "test": "pnpm --recursive --if-present test",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "desktop:dev": "pnpm --filter @musicians/desktop tauri:dev",
+    "desktop:build": "pnpm --filter @musicians/desktop tauri:build"
   },
   "devDependencies": {
     "prettier": "3.10.3",

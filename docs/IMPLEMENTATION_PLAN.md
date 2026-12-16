@@ -37,6 +37,10 @@ Tasks:
 
 Exit gate: every supported conversion is deterministic, round-trips preserve structure, and no unresolved critical theory defects.
 
+### Phase 1 implementation update — 2026-12-16
+
+The first deterministic domain modules are now committed: pitch-class/note spelling, scale generation for four scale contexts, and a deliberately bounded chord parser with slash-bass support. Test source covers all 12 tonic pitch classes and core invariants. This is a partial Phase 1 foundation, not a complete theory engine. Test execution is pending because the current environment cannot clone the repository or install dependencies.
+
 ## Phase 2 — Local data and songbook
 
 Tasks:

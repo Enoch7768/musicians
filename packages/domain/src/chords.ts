@@ -135,3 +135,68 @@ export function parseChord(input: string): Chord {
 export function chordPitchClasses(chord: Chord): readonly PitchClass[] {
   return chord.intervals.map((interval) => ((chord.rootPitchClass + interval) % 12) as PitchClass);
 }
+
+
+export interface SpelledChordTone {
+  /** Pitch-class interval above the chord root. */
+  readonly interval: number;
+  readonly pitchClass: PitchClass;
+  readonly note: string;
+  /** Diatonic interval name used to derive the spelling (for example b3 or #9). */
+  readonly degree: string;
+}
+
+const LETTER_INDEX: Readonly<Record<string, number>> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const LETTER_NAMES = ["C", "D", "E", "F", "G", "A", "B"] as const;
+const NATURAL_SEMITONES: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+function spellIntervalFromRoot(root: string, interval: number, degreeNumber: number, degreeLabel: string): SpelledChordTone {
+  const parsedRoot = parseNote(root);
+  const targetPitch = (parsedRoot.pitchClass + interval) % 12;
+  const targetLetter = LETTER_NAMES[(LETTER_INDEX[parsedRoot.letter]! + degreeNumber - 1) % 7]!;
+  const natural = NATURAL_SEMITONES[targetLetter]!;
+  let accidental = (targetPitch - natural + 12) % 12;
+  if (accidental > 6) accidental -= 12;
+  if (accidental > 2 || accidental < -2) {
+    throw new Error(`Cannot spell ${degreeLabel} of ${root} with at most double accidentals`);
+  }
+  return {
+    interval,
+    pitchClass: targetPitch as PitchClass,
+    note: targetLetter + (accidental > 0 ? "#".repeat(accidental) : "b".repeat(-accidental)),
+    degree: degreeLabel,
+  };
+}
+
+/**
+ * Spell chord tones using the written root and the chord's interval intent.
+ * Altered tensions retain their compound identity (C7#9 -> D#, not Eb).
+ */
+export function spellChordTones(chordSymbol: string): readonly SpelledChordTone[] {
+  const chord = parseChord(chordSymbol);
+  const explicit: Array<{ interval: number; degree: number; label: string }> = [];
+  for (const alteration of chord.alterations) {
+    const degree = alteration.endsWith("5") ? 5 : alteration.endsWith("9") ? 9 : alteration === "#11" ? 11 : 13;
+    const semitones = ALTERATION_INTERVALS[alteration];
+    explicit.push({ interval: semitones, degree, label: alteration });
+  }
+  for (const extension of chord.extensions) {
+    if (extension === 6) explicit.push({ interval: 9, degree: 6, label: "6" });
+    if (extension === 9) explicit.push({ interval: 2, degree: 9, label: "9" });
+    if (extension === 11) explicit.push({ interval: 5, degree: 11, label: "11" });
+    if (extension === 13) explicit.push({ interval: 9, degree: 13, label: "13" });
+  }
+  const explicitByInterval = new Map(explicit.map((item) => [item.interval, item]));
+  const degreeForInterval: Readonly<Record<number, readonly [number, string]>> = {
+    0: [1, "1"], 1: [2, "b2"], 2: [2, "2"], 3: [3, "b3"],
+    4: [3, "3"], 5: [4, "4"], 6: [5, "b5"], 7: [5, "5"],
+    8: [5, "#5"], 9: [6, "6"], 10: [7, "b7"], 11: [7, "7"],
+  };
+  return chord.intervals.map((interval) => {
+    const intended = explicitByInterval.get(interval);
+    const fallback = degreeForInterval[interval]!;
+    const degreeNumber = intended?.degree ?? fallback[0];
+    const label = intended?.label ?? fallback[1];
+    return spellIntervalFromRoot(chord.root, interval, degreeNumber, label);
+  });
+}

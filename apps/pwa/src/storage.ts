@@ -2,9 +2,8 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   IndexedDbSongRepository
 } from "@musicians/songbook/indexeddb";
+import type { Song, SongId } from "@musicians/song-model";
 import type {
-  Song,
-  SongId,
   SongListPage,
   SongListQuery,
   SongRepository

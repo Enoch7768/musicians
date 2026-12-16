@@ -131,10 +131,10 @@ export function transposeChord(
 ): TransposedChord {
   if (!Number.isInteger(semitones)) throw new Error("Transposition must be an integer number of semitones");
   const original = parseChord(chordSymbol);
-  const root = formatPitchClass((original.rootPitchClass + semitones + 1200) % 12, preference);
+  const root = formatPitchClass(((original.rootPitchClass + semitones) % 12 + 12) % 12, preference);
   const bass = original.bassPitchClass === undefined
     ? undefined
-    : formatPitchClass((original.bassPitchClass + semitones + 1200) % 12, preference);
+    : formatPitchClass(((original.bassPitchClass + semitones) % 12 + 12) % 12, preference);
   const symbol = root + original.suffix + (bass ? "/" + bass : "");
   return { symbol, chord: parseChord(symbol) };
 }

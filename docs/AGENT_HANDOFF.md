@@ -294,3 +294,14 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Model test source covers valid setlist overrides, duplicate order, invalid capo/tempo, valid collection membership and duplicate members. CI verification is pending.
 - No adapter persistence, UI, backup extension or native SQLite command support is included yet. Implement these in that order and add native validation before exposing direct Tauri commands.
 - Code commits: `89043a8acd904c734abd13d58b7d1eb1a151783c`, `9815155721a8be54d0bedc34c131e20e4337e9cc`.
+
+
+## 12. Current implementation handoff — setlists, collections and portable backup v2 (2026-12-16)
+
+- `main` includes canonical setlist/collection models, SQLite migration 0002, IndexedDB v2 stores, native Tauri commands, and a PWA organization panel.
+- `packages/songbook/src/index.ts` exports `NotebookRepository`; use `replaceAllNotebook({ songs, setlists, collections })` for a full-library restore.
+- `packages/songbook/src/backup.ts` exports backup format v2 with songs, setlists and collections. Import accepts legacy v1 song-only backups; these preserve local setlists and collections. v2 restores merge or replace matching IDs according to the explicit conflict choice.
+- IndexedDB replacement spans all three object stores in one read-write transaction. SQLite replacement spans all three record families in one immediate transaction. Native regression coverage deliberately triggers a nested-ID uniqueness failure after a write begins to assert rollback.
+- Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` (backup v2 and atomic adapter methods), `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade` (Tauri repository wiring and backup/IndexedDB tests).
+- Tests are authored but newest CI must be checked before reporting results. Real-browser durability and actual Windows desktop runtime testing remain separate gates.
+- Next: inspect CI for type/test/Rust/format issues; fix and rerun once. Then improve setlist editing/reordering and collection UX, and reconcile tracker/PRD acceptance criteria.

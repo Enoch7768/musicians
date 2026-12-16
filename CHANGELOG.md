@@ -58,4 +58,4 @@ The project is currently at the documentation-first foundation stage. No applica
 
 ### Added
 
-- Added canonical, validated setlist and collection record types. Setlists reference songs and support performance-specific overrides; collections group song IDs without duplicating song content. Persistence, UI and backup support remain in progress.
+- Added canonical, validated setlist and collection records, durable SQLite/IndexedDB persistence, native commands, PWA management UI and portable backup format v2. Version-1 song-only backups remain importable. Full restore replaces songs, setlists and collections in one adapter transaction.

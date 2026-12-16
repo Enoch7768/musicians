@@ -41,11 +41,11 @@ Storage-only changes must not require rewriting portable song documents unless t
 - Use unique constraints for stable IDs and indexes for common lookup/sort paths.
 - Never store absolute user file paths as trusted media references; use app-managed relative storage keys.
 
-The initial SQLite migration currently creates songs, sections, lyric lines, chord events and source records with explicit ordering columns and foreign-key cascades. Setlist and collection canonical record types/validators now exist, but neither adapter persists them yet. The root song row also retains the complete canonical JSON aggregate so reads preserve optional fields. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
+The initial SQLite migration currently creates songs, sections, lyric lines, chord events and source records with explicit ordering columns and foreign-key cascades. Setlist and collection canonical record types/validators are persisted by both adapters. SQLite migration 0002 adds dedicated tables; IndexedDB database version 2 adds their object stores. The root song row also retains the complete canonical JSON aggregate so reads preserve optional fields. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
 
 ## 4. IndexedDB strategy
 
-- The initial adapter uses the stable `musicians-notebook-pwa` database name and version 1, with a `songs` object store and title/updatedAt indexes. Increment the version only when object-store/index layout changes.
+- The PWA adapter uses the stable `musicians-notebook-pwa` database name and version 2, with `songs`, `setlists` and `collections` object stores. Version 2 upgrades an existing version-1 song library without deleting songs. Increment the version only when object-store/index layout changes.
 - Perform object-store/index creation or alteration in `onupgradeneeded`; keep upgrades deterministic and short.
 - Each canonical song aggregate is stored as one structured-clone record with a single atomic `put`; this avoids partial child-record writes in the browser adapter.
 - Keep canonical song schema validation at the repository boundary.
@@ -78,7 +78,7 @@ The reusable Node contract suite currently covers:
 
 ## 6. Backup and restore boundary
 
-The first backup implementation is a portable, versioned JSON document containing the format identifier, backup version, song schema version, export timestamp and canonical songs. Setlists, preferences and media payloads are future extensions; they are not silently claimed to be included.
+Backup format v2 contains the format identifier, backup version, song schema version, export timestamp, canonical songs, setlists and collections. Version-1 song-only backups remain importable; importing one preserves locally stored setlists and collections. Preferences and media payloads are not included.
 
 Implemented in the songbook backup module and the PWA library screen:
 
@@ -86,7 +86,7 @@ Implemented in the songbook backup module and the PWA library screen:
 - Import checks format and schema versions, validates every song, rejects duplicate song IDs and enforces a 100,000-song / 50 MB UI safety limit.
 - Preview reports new songs and matching-ID conflicts, including whether the records are identical.
 - Restore offers keep-existing or replace-existing conflict handling.
-- The complete target snapshot is sent to one replaceAll repository operation. IndexedDB clears and rewrites within one read-write transaction; SQLite deletes and rewrites inside one immediate transaction. Any write error aborts the transaction.
+- The complete target snapshot (songs, setlists and collections) is sent to one `replaceAllNotebook` operation. IndexedDB clears and rewrites all three object stores in one read-write transaction; SQLite replaces all three table families inside one immediate transaction. Any write error aborts the complete transaction.
 - The importer does not execute archive paths or unpack media. ZIP/media backup support is not part of this first JSON format.
 
 Before import changes the library, validate the complete document and show counts/conflicts. Never overwrite an existing song silently. The current UI defaults to preserving existing matching IDs unless the user explicitly selects replace conflicts.

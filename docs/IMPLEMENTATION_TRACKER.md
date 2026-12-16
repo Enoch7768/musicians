@@ -344,3 +344,14 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added validators for schema version, IDs, titles/names, timestamps, entry order, override ranges, collection membership and duplicate references.
 - Added unit-test source for valid records, duplicate order/member rejection and invalid capo/tempo. These tests are awaiting CI execution; no persistence, UI or backup support is claimed yet.
 - Source commits: `89043a8acd904c734abd13d58b7d1eb1a151783c`, `9815155721a8be54d0bedc34c131e20e4337e9cc`.
+
+
+### 2026-12-16 — Setlists/collections persistence, UI and backup v2
+
+- SQLite migration `0002_organization_records.sql` and IndexedDB v2 store setlists and collections separately from canonical songs. Existing IndexedDB v1 song records are retained during upgrade.
+- Native Tauri commands and the PWA management panel support create/list/update/delete flows for setlists and collections, including adding/removing songs.
+- Backup format v2 exports songs, setlists and collections. Version-1 song-only backups remain importable and preserve local organization records.
+- Added `NotebookRepository.replaceAllNotebook`, implemented as one three-store IndexedDB transaction and one immediate SQLite transaction, so restore cannot partially replace songs while leaving stale setlists/collections.
+- Regression test sources cover v2 export, preview, keep/replace conflict behavior across all record families, v1 compatibility, invalid-record rejection, and atomic IndexedDB/SQLite replacement. Await current Essential CI; do not claim these tests passed until the run completes.
+- Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` and `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade`.
+- Phase 2 remains open pending full CI, real-browser IndexedDB testing, desktop Windows build/runtime verification and final docs/handoff reconciliation.

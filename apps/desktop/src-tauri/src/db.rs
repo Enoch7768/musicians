@@ -1117,4 +1117,30 @@ mod tests {
         assert_eq!(scalar_count(&connection, "setlists"), 1);
     }
 
+    #[test]
+    fn notebook_snapshot_replacement_is_atomic_across_songs_setlists_and_collections() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let original_song = sample_song();
+        let original_setlist = sample_setlist();
+        let original_collection = sample_collection();
+        replace_all_notebook_connection(
+            &mut connection, &[original_song.clone()], &[original_setlist.clone()], &[original_collection.clone()],
+        ).unwrap();
+
+        let mut conflicting_song = sample_song();
+        conflicting_song["id"] = json!("song-2");
+        let error = replace_all_notebook_connection(&mut connection, &[sample_song(), conflicting_song], &[], &[]).unwrap_err();
+        assert!(!error.is_empty());
+        assert_eq!(scalar_count(&connection, "songs"), 1);
+        assert_eq!(scalar_count(&connection, "setlists"), 1);
+        assert_eq!(scalar_count(&connection, "collections"), 1);
+        assert_eq!(get_organization_record(&connection, "setlists", "setlist-1").unwrap(), Some(original_setlist));
+        assert_eq!(get_organization_record(&connection, "collections", "collection-1").unwrap(), Some(original_collection));
+        let stored: String = connection.query_row("SELECT song_json FROM songs WHERE id = 'song-1'", [], |row| row.get(0)).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), original_song);
+    }
+
+
 }

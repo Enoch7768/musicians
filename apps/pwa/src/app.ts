@@ -36,10 +36,6 @@ const sectionKinds: SectionKind[] = [
 ];
 
 type View = "library" | "editor";
-type NotebookRepository = SongRepository &
-  SetlistRepository &
-  CollectionRepository;
-
 function id(): string {
   return crypto.randomUUID();
 }
@@ -358,6 +354,10 @@ export class SongbookApp {
         total: 0,
         newSongs: 0,
         conflicts: [],
+        setlists: 0,
+        collections: 0,
+        newSetlists: 0,
+        newCollections: 0,
         issues: [
           {
             index: -1,

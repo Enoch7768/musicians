@@ -164,3 +164,42 @@ test("IndexedDB version 1 song libraries upgrade without losing songs", async ()
   assert.equal((await upgraded.listCollections()).length, 1);
   upgraded.close();
 });
+
+test("IndexedDB replaces songs, setlists and collections in one atomic transaction", async () => {
+  const repository = await createRepository();
+  const originalSong = makeSong("old-song", "Old song");
+  const originalSetlist = makeSetlist("old-setlist");
+  const originalCollection = makeCollection("old-collection");
+  await repository.save(originalSong);
+  await repository.saveSetlist(originalSetlist);
+  await repository.saveCollection(originalCollection);
+  await repository.replaceAllNotebook({
+    songs: [makeSong("new-song", "New song")],
+    setlists: [makeSetlist("new-setlist")],
+    collections: [makeCollection("new-collection")],
+  });
+  assert.equal(await repository.getById("old-song"), null);
+  assert.equal((await repository.list()).items[0].id, "new-song");
+  assert.equal(await repository.getSetlist("old-setlist"), null);
+  assert.equal((await repository.listSetlists())[0].id, "new-setlist");
+  assert.equal(await repository.getCollection("old-collection"), null);
+  assert.equal((await repository.listCollections())[0].id, "new-collection");
+  repository.close();
+});
+
+test("IndexedDB validates all notebook records before snapshot replacement", async () => {
+  const repository = await createRepository();
+  const song = makeSong("safe-song", "Safe");
+  const setlist = makeSetlist("safe-setlist");
+  const collection = makeCollection("safe-collection");
+  await repository.replaceAllNotebook({ songs: [song], setlists: [setlist], collections: [collection] });
+  await assert.rejects(repository.replaceAllNotebook({
+    songs: [makeSong("replacement", "Replacement")],
+    setlists: [],
+    collections: [{ ...collection, songIds: ["duplicate", "duplicate"] }],
+  }));
+  assert.deepEqual(await repository.getById(song.id), song);
+  assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
+  assert.deepEqual(await repository.getCollection(collection.id), collection);
+  repository.close();
+});

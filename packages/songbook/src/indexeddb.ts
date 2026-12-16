@@ -1,14 +1,31 @@
-import { validateSong, type Song, type SongId } from "@musicians/song-model";
+import { validateSong, validateSetlist, validateSongCollection, type Setlist, type SongCollection, type Song, type SongId } from "@musicians/song-model";
 import type { SongListPage, SongListQuery, SongRepository } from "./index.js";
 
 const DEFAULT_DATABASE = "musicians-notebook";
-const DEFAULT_VERSION = 1;
+const DEFAULT_VERSION = 2;
 const STORE = "songs";
+const SETLIST_STORE = "setlists";
+const COLLECTION_STORE = "collections";
 
 interface CursorState {
   version: 1;
   query: string;
   offset: number;
+}
+
+
+function validateUniqueRecords<T extends { id: string }>(
+  records: T[],
+  validate: (input: unknown) => { valid: true; value: T; issues: [] } | { valid: false; issues: { path: string; code: string }[] },
+  label: string,
+): T[] {
+  const values = records.map(record => {
+    const result = validate(record);
+    if (!result.valid) throw new TypeError("Refusing to replace invalid " + label + " records: " + result.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    return result.value;
+  });
+  if (new Set(values.map(value => value.id)).size !== values.length) throw new TypeError("Replacement contains duplicate " + label + " IDs.");
+  return values;
 }
 
 function normalizeQuery(value: string | undefined): string {
@@ -88,6 +105,10 @@ export class IndexedDbSongRepository implements SongRepository {
           store.createIndex("title", "title", { unique: false });
         if (!store.indexNames.contains("updatedAt"))
           store.createIndex("updatedAt", "updatedAt", { unique: false });
+        if (!db.objectStoreNames.contains(SETLIST_STORE))
+          db.createObjectStore(SETLIST_STORE, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(COLLECTION_STORE))
+          db.createObjectStore(COLLECTION_STORE, { keyPath: "id" });
       };
       request.onblocked = () => {
         if (!settled) {
@@ -237,6 +258,95 @@ export class IndexedDbSongRepository implements SongRepository {
     const store = transaction.objectStore(STORE);
     store.clear();
     for (const song of validated) store.put(song);
+    await done;
+  }
+
+
+  async getSetlist(id: string): Promise<Setlist | null> {
+    return this.getRecord<Setlist>(SETLIST_STORE, id);
+  }
+
+  async listSetlists(): Promise<Setlist[]> {
+    return this.listRecords<Setlist>(SETLIST_STORE);
+  }
+
+  async saveSetlist(setlist: Setlist): Promise<void> {
+    const validation = validateSetlist(setlist);
+    if (!validation.valid) throw new TypeError("Refusing to persist an invalid setlist: " + validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    await this.putRecord(SETLIST_STORE, validation.value);
+  }
+
+  async deleteSetlist(id: string): Promise<boolean> {
+    return this.deleteRecord(SETLIST_STORE, id);
+  }
+
+  async replaceAllSetlists(setlists: Setlist[]): Promise<void> {
+    const values = validateUniqueRecords(setlists, validateSetlist, "setlist");
+    await this.replaceRecords(SETLIST_STORE, values);
+  }
+
+  async getCollection(id: string): Promise<SongCollection | null> {
+    return this.getRecord<SongCollection>(COLLECTION_STORE, id);
+  }
+
+  async listCollections(): Promise<SongCollection[]> {
+    return this.listRecords<SongCollection>(COLLECTION_STORE);
+  }
+
+  async saveCollection(collection: SongCollection): Promise<void> {
+    const validation = validateSongCollection(collection);
+    if (!validation.valid) throw new TypeError("Refusing to persist an invalid collection: " + validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    await this.putRecord(COLLECTION_STORE, validation.value);
+  }
+
+  async deleteCollection(id: string): Promise<boolean> {
+    return this.deleteRecord(COLLECTION_STORE, id);
+  }
+
+  async replaceAllCollections(collections: SongCollection[]): Promise<void> {
+    const values = validateUniqueRecords(collections, validateSongCollection, "collection");
+    await this.replaceRecords(COLLECTION_STORE, values);
+  }
+
+  private async getRecord<T>(storeName: string, id: string): Promise<T | null> {
+    const transaction = this.database.transaction(storeName, "readonly");
+    const done = transactionResult(transaction);
+    const value = await requestResult<T | undefined>(transaction.objectStore(storeName).get(id));
+    await done;
+    return value ?? null;
+  }
+
+  private async listRecords<T>(storeName: string): Promise<T[]> {
+    const transaction = this.database.transaction(storeName, "readonly");
+    const done = transactionResult(transaction);
+    const values = await requestResult<T[]>(transaction.objectStore(storeName).getAll());
+    await done;
+    return values;
+  }
+
+  private async putRecord<T extends { id: string }>(storeName: string, value: T): Promise<void> {
+    const transaction = this.database.transaction(storeName, "readwrite");
+    const done = transactionResult(transaction);
+    transaction.objectStore(storeName).put(value);
+    await done;
+  }
+
+  private async deleteRecord(storeName: string, id: string): Promise<boolean> {
+    const transaction = this.database.transaction(storeName, "readwrite");
+    const done = transactionResult(transaction);
+    const store = transaction.objectStore(storeName);
+    const existing = await requestResult<unknown>(store.get(id));
+    if (existing !== undefined) store.delete(id);
+    await done;
+    return existing !== undefined;
+  }
+
+  private async replaceRecords<T extends { id: string }>(storeName: string, values: T[]): Promise<void> {
+    const transaction = this.database.transaction(storeName, "readwrite");
+    const done = transactionResult(transaction);
+    const store = transaction.objectStore(storeName);
+    store.clear();
+    for (const value of values) store.put(value);
     await done;
   }
 

@@ -181,16 +181,6 @@ export function analyzeHarmonicFunction(
   const currentScale = getScale(tonic, scaleType, direction);
   const chordTriadQuality = triadQualityForChord(chord.quality);
   const currentTriads = getDiatonicTriads(tonic, scaleType, direction);
-  const matchingCurrent = currentTriads.find((triad) =>
-    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  if (matchingCurrent) {
-    return {
-      romanNumeral,
-      classification: "diatonic",
-      explanation: "The chord root and triad quality match the selected scale.",
-    };
-  }
-
   // A dominant-quality chord whose root is a fifth above a non-tonic scale
   // degree is a conventional secondary dominant candidate.
   if (chord.quality === "dominant7" || chord.quality === "major") {
@@ -204,6 +194,17 @@ export function analyzeHarmonicFunction(
         explanation: `The chord is a perfect fifth above scale degree ${targetDegree + 1}.`,
       };
     }
+  }
+
+
+  const matchingCurrent = currentTriads.find((triad) =>
+    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
+  if (matchingCurrent) {
+    return {
+      romanNumeral,
+      classification: "diatonic",
+      explanation: "The chord root and triad quality match the selected scale.",
+    };
   }
 
   // Compare with the parallel natural-major/minor collection. This catches

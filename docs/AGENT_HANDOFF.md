@@ -285,3 +285,13 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 
 - Added shared repository contract coverage that favorite state and tags survive aggregate round trips, plus native SQLite persistence coverage for the same fields.
 - Both test sources await a complete essential CI run. Real-browser IndexedDB coverage remains separate from fake-indexeddb.
+
+
+## 2026-12-16 — Setlist and collection canonical model
+
+- `@musicians/song-model` now exports `Setlist`, `SetlistEntry`, `SongCollection`, `validateSetlist` and `validateSongCollection`.
+- Setlists reference songs by ID, preserve unique entry IDs and order, allow repeated songs as distinct entries, and validate optional per-performance key/meter/tempo/capo/tuning overrides plus bounded notes.
+- Collections reference unique song IDs without copying song content; songs may belong to multiple collections.
+- Model test source covers valid setlist overrides, duplicate order, invalid capo/tempo, valid collection membership and duplicate members. CI verification is pending.
+- No adapter persistence, UI, backup extension or native SQLite command support is included yet. Implement these in that order and add native validation before exposing direct Tauri commands.
+- Code commits: `89043a8acd904c734abd13d58b7d1eb1a151783c`, `9815155721a8be54d0bedc34c131e20e4337e9cc`.

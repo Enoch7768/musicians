@@ -72,10 +72,20 @@ This document defines the canonical, versionable song representation. Implementa
 
 ### Setlist and SetlistEntry
 
-- setlist id, title, order
-- song id
-- per-performance key, notation preferences, capo/tuning, tempo override, notes
-- optional transition notes
+- Setlists are independent, versioned records with a stable ID, title, optional description and ordered entries.
+- Each entry has its own stable ID, references a song by ID, and has a unique non-negative order within its setlist.
+- The same song may appear more than once in a setlist (for example, a reprise); entry identity is distinct from song identity.
+- Optional per-performance overrides include key, meter, tempo (BPM), capo and tuning.
+- Entry notes and transition notes belong to the performance, not to the canonical song.
+- Removing a song must not silently rewrite a setlist; the UI should surface missing references and let the user remove or replace them.
+
+### SongCollection
+
+- A collection is an independently versioned named group of song IDs with optional description.
+- A song belongs to a collection by reference; song content is never copied into the collection.
+- A song may belong to multiple collections.
+- A song ID may occur only once within a collection.
+- Deleting a song leaves a detectable dangling reference until the user chooses how to clean up the collection.
 
 ## 3. Timing model
 

@@ -41,7 +41,7 @@ Storage-only changes must not require rewriting portable song documents unless t
 - Use unique constraints for stable IDs and indexes for common lookup/sort paths.
 - Never store absolute user file paths as trusted media references; use app-managed relative storage keys.
 
-The initial SQLite migration currently creates songs, sections, lyric lines, chord events and source records with explicit ordering columns and foreign-key cascades. Setlists and setlist entries are not implemented yet. The root song row also retains the complete canonical JSON aggregate so reads preserve optional fields. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
+The initial SQLite migration currently creates songs, sections, lyric lines, chord events and source records with explicit ordering columns and foreign-key cascades. Setlist and collection canonical record types/validators now exist, but neither adapter persists them yet. The root song row also retains the complete canonical JSON aggregate so reads preserve optional fields. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
 
 ## 4. IndexedDB strategy
 
@@ -107,7 +107,7 @@ Before import changes the library, validate the complete document and show count
 4. Implement the IndexedDB adapter and upgrade handling (source and fake-indexeddb contract tests committed; execution pending).
 5. Run the same contract suite against native SQLite and real browser IndexedDB, including close/reopen durability.
 6. Execute backup validation, conflict preview and rollback tests on both adapters.
-7. Extend portable backup to setlists and preferences only after those models are implemented.
+7. Implement validated setlist and collection persistence on both adapters, including missing-song reference behavior and shared contract tests.\n8. Extend portable backup to include setlists and collections only after their repositories are durable; import must validate all records before a single atomic replace.
 
 ## 9. Native command validation boundary
 

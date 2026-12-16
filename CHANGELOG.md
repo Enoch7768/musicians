@@ -55,3 +55,8 @@ The project is currently at the documentation-first foundation stage. No applica
 ### Tests
 
 - Added shared repository and native SQLite round-trip coverage for song favorites and tags.
+
+
+### Added
+
+- Added canonical, validated setlist and collection record types. Setlists reference songs and support performance-specific overrides; collections group song IDs without duplicating song content. Persistence, UI and backup support remain in progress.

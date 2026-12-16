@@ -100,7 +100,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
 - [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
 - [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract and native SQLite test sources exist; latest native-validation run was superseded before completion).
-- [ ] Add setlists and collections (favorites and song tags now have canonical model/UI support; setlist/collection persistence and management remain open).
+- [ ] Implement setlist and collection persistence, repository contracts and PWA management UI (canonical record types and validators now exist; adapter storage/backup/UI remain open).
 - [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
 - [x] Backup/import/export with conflict preview and all-or-nothing restore (implementation, validation/preview/restore tests and native SQLite rollback tests passed Essential CI run #130).
 - [ ] Cross-platform data portability and migration tests.
@@ -335,3 +335,13 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added a reusable repository contract assertion that favorite state and tags survive a save/read round trip; this executes against memory and fake IndexedDB adapters.
 - Added a native SQLite JSON-aggregate round-trip test for the same metadata.
 - These tests are committed but await the next complete CI run.
+
+
+### 2026-12-16 — Phase 2 setlist and collection model
+
+- Added versioned `Setlist`, `SetlistEntry` and `SongCollection` types to `@musicians/song-model`.
+- Setlist entries reference song IDs and carry their own stable IDs/order, allowing a song to appear more than once as a reprise. Per-performance key, meter, tempo, capo and tuning overrides are optional and validated; notes and transition notes are bounded.
+- Collections contain unique song IDs and do not duplicate song aggregates. Songs can be members of multiple collections.
+- Added validators for schema version, IDs, titles/names, timestamps, entry order, override ranges, collection membership and duplicate references.
+- Added unit-test source for valid records, duplicate order/member rejection and invalid capo/tempo. These tests are awaiting CI execution; no persistence, UI or backup support is claimed yet.
+- Source commits: `89043a8acd904c734abd13d58b7d1eb1a151783c`, `9815155721a8be54d0bedc34c131e20e4337e9cc`.

@@ -87,6 +87,9 @@ export interface Song {
   id: SongId;
   title: string;
   artists: string[];
+  /** User-owned organization metadata; preserved by all adapters and backups. */
+  favorite?: boolean;
+  tags?: string[];
   album?: string;
   originalKey?: MusicalKey;
   meter?: Meter;
@@ -263,6 +266,17 @@ export function validateSong(input: unknown): SongValidationResult {
       code: "invalid_sources",
       message: "Sources must be an array.",
     });
+  if (input.favorite !== undefined && typeof input.favorite !== "boolean")
+    issues.push({ path: "$.favorite", code: "invalid_favorite", message: "Favorite must be a boolean." });
+  if (input.tags !== undefined) {
+    if (!Array.isArray(input.tags) || input.tags.length > 32 || input.tags.some((tag) => !isNonEmpty(tag) || tag.length > 40)) {
+      issues.push({ path: "$.tags", code: "invalid_tags", message: "Tags must be up to 32 non-empty names of at most 40 characters." });
+    } else {
+      const normalizedTags = input.tags.map((tag) => tag.trim().normalize("NFKC").toLocaleLowerCase());
+      if (new Set(normalizedTags).size !== normalizedTags.length)
+        issues.push({ path: "$.tags", code: "duplicate_tags", message: "Tags must be unique, ignoring case and surrounding whitespace." });
+    }
+  }
   if (!verificationStates.has(input.verification as VerificationState))
     issues.push({
       path: "$.verification",

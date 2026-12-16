@@ -20,7 +20,7 @@ The initial recursive tree contained project documentation and governance files 
 Sources checked 2026-12-16:
 - Node.js release schedule: https://github.com/nodejs/release
 - Node.js 26.15.0 release: https://nodejs.org/en/blog/release/v26.15.0
-- pnpm 12.28.0 release notes: https://pnpm.io/blog/releases/12.28.0
+- pnpm 12.29.0 release notes: https://pnpm.io/blog/releases/12.28.0
 - TypeScript releases: https://github.com/microsoft/TypeScript/releases
 - Prettier 3.10.3 package/version history: https://www.npmjs.com/package/prettier
 
@@ -31,7 +31,7 @@ Versions are pinned in repository config. They should be upgraded deliberately w
 Added:
 - `.nvmrc` with Node 26.15.0.
 - `.npmrc` with strict engine, exact-save and peer dependency settings.
-- Root `package.json` with pnpm 12.28.0, Node engine range, root scripts and exact TypeScript/Prettier dev dependencies.
+- Root `package.json` with pnpm 12.29.0, Node engine range, root scripts and exact TypeScript/Prettier dev dependencies.
 - `pnpm-workspace.yaml` for `apps/*` and `packages/*`.
 - `tsconfig.base.json` with strict TypeScript defaults.
 - Minimal framework-independent `@musicians/domain` package.
@@ -98,7 +98,7 @@ The following repository-owned Phase 0 work has now been added:
 This session's container reports Node v22.16.0, npm 10.9.2, no pnpm, no rustc/cargo, and DNS resolution failure for registry.npmjs.org. These do not satisfy the pinned project environment and cannot produce valid build/test evidence. The GitHub source tree confirms the shell files exist, but file presence is not build verification.
 
 Still required:
-1. Run the PowerShell verification script on the Windows development machine with Node 26.15.0, pnpm 12.28.0, Rust MSVC, C++ Build Tools and WebView2.
+1. Run the PowerShell verification script on the Windows development machine with Node 26.15.0, pnpm 12.29.0, Rust MSVC, C++ Build Tools and WebView2.
 2. Commit the generated pnpm-lock.yaml.
 3. Fix any typecheck/test/build/format/Tauri errors revealed by that run.
 4. Add minimal CI using the committed lockfile and reproduce the verified checks.
@@ -108,3 +108,10 @@ Still required:
 ### Isolated PWA smoke-check evidence
 
 An isolated Node v22.16.0 harness exercising the PWA manifest and service-worker boundary assertions completed with 3/3 passing checks, and the service-worker source passed Node's syntax checker. This is limited static/offline-cache validation only. It does not establish the TypeScript check, Vite production build, pnpm workspace test result, or Tauri/Windows build.
+
+
+## Essential CI update — 2026-12-16
+
+Added .github/workflows/ci.yml with a Linux quality job (typecheck, tests, PWA/domain build, formatting) and a Windows Tauri build job. Both use Node 26.15.0 and pnpm 12.29.0. The workflow uses a frozen install when the lockfile exists. For the initial bootstrap only, it can resolve without a committed lockfile and uploads the generated lockfile as a short-lived artifact for committing.
+
+The separate bootstrap workflow was removed to keep CI minimal. Workflow source is present, but no GitHub Actions run has been observed for the latest commit during this session. The lockfile, passing CI result, and target-machine verification remain outstanding.

@@ -86,7 +86,6 @@ test("does not accept timestamps without an ISO date-time prefix", () => {
   assert.ok(result.issues.some((issue) => issue.path === "$.createdAt"));
 });
 
-
 test("validates optional favorites and normalized tags", () => {
   const song = validSong();
   song.favorite = true;
@@ -99,8 +98,14 @@ test("validates optional favorites and normalized tags", () => {
   const duplicateTags = { ...song, tags: ["Worship", " worship "] };
   const duplicateResult = validateSong(duplicateTags);
   assert.equal(duplicateResult.valid, false);
-  if (!duplicateResult.valid) assert.ok(duplicateResult.issues.some((issue) => issue.code === "duplicate_tags"));
+  if (!duplicateResult.valid)
+    assert.ok(
+      duplicateResult.issues.some((issue) => issue.code === "duplicate_tags"),
+    );
 
-  const tooManyTags = { ...song, tags: Array.from({ length: 33 }, (_, index) => "tag-" + index) };
+  const tooManyTags = {
+    ...song,
+    tags: Array.from({ length: 33 }, (_, index) => "tag-" + index),
+  };
   assert.equal(validateSong(tooManyTags).valid, false);
 });

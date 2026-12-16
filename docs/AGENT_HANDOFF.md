@@ -272,7 +272,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Latest code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c`, then `b27a259b35299527d52d327c1ed1c3a216973d24`.
 - CI for the latest follow-up was queued as run #143 when this handoff was written. Check the latest Actions run before claiming success.
 
-
 ## 2026-12-16 — Favorites and tags increment
 
 - Canonical `Song` now supports optional `favorite?: boolean` and `tags?: string[]`.
@@ -281,7 +280,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Tests added for model and native validation; current CI must be checked before marking passed. UI still needs real browser verification.
 - Setlists and collections are not implemented yet. Keep them as separate local entities rather than stuffing them into song records.
 - Relevant source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.
-
 
 ### Favorites/tags adapter contract follow-up
 

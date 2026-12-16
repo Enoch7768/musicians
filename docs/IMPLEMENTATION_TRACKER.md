@@ -321,7 +321,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c` and follow-up `b27a259b35299527d52d327c1ed1c3a216973d24`.
 - CI run #143 was queued for the follow-up commit at the time of this update; no pass is claimed until the workflow reports success.
 
-
 ### 2026-12-16 — Phase 2 favorites and tags
 
 - Added optional `favorite` and `tags` fields to the canonical song model. Tags are limited to 32 unique names, at most 40 Unicode code points each; duplicate detection ignores case and surrounding whitespace.
@@ -330,7 +329,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added matching native SQLite boundary validation and Rust regression tests. Cross-adapter validation and UI runtime tests still require CI/browser execution.
 - This increment does not implement setlists or collections; those remain open.
 - Source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.
-
 
 ### Favorites/tags persistence contract
 

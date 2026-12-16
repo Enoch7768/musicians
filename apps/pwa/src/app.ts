@@ -406,9 +406,13 @@ export class SongbookApp {
     const tuning = field("tuning");
     if (tuning) this.editing.tuning = tuning;
     else delete this.editing.tuning;
-    this.editing.tags = field("tags").split(",").map((tag) => tag.trim()).filter(Boolean);
+    this.editing.tags = field("tags")
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean);
     if (this.editing.tags.length === 0) delete this.editing.tags;
-    const favoriteInput = form.querySelector<HTMLInputElement>('[name="favorite"]');
+    const favoriteInput =
+      form.querySelector<HTMLInputElement>('[name="favorite"]');
     if (favoriteInput?.checked) this.editing.favorite = true;
     else delete this.editing.favorite;
     this.editing.verification = field("verification") as Song["verification"];
@@ -512,14 +516,24 @@ export class SongbookApp {
     if (action === "favorite") {
       const song = this.songs.find((item) => item.id === button.dataset.id);
       if (!song) return;
-      const updated: Song = { ...song, favorite: !song.favorite, updatedAt: new Date().toISOString() };
+      const updated: Song = {
+        ...song,
+        favorite: !song.favorite,
+        updatedAt: new Date().toISOString(),
+      };
       try {
         const result = await saveSong(this.repository, updated);
-        if (!result.saved) throw new Error("Favorite update failed validation.");
-        this.message = updated.favorite ? "Added to favorites." : "Removed from favorites.";
+        if (!result.saved)
+          throw new Error("Favorite update failed validation.");
+        this.message = updated.favorite
+          ? "Added to favorites."
+          : "Removed from favorites.";
         await this.loadSongs();
       } catch (error) {
-        this.message = error instanceof Error ? error.message : "Could not update favorite status.";
+        this.message =
+          error instanceof Error
+            ? error.message
+            : "Could not update favorite status.";
       }
       this.render();
       return;
@@ -707,7 +721,10 @@ export class SongbookApp {
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean),
-      tags: value("tags").split(",").map((tag) => tag.trim()).filter(Boolean),
+      tags: value("tags")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
       favorite: form.get("favorite") === "true",
       sections,
       verification: value("verification") as Song["verification"],

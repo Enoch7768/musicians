@@ -310,7 +310,6 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - CI run #170 typecheck passed; four new backup test cases failed due to the test helper using `.map(structuredClone)`. The fix now uses `.map(value => structuredClone(value))`.
 - No passing test or Windows build claim is made from run #170. Re-run CI from the corrected main head and check both Ubuntu and Windows jobs.
 
-
 ### Latest UI follow-up
 
 - Collection membership is now individually removable from the PWA organization panel. The action updates only the collection's song ID list and never deletes the canonical song. CI must be checked for the commit containing this UI change.

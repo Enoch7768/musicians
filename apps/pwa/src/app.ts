@@ -780,7 +780,8 @@ export class SongbookApp {
         (item) => item.id === button.dataset.collectionId,
       );
       const songId = button.dataset.songId;
-      if (!collection || !songId || !collection.songIds.includes(songId)) return;
+      if (!collection || !songId || !collection.songIds.includes(songId))
+        return;
       await this.repository.saveCollection({
         ...collection,
         songIds: collection.songIds.filter((id) => id !== songId),

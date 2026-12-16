@@ -361,7 +361,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Unit tests exposed a test-fixture callback bug: passing `structuredClone` directly to `Array.map` forwarded the numeric index as clone options. Four backup tests failed for this reason; adapter and model test groups passed.
 - Corrected the fixture to use an explicit one-argument clone callback. The next run must confirm the full suite and formatting. Windows native SQLite test job had not completed when this note was recorded.
 
-
 ### CI verification — run #171
 
 - Commit `1834d45505833154b0453b0b91a72711d15a1bdb` passed both required jobs: Ubuntu typecheck, unit tests, PWA build and formatting; Windows native SQLite tests and Tauri desktop build.

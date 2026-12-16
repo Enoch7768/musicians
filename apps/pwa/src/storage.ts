@@ -43,6 +43,25 @@ class TauriSongRepository implements SongRepository {
   count(): Promise<number> {
     return invoke("count_songs");
   }
+
+  replaceAll(songs: Song[]): Promise<void> {
+    const validated = songs.map((song) => {
+      const result = validateSong(song);
+      if (!result.valid) {
+        throw new TypeError(
+          "Refusing to restore an invalid song aggregate: " +
+            result.issues.map((issue) => issue.path + " (" + issue.code + ")").join(", "),
+        );
+      }
+      return result.value;
+    });
+    const ids = new Set<string>();
+    for (const song of validated) {
+      if (ids.has(song.id)) throw new TypeError("Backup contains duplicate song IDs.");
+      ids.add(song.id);
+    }
+    return invoke("replace_all_songs", { songs: validated });
+  }
 }
 
 let browserRepository: IndexedDbSongRepository | undefined;

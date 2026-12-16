@@ -29,7 +29,7 @@
 
 # Implementation Tracker
 
-**Current status:** Phase 0 remains open; Phase 1 music-theory implementation has started.  
+**Current status:** Phase 0 application scaffolds are in place; reproducible install, command execution, Windows build verification and CI remain open. Phase 1 music-theory implementation is active.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -219,3 +219,12 @@ A task is complete only when the relevant code/configuration exists and required
 - The smoke test is source code only; it is not a passing test result. A local clone attempt failed because this execution environment could not resolve github.com, so package installation and test execution remain pending on the target machine.
 
 Phase 0 remains open until the outstanding environment and build checks are completed.
+
+
+### 2026-12-16 — Phase 0 application shells
+
+- Selected framework-free TypeScript + DOM with Vite 8.4.4; rationale and boundaries recorded as D-013.
+- Added apps/pwa with responsive starter surface, web manifest, SVG app icon and service worker. The worker caches the shell/static same-origin GETs only; it does not cache audio or provider traffic.
+- Added apps/desktop/src-tauri with Tauri 2.13.1, minimal core:default capability, Windows MSVC toolchain file and installer bundling disabled pending release assets/policy.
+- Added root desktop:dev and desktop:build commands plus tools/verify-phase0.ps1.
+- Source/configuration presence verified through the GitHub tree. No install, lockfile generation, TypeScript check, unit test, PWA build, formatting check or Windows Tauri build has run. This environment has Node 22.16.0, no pnpm/Rust, and cannot resolve the npm registry. Phase 0 remains open pending the Windows verification script and lockfile.

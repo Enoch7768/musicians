@@ -122,6 +122,14 @@ The first implementation increment is intentionally smaller than the full specif
 - The initial chord parser recognizes common triads, sus2/sus4, power chords and common seventh qualities, and keeps slash-bass pitch separate from the chord root.
 - Unsupported chord suffixes throw explicit errors rather than being guessed.
 
-Not yet implemented: spelling-aware diatonic note names, intervals as named objects, seventh/extended/altered chord families beyond the initial parser set, Nashville, Roman numerals, solfege, key-aware respelling, modulation, and chord transposition/serialization. The test files exist but have not been executed; see the implementation tracker.
+Not yet implemented: spelling-aware diatonic note names, intervals as named objects, seventh/extended/altered chord families beyond the initial parser set, key-aware respelling, modulation, and section-level key changes. The test files exist but have not been executed; see the implementation tracker.
 
 The initial diatonic triad generator now stacks scale thirds and classifies the resulting interval shape for the selected scale context. It does not yet generate seventh chords or guarantee key-aware enharmonic spelling of chord roots.
+
+## 14. Implemented notation and transposition subset (2026-12-16)
+
+- Roman numeral analysis maps chord roots to the selected scale and uses the written enharmonic spelling to distinguish common chromatic labels (for example D♯ as ♯II versus E♭ as ♭III in C major). Chord quality contributes lowercase/uppercase and diminished/augmented/seventh markers.
+- Nashville analysis exposes two explicit conventions: major-referential (relative-major reference for minor contexts) and minor-tonic (minor tonic is 1). It does not claim one convention is universal.
+- Solfege supports fixed Do, movable Do, a La-based relative-minor option, and a Do-based minor option. The current fixed-Do chromatic syllables follow one English-style sharp syllable mapping; alternate national/language conventions remain future work.
+- Chord transposition moves the root and optional slash bass by the same integer semitone offset and preserves the supported suffix/quality. It returns both the rendered symbol and reparsed structured chord.
+- The notation tests have been authored but not executed. These APIs are an initial deterministic subset, not a complete analysis engine. Key-aware spelling, full chord extensions/alterations, key transposition and modulation remain outstanding.

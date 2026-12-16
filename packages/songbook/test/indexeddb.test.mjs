@@ -1,4 +1,5 @@
 import test from "node:test";
+import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
 import { IndexedDbSongRepository } from "../dist/indexeddb.js";
 import { registerSongRepositoryContract } from "./repository-contract.mjs";
@@ -27,17 +28,13 @@ test("IndexedDB rejects cursors from a different search", async () => {
   await repository.save(makeSong("two", "Alpine"));
   const page = await repository.list({ query: "Al", limit: 1 });
   if (!page.nextCursor) throw new Error("Expected a continuation cursor.");
-  await import("node:assert/strict").then(({ default: assert }) =>
-    assert.rejects(repository.list({ query: "Alp", limit: 1, cursor: page.nextCursor }))
-  );
+  await assert.rejects(repository.list({ query: "Alp", limit: 1, cursor: page.nextCursor }));
 });
 
 test("IndexedDB refuses invalid direct writes without replacing saved data", async () => {
   const repository = await createRepository();
   await repository.save(makeSong("stable", "Saved title"));
-  await import("node:assert/strict").then(({ default: assert }) =>
-    assert.rejects(repository.save(makeSong("stable", "")), /invalid song aggregate/i)
-  );
+  await assert.rejects(repository.save(makeSong("stable", "")), /invalid song aggregate/i);
   const saved = await repository.getById("stable");
   if (saved?.title !== "Saved title") throw new Error("Invalid write changed the saved aggregate.");
 });

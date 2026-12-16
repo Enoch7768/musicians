@@ -38,6 +38,14 @@ jobs:
             echo "::warning::pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
             pnpm install --no-frozen-lockfile
           fi
+      - name: Export bootstrap lockfile when not yet committed
+        if: ${{ !hashFiles('pnpm-lock.yaml') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase0-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
+          retention-days: 3
       - name: Typecheck
         run: pnpm typecheck
       - name: Unit tests

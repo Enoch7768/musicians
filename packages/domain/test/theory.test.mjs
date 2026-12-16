@@ -60,8 +60,8 @@ test("chord parser distinguishes qualities and slash bass notes", () => {
   assert.equal(parseChord("Cmin7").quality, "minor7");
 });
 
-test("unsupported chord symbols fail loudly instead of guessing", () => {
-  assert.throws(() => parseChord("C13"), /Unsupported chord quality/);
+test("supported thirteenth chords parse and invalid roots fail loudly", () => {
+  assert.deepEqual(chordPitchClasses(parseChord("C13")), [0, 2, 4, 5, 7, 9, 10]);
   assert.throws(() => parseChord("H7"), /Invalid chord symbol/);
 });
 

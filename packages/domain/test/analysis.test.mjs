@@ -42,7 +42,7 @@ test('fixed Do and both movable-Do minor conventions are explicit', () => {
 });
 
 test('chord transposition preserves quality and moves slash bass with root', () => {
-  assert.equal(transposeChord('Cmaj7/E', 2).symbol, 'Dmaj7/F#');
+  assert.equal(transposeChord('Cmaj7/E', 2).symbol, 'Dmaj7/F♯');
   assert.equal(transposeChord('Bb7/D', -2, 'flat').symbol, 'Ab7/C');
   assert.equal(transposeChord('F#m7', 6, 'flat').symbol, 'Cm7');
 });
@@ -67,7 +67,7 @@ test('progression transposition updates key, roots and slash bass together', () 
     2,
   );
   assert.equal(result.key.tonic, 'D');
-  assert.deepEqual(result.chords, ['D', 'Bm', 'G', 'A/C#']);
+  assert.deepEqual(result.chords, ['D', 'Bm', 'G', 'A/C♯']);
 });
 
 test('section key changes are explicit, ordered and reject duplicate ids', () => {

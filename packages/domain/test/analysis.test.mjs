@@ -11,6 +11,7 @@ import {
   transposeKey,
   transposeProgression,
   findSectionKeyChanges,
+  analyzeSectionKeyCenters,
 } from '../dist/index.js';
 
 test('Roman numeral analysis respects major-key quality and degree', () => {
@@ -205,4 +206,48 @@ test("key-centre suggestions reject empty input and lower confidence for short p
   assert.throws(() => suggestKeyCenters([]), /at least one chord/);
   const result = suggestKeyCenters(["C", "G"]);
   assert.equal(result.confidence, "low");
+});
+
+
+test("section key-centre analysis distinguishes stable sections and sustained changes", () => {
+  const result = analyzeSectionKeyCenters([
+    { sectionId: "verse-1", chords: ["C", "F", "G7", "C"] },
+    { sectionId: "chorus-1", chords: ["D", "G", "A7", "D"] },
+    { sectionId: "verse-2", chords: ["D", "G", "A7", "D"] },
+  ]);
+  assert.equal(result.boundaries[0].interpretation, "sustainedChangeCandidate");
+  assert.equal(result.boundaries[0].from.tonic, "C");
+  assert.equal(result.boundaries[0].to.tonic, "D");
+  assert.equal(result.boundaries[1].interpretation, "stable");
+});
+
+test("section key-centre analysis labels a one-section excursion as temporary tonicization candidate", () => {
+  const result = analyzeSectionKeyCenters([
+    { sectionId: "verse", chords: ["C", "F", "G7", "C"] },
+    { sectionId: "bridge", chords: ["D", "G", "A7", "D"] },
+    { sectionId: "final-chorus", chords: ["C", "F", "G7", "C"] },
+  ]);
+  assert.equal(result.boundaries[0].interpretation, "temporaryTonicizationCandidate");
+  assert.equal(result.boundaries[1].interpretation, "temporaryTonicizationCandidate");
+});
+
+test("section key-centre analysis avoids strong claims for a final unconfirmed destination", () => {
+  const result = analyzeSectionKeyCenters([
+    { sectionId: "verse", chords: ["C", "F", "G7", "C"] },
+    { sectionId: "outro", chords: ["D", "G", "A7", "D"] },
+  ]);
+  assert.equal(result.boundaries[0].interpretation, "possibleChangeNeedsConfirmation");
+});
+
+test("section key-centre analysis validates section identifiers and non-empty chord data", () => {
+  assert.throws(() => analyzeSectionKeyCenters([
+    { sectionId: "verse", chords: ["C", "G"] },
+    { sectionId: "verse", chords: ["D", "A"] },
+  ]), /Duplicate section id/);
+  assert.throws(() => analyzeSectionKeyCenters([
+    { sectionId: " ", chords: ["C", "G"] },
+  ]), /non-empty sectionId/);
+  assert.throws(() => analyzeSectionKeyCenters([
+    { sectionId: "empty", chords: [] },
+  ]), /at least one chord/);
 });

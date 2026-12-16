@@ -197,3 +197,8 @@ Harmonic classification now checks parallel-mode seventh-chord shapes as well as
 ### Secondary leading-tone chords
 
 The bounded harmonic analyser recognizes diminished-family triads, half-diminished sevenths and fully diminished sevenths whose root lies one semitone below a non-tonic scale degree. It labels these as `vii°/target`, `viiø7/target` or `vii°7/target` and reports the target degree. Exact diatonic matches are checked first, so the ordinary leading-tone chord in the selected key remains diatonic. This is a candidate classification based on root/quality and does not prove voice-leading or actual resolution; the UI must present it as an analytical suggestion.
+
+
+### Progression-aware resolution context
+
+`analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` annotates each chord with its existing bounded harmonic classification and checks the immediately following chord. Secondary-dominant and secondary-leading-tone candidates receive `resolved`, `notResolved` or `noFollowingChord` based on whether the next chord root equals the stated target scale degree. Other chords use `notApplicable`. This is intentionally a narrow root-target check: it does not assess inversion, voice-leading, phrase-level tonicization, deceptive-resolution interpretation or prove a modulation.

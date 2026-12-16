@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  chordPitchClasses,
+  formatPitchClass,
+  getScale,
+  parseChord,
+  parseNote,
+  transposeNote,
+  transposePitchClass,
+} from "../dist/index.js";
+
+test("all pitch classes have stable sharp and flat names", () => {
+  for (let pc = 0; pc < 12; pc += 1) {
+    assert.equal(parseNote(formatPitchClass(pc, "sharp")).pitchClass, pc);
+    assert.equal(parseNote(formatPitchClass(pc, "flat")).pitchClass, pc);
+  }
+});
+
+test("enharmonic spellings resolve to the same pitch class", () => {
+  assert.equal(parseNote("C#").pitchClass, parseNote("Db").pitchClass);
+  assert.equal(parseNote("F♯").pitchClass, parseNote("G♭").pitchClass);
+  assert.equal(parseNote("B#").pitchClass, 0);
+  assert.equal(parseNote("Cbb").pitchClass, 10);
+});
+
+test("transposition wraps in both directions and preserves selected spelling", () => {
+  assert.equal(transposePitchClass(11, 2), 1);
+  assert.equal(transposePitchClass(0, -1), 11);
+  assert.equal(transposeNote("Bb", 2), "C");
+  assert.equal(transposeNote("C", -1, "flat"), "B");
+});
+
+test("all scale variants contain seven degrees in all twelve tonics", () => {
+  const variants = ["major", "naturalMinor", "harmonicMinor", "melodicMinor"];
+  for (let tonic = 0; tonic < 12; tonic += 1) {
+    for (const type of variants) {
+      const result = getScale(formatPitchClass(tonic), type);
+      assert.equal(result.notes.length, 7);
+      assert.equal(result.notes[0], tonic);
+      assert.equal(new Set(result.notes).size, 7);
+    }
+  }
+});
+
+test("classical melodic minor descends as natural minor", () => {
+  assert.deepEqual(
+    getScale("A", "melodicMinor", "descending").notes,
+    getScale("A", "naturalMinor").notes,
+  );
+});
+
+test("chord parser distinguishes qualities and slash bass notes", () => {
+  assert.deepEqual(chordPitchClasses(parseChord("C")), [0, 4, 7]);
+  assert.deepEqual(chordPitchClasses(parseChord("Am7")), [9, 0, 4, 7]);
+  const slash = parseChord("D/F#");
+  assert.equal(slash.rootPitchClass, 2);
+  assert.equal(slash.bassPitchClass, 6);
+  assert.equal(parseChord("Bdim7").quality, "diminished7");
+});
+
+test("unsupported chord symbols fail loudly instead of guessing", () => {
+  assert.throws(() => parseChord("C13"), /Unsupported chord quality/);
+  assert.throws(() => parseChord("H7"), /Invalid chord symbol/);
+});

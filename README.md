@@ -2,7 +2,7 @@
 
 A local-first musician's workstation for building, organizing, transposing, discovering, studying, and performing songs.
 
-> **Project status:** Documentation-first foundation. This repository is currently being specified; features described here are planned until implemented and verified.
+> **Project status:** Early engineering foundation. Specifications and the initial workspace skeleton are in place; product features are not implemented yet.
 
 ## Product vision
 
@@ -14,11 +14,22 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - **Storage:** Local-first. No mandatory account, hosted database, or cloud sync. Manual export/import backups.
 - **Appearance:** Purpose-designed dark studio and light editorial themes.
 - **AI provider:** Groq, optional and rate-limit-aware. Core music theory and instrument tools must not depend on AI.
-- **Keys:** All 12 major and all 12 minor tonics, with explicit support for natural, harmonic, and melodic minor.
+- **Keys:** All 12 major and all 12 minor tonics, with natural, harmonic, and melodic minor contexts.
 - **Notation:** User-selectable Nashville numbers, Roman numerals, solfege (Do Re Mi), chord names, or combinations.
 - **Song discovery:** Search external sources, compare versions, inspect provenance, and import only after review.
 - **Audio:** Local audio analysis plus optional Groq speech transcription; uncertain results must be flagged, never presented as guaranteed truth.
 - **Musician tools:** Guitar tuner, bass tuner, metronome, click track, playback-follow mode, and setlists.
+
+## Engineering foundation
+
+- Node.js **26.15.0** (pinned in `.nvmrc`)
+- pnpm **12.28.0** (pinned in root `package.json`)
+- TypeScript **7.0.2**
+- Prettier **3.10.3**
+- pnpm workspace with `apps/*` and `packages/*`
+- Minimal framework-independent package: `@musicians/domain`
+
+See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for release research and verification gaps. The dependency lockfile has not yet been generated.
 
 ## Documentation map
 
@@ -30,6 +41,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 | [Music theory specification](docs/MUSIC_THEORY_SPEC.md) | Keys, scales, chords, notation, transposition rules |
 | [Song data model](docs/SONG_DATA_MODEL.md) | Canonical song, lyric, chord, timing, source schema |
 | [Audio and transcription](docs/AUDIO_AND_TRANSCRIPTION.md) | DSP, Groq, alignment, confidence, limitations |
+| [Phase 0 audit](docs/PHASE_0_AUDIT.md) | Repository baseline, toolchain decisions and verification gaps |
 | [Security](SECURITY.md) | Threat model, secrets, local data, reporting |
 | [Testing strategy](docs/TESTING.md) | Unit, property, integration, audio and release tests |
 | [Architecture decisions](docs/DECISIONS.md) | Accepted decisions and rationale |
@@ -39,15 +51,27 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 | [Support](SUPPORT.md) | Bug reports and help |
 | [Changelog](CHANGELOG.md) | User-visible changes |
 
-## Intended technology direction
+## Intended application architecture
 
-The current proposal is a TypeScript monorepo with shared domain packages, a Tauri desktop shell for Windows, and a PWA shell for mobile/tablet. SQLite is the desktop persistence layer; IndexedDB is the PWA persistence layer. The final framework and dependency versions must be validated against current stable releases during Phase 0 implementation setup and recorded in the lockfiles.
+The current direction is a TypeScript monorepo with shared domain packages, a Tauri desktop shell for Windows, and a PWA shell for mobile/tablet. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. The final UI framework and platform adapters remain subject to Phase 0 validation.
 
-The shared domain logic must be framework-independent. The PWA must not require a server to open, edit, transpose, tune, or use the metronome. Online song search and Groq transcription naturally require connectivity.
+Shared domain logic must be framework-independent. The PWA must not require a server to open, edit, transpose, tune, or use the metronome. Online song search and Groq transcription naturally require connectivity.
 
-## Quick start
+## Workspace setup
 
-There is no runnable application yet. Start with [the agent handoff](docs/AGENT_HANDOFF.md), then follow [the implementation plan](docs/IMPLEMENTATION_PLAN.md). Do not invent commands before package scripts and toolchains exist.
+On a machine with Node.js 26.15.0 installed:
+
+```powershell
+corepack enable
+corepack prepare pnpm@12.28.0 --activate
+pnpm install
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm format:check
+```
+
+These are the intended workspace commands, not verified results. The lockfile is still outstanding and Windows execution has not yet been performed.
 
 ## Accuracy and trust
 

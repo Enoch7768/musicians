@@ -101,7 +101,7 @@ test("extended slash chords retain an independent bass note", () => {
   const chord = parseChord("F#m7b5/A");
   assert.equal(chord.rootPitchClass, parseNote("F#").pitchClass);
   assert.equal(chord.bassPitchClass, parseNote("A").pitchClass);
-  assert.deepEqual(chordPitchClasses(chord), [0, 4, 6, 9]);
+  assert.deepEqual(chordPitchClasses(chord), [6, 9, 0, 4]);
 });
 
 test("unsupported or malformed extension tokens are rejected", () => {

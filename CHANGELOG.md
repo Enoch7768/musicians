@@ -14,3 +14,5 @@ The project is currently at the documentation-first foundation stage. No applica
 - Added bounded secondary leading-tone chord classification for diminished triads and diminished-family seventh chords, with regression cases.
 
 - Added `analyzeHarmonicProgression` for immediate target-root resolution context on secondary dominant and secondary leading-tone candidates; test source covers resolved, unresolved and end-of-progression cases.
+
+- Expanded borrowed triad/seventh matching to alternate supported scale collections, including harmonic minor and melodic minor; results expose the source scale and direction.

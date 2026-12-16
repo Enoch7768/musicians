@@ -152,7 +152,7 @@ export function transposeChord(
 }
 
 
-export type HarmonicClassification = "diatonic" | "secondaryDominant" | "borrowed" | "chromatic";
+export type HarmonicClassification = "diatonic" | "secondaryDominant" | "secondaryLeadingTone" | "borrowed" | "chromatic";
 
 export interface HarmonicFunctionAnalysis {
   readonly romanNumeral: string;
@@ -214,6 +214,22 @@ export function analyzeHarmonicFunction(
         classification: "secondaryDominant",
         targetDegree: targetDegree + 1,
         explanation: `The chord is a perfect fifth above scale degree ${targetDegree + 1}.`,
+      };
+    }
+  }
+
+  // A diminished-family chord a semitone below a non-tonic scale degree
+  // can function as that degree's secondary leading-tone chord.
+  if (["diminished", "halfDiminished7", "diminished7"].includes(chord.quality)) {
+    const targetPitchClass = ((chord.rootPitchClass + 1) % 12) as PitchClass;
+    const targetDegree = currentScale.notes.findIndex((note) => note === targetPitchClass);
+    if (targetDegree > 0) {
+      const marker = chord.quality === "diminished" ? "°" : chord.quality === "halfDiminished7" ? "ø7" : "°7";
+      return {
+        romanNumeral: `vii${marker}/${ROMAN_BY_DEGREE[targetDegree]}`,
+        classification: "secondaryLeadingTone",
+        targetDegree: targetDegree + 1,
+        explanation: `The diminished-family chord root is a semitone below scale degree ${targetDegree + 1}.`,
       };
     }
   }

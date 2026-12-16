@@ -37,7 +37,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Roman numeral analysis with chromatic degree spelling and chord-quality markers (implementation committed; execution unverified).
 - [x] Fixed-Do and movable-Do solfege with La-based and Do-based minor options (implementation committed; execution unverified).
 - [x] Chord transposition preserving quality and moving slash bass with root (implementation committed; execution unverified).
-- [ ] Key transposition, modulation and section-level key context.
+- [x] Key/progression transposition and explicit section-level key-change tracking (implementation and tests committed; execution unverified).
+- [ ] Automatic modulation suggestions and key-aware diatonic spelling.
 - [ ] Exhaustive/property tests.
 
 ## Phase 2 — Local storage and songbook
@@ -101,6 +102,12 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 key transposition and section context
+
+- Added `keys.ts` with key transposition that retains mode/direction, progression transposition that moves chord roots and slash bass together, and explicit adjacent-section key-change reporting.
+- Key-change detection validates section IDs and compares tonic pitch class, scale type and melodic-minor direction. It does not infer modulation from harmony.
+- Added tests for transposition, enharmonic preference, progression consistency and section changes. **Not executed**.
 
 ### 2026-12-16 — Phase 1 extended chord parser increment
 

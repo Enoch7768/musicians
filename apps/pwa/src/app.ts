@@ -632,7 +632,7 @@ export class SongbookApp {
         return;
       await removeSong(this.repository, song.id);
       this.message = `“${song.title}” was deleted from this device.`;
-      await this.loadSongs();
+      await Promise.all([this.loadSongs(), this.loadOrganization()]);
       this.render();
       return;
     }

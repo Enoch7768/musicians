@@ -13,8 +13,8 @@ Tasks:
 4. Configure TypeScript strict mode, formatting, linting and minimal CI.
 5. Add a small test runner and a smoke test.
 6. Configure safe environment examples and secret scanning.
-7. Verify desktop and PWA shells can build before feature work.
-8. Record actual commands, tool versions and baseline results.
+7. Select and document a lightweight UI approach.\n8. Scaffold the shared PWA and Tauri desktop shells.\n9. Verify desktop and PWA shells can build before feature work.
+10. Record actual commands, tool versions and baseline results.
 
 Exit gate: committed lockfile; clean install, typecheck, format check, unit tests, PWA build and Tauri Windows build succeed on a documented Windows environment; essential CI reproduces the same checks.
 

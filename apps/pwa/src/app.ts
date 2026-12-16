@@ -47,10 +47,6 @@ function blankSong(): Song {
   };
 }
 
-function sectionLabel(section: SongSection): string {
-  return section.label?.trim() || section.kind.replace("-", " ");
-}
-
 function chordMarkup(chord: ChordEvent, sectionIndex: number, lineIndex: number, chordIndex: number): string {
   return `<div class="chord-row">
     <label class="field compact"><span>Chord</span><input required maxlength="32" name="chord-symbol" data-section="${sectionIndex}" data-line="${lineIndex}" data-chord="${chordIndex}" value="${escapeHtml(chord.symbol)}" placeholder="e.g. Cmaj7"></label>
@@ -140,6 +136,7 @@ export class SongbookApp {
         }
       }
     } catch (error) {
+      if (sequence !== this.loadSequence) return;
       this.message = error instanceof Error ? error.message : "Could not load your songbook.";
       this.render();
     }
@@ -212,6 +209,7 @@ export class SongbookApp {
     const button = target.closest<HTMLElement>("[data-action]");
     if (!button) return;
     const action = button.dataset.action!;
+    if (button instanceof HTMLAnchorElement) event.preventDefault();
     if (action === "theme") {
       this.theme = this.theme === "dark" ? "light" : "dark";
       localStorage.setItem("mn-theme", this.theme);
@@ -310,7 +308,10 @@ export class SongbookApp {
         });
         return { ...line, text, chords };
       });
-      return { ...section, kind, label: label || undefined, order: sectionIndex, lines };
+      const updatedSection: SongSection = { ...section, kind, order: sectionIndex, lines };
+      if (label) updatedSection.label = label;
+      else delete updatedSection.label;
+      return updatedSection;
     });
     const tempoText = value("tempo");
     const capoText = value("capo");
@@ -321,15 +322,21 @@ export class SongbookApp {
       ...this.editing,
       title,
       artists: value("artists").split(",").map(item => item.trim()).filter(Boolean),
-      originalKey: keyText ? { tonic: keyText, mode, scale } : undefined,
-      meter,
-      tempoBpm,
-      capo,
-      tuning: value("tuning") || undefined,
       sections,
       verification: value("verification") as Song["verification"],
       updatedAt,
     };
+    if (keyText) song.originalKey = { tonic: keyText, mode, scale };
+    else delete song.originalKey;
+    if (meter) song.meter = meter;
+    else delete song.meter;
+    if (tempoBpm !== undefined) song.tempoBpm = tempoBpm;
+    else delete song.tempoBpm;
+    if (capo !== undefined) song.capo = capo;
+    else delete song.capo;
+    const tuning = value("tuning");
+    if (tuning) song.tuning = tuning;
+    else delete song.tuning;
     this.editing = song;
     this.busy = true;
     this.render();

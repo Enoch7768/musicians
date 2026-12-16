@@ -140,3 +140,12 @@ A new agent should be able to resume from these files without asking the user to
 - Key/progression transposition retains mode and melodic-minor direction, transposes chord roots and slash bass by the same integer offset, and uses a consistent spelling preference.
 - Section key-change reporting is explicit metadata comparison across adjacent sections; it is not automatic harmonic analysis.
 - Tests are in `packages/domain/test/analysis.test.mjs`; they are authored but **not executed**.
+
+
+### Phase 1 latest — key-aware scale spelling and parser fixes
+
+- `getScale(...)` now returns `noteNames` alongside numeric pitch classes.
+- Spelling advances the note letter by scale degree and computes the necessary accidental; examples covered include C♯ major, G♭ major, A harmonic minor and melodic minor ascending/descending.
+- Accidentals are bounded to double sharps/flats; impossible requests fail explicitly.
+- Fixed chord-quality prefix precedence for `min` versus `m`, and updated the old C13 rejection test to assert the now-supported chord instead.
+- Test source has not been executed. Continue with key-aware chord tone spelling, theory edge cases and automatic modulation suggestions.

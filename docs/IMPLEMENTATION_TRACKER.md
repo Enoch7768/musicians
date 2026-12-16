@@ -40,7 +40,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Inspect default branch, repository permissions, recursive tree and existing docs.
 - [x] Confirm there was no application source, package manifest, lockfile, test suite or CI workflow to preserve.
 - [x] Research current Node.js, pnpm, TypeScript and Prettier stable versions.
-- [x] Pin Node.js 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3; document Corepack 0.37.0 as a separately installed bootstrap tool.
+- [x] Pin Node.js 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3; document direct pnpm 12.29.0 installation.
 - [x] Add pnpm workspace manifests and root package scripts.
 - [x] Add strict TypeScript base configuration.
 - [x] Add minimal framework-independent `@musicians/domain` package.

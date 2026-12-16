@@ -1,0 +1,57 @@
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+build/
+out/
+target/
+coverage/
+.turbo/
+.cache/
+.vite/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.credentials/
+
+# Local databases and user data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+user-data/
+songbook-backups/
+recordings/
+audio-imports/
+
+# Desktop build artifacts
+src-tauri/target/
+*.msi
+*.exe
+*.appx
+*.msix
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+*.swp
+*.swo

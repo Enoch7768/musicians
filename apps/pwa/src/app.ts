@@ -146,7 +146,10 @@ export class SongbookApp {
     this.root.addEventListener("submit", (event) => void this.onSubmit(event));
     this.root.addEventListener("input", (event) => {
       const target = event.target;
-      if (target instanceof HTMLInputElement && target.dataset.role === "search") {
+      if (
+        target instanceof HTMLInputElement &&
+        target.dataset.role === "search"
+      ) {
         this.query = target.value;
         void this.loadSongs(true);
         return;
@@ -260,10 +263,17 @@ export class SongbookApp {
     const form = this.root.querySelector<HTMLFormElement>("#song-form");
     if (!form) return;
     const field = (name: string) =>
-      form.querySelector<HTMLInputElement | HTMLSelectElement>('[name="' + name + '"]')?.value.trim() ?? "";
+      form
+        .querySelector<HTMLInputElement | HTMLSelectElement>(
+          '[name="' + name + '"]',
+        )
+        ?.value.trim() ?? "";
     const title = field("title");
     if (title) this.editing.title = title;
-    this.editing.artists = field("artists").split(",").map(item => item.trim()).filter(Boolean);
+    this.editing.artists = field("artists")
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
     const key = field("key");
     if (key) {
       this.editing.originalKey = {
@@ -273,7 +283,11 @@ export class SongbookApp {
       };
     } else delete this.editing.originalKey;
     const meterMatch = /^(\d{1,2})\/(\d{1,2})$/.exec(field("meter"));
-    if (meterMatch) this.editing.meter = { numerator: Number(meterMatch[1]), denominator: Number(meterMatch[2]) };
+    if (meterMatch)
+      this.editing.meter = {
+        numerator: Number(meterMatch[1]),
+        denominator: Number(meterMatch[2]),
+      };
     else delete this.editing.meter;
     const tempo = field("tempo");
     if (tempo) this.editing.tempoBpm = Number(tempo);
@@ -286,27 +300,55 @@ export class SongbookApp {
     else delete this.editing.tuning;
     this.editing.verification = field("verification") as Song["verification"];
 
-    this.editing.sections = this.editing.sections.map((section, sectionIndex) => {
-      const sectionSelector = '[data-section="' + sectionIndex + '"]';
-      const kind = form.querySelector<HTMLSelectElement>('[name="section-kind"]' + sectionSelector)?.value as SectionKind | undefined;
-      const label = form.querySelector<HTMLInputElement>('[name="section-label"]' + sectionSelector)?.value.trim() ?? "";
-      const updated: SongSection = { ...section, ...(kind ? { kind } : {}) };
-      if (label) updated.label = label;
-      else delete updated.label;
-      updated.lines = section.lines.map((line, lineIndex) => {
-        const lineSelector = sectionSelector + '[data-line="' + lineIndex + '"]';
-        const text = form.querySelector<HTMLTextAreaElement>('[data-role="line-text"]' + lineSelector)?.value ?? line.text;
-        const chords = line.chords.map((chord, chordIndex) => {
-          const chordSelector = lineSelector + '[data-chord="' + chordIndex + '"]';
-          const symbol = form.querySelector<HTMLInputElement>('[name="chord-symbol"]' + chordSelector)?.value.trim() ?? chord.symbol;
-          const offsetValue = form.querySelector<HTMLInputElement>('[name="chord-anchor"]' + chordSelector)?.value;
-          const offset = offsetValue === undefined || offsetValue === "" ? chord.anchor.offset : Number(offsetValue);
-          return { ...chord, symbol, anchor: { kind: "character" as const, offset } };
+    this.editing.sections = this.editing.sections.map(
+      (section, sectionIndex) => {
+        const sectionSelector = '[data-section="' + sectionIndex + '"]';
+        const kind = form.querySelector<HTMLSelectElement>(
+          '[name="section-kind"]' + sectionSelector,
+        )?.value as SectionKind | undefined;
+        const label =
+          form
+            .querySelector<HTMLInputElement>(
+              '[name="section-label"]' + sectionSelector,
+            )
+            ?.value.trim() ?? "";
+        const updated: SongSection = { ...section, ...(kind ? { kind } : {}) };
+        if (label) updated.label = label;
+        else delete updated.label;
+        updated.lines = section.lines.map((line, lineIndex) => {
+          const lineSelector =
+            sectionSelector + '[data-line="' + lineIndex + '"]';
+          const text =
+            form.querySelector<HTMLTextAreaElement>(
+              '[data-role="line-text"]' + lineSelector,
+            )?.value ?? line.text;
+          const chords = line.chords.map((chord, chordIndex) => {
+            const chordSelector =
+              lineSelector + '[data-chord="' + chordIndex + '"]';
+            const symbol =
+              form
+                .querySelector<HTMLInputElement>(
+                  '[name="chord-symbol"]' + chordSelector,
+                )
+                ?.value.trim() ?? chord.symbol;
+            const offsetValue = form.querySelector<HTMLInputElement>(
+              '[name="chord-anchor"]' + chordSelector,
+            )?.value;
+            const offset =
+              offsetValue === undefined || offsetValue === ""
+                ? chord.anchor.offset
+                : Number(offsetValue);
+            return {
+              ...chord,
+              symbol,
+              anchor: { kind: "character" as const, offset },
+            };
+          });
+          return { ...line, text, chords };
         });
-        return { ...line, text, chords };
-      });
-      return updated;
-    });
+        return updated;
+      },
+    );
   }
 
   private async onClick(event: Event): Promise<void> {

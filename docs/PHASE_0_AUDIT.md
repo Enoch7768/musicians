@@ -39,6 +39,10 @@ Added:
 
 The domain package contains no music theory yet. That belongs to Phase 1 and must follow `MUSIC_THEORY_SPEC.md`.
 
+## Corepack compatibility
+
+Node.js stopped bundling Corepack beginning with Node 25. Since this project pins Node 26, install Corepack separately before using its shims: `npm install --global corepack@0.37.0`, then `corepack enable pnpm` and `corepack install`. Official references: https://nodejs.org/download/release/v25.8.0/docs/api/corepack.html and https://www.npmjs.com/package/corepack.
+
 ## Desktop build prerequisites
 
 Tauri 2 on Windows requires Microsoft C++ Build Tools with the Desktop development with C++ workload, Microsoft Edge WebView2 Runtime, and Rust installed with the MSVC toolchain. This repository session cannot inspect the user's Windows machine, so those prerequisites remain unverified.
@@ -62,8 +66,9 @@ Do not mark Phase 0 complete yet. The current session can write to GitHub but ca
 
 ## Next actions
 
-1. Run `corepack enable`, then `corepack prepare pnpm@12.28.0 --activate` on the target machine.
-2. Run `pnpm install` and commit the generated lockfile.
+1. Install Corepack 0.37.0 with `npm install --global corepack@0.37.0` (Node 26 does not bundle Corepack).
+2. Run `corepack enable pnpm` and `corepack install` to activate the package manager pinned in package.json.
+3. Run `pnpm install` and commit the generated lockfile.
 3. Run `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm format:check`; fix any failures.
 4. Inspect `rustc --version`, `cargo --version`, C++ Build Tools and WebView2 on Windows.
 5. Select the PWA UI framework with a documented rationale.

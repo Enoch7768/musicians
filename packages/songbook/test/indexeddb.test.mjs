@@ -192,12 +192,18 @@ test("IndexedDB validates all notebook records before snapshot replacement", asy
   const song = makeSong("safe-song", "Safe");
   const setlist = makeSetlist("safe-setlist");
   const collection = makeCollection("safe-collection");
-  await repository.replaceAllNotebook({ songs: [song], setlists: [setlist], collections: [collection] });
-  await assert.rejects(repository.replaceAllNotebook({
-    songs: [makeSong("replacement", "Replacement")],
-    setlists: [],
-    collections: [{ ...collection, songIds: ["duplicate", "duplicate"] }],
-  }));
+  await repository.replaceAllNotebook({
+    songs: [song],
+    setlists: [setlist],
+    collections: [collection],
+  });
+  await assert.rejects(
+    repository.replaceAllNotebook({
+      songs: [makeSong("replacement", "Replacement")],
+      setlists: [],
+      collections: [{ ...collection, songIds: ["duplicate", "duplicate"] }],
+    }),
+  );
   assert.deepEqual(await repository.getById(song.id), song);
   assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
   assert.deepEqual(await repository.getCollection(collection.id), collection);

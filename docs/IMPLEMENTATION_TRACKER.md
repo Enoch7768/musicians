@@ -345,7 +345,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added unit-test source for valid records, duplicate order/member rejection and invalid capo/tempo. These tests are awaiting CI execution; no persistence, UI or backup support is claimed yet.
 - Source commits: `89043a8acd904c734abd13d58b7d1eb1a151783c`, `9815155721a8be54d0bedc34c131e20e4337e9cc`.
 
-
 ### 2026-12-16 — Setlists/collections persistence, UI and backup v2
 
 - SQLite migration `0002_organization_records.sql` and IndexedDB v2 store setlists and collections separately from canonical songs. Existing IndexedDB v1 song records are retained during upgrade.
@@ -355,7 +354,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Regression test sources cover v2 export, preview, keep/replace conflict behavior across all record families, v1 compatibility, invalid-record rejection, and atomic IndexedDB/SQLite replacement. Await current Essential CI; do not claim these tests passed until the run completes.
 - Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` and `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade`.
 - Phase 2 remains open pending full CI, real-browser IndexedDB testing, desktop Windows build/runtime verification and final docs/handoff reconciliation.
-
 
 ### CI run #170 — backup v2 first verification
 

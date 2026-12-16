@@ -16,9 +16,7 @@ import type {
   NotebookRepository,
 } from "@musicians/songbook";
 
-class TauriSongRepository
-  implements NotebookRepository
-{
+class TauriSongRepository implements NotebookRepository {
   getById(id: SongId): Promise<Song | null> {
     return invoke("get_song", { id });
   }
@@ -120,10 +118,22 @@ class TauriSongRepository
     return invoke("replace_all_collections", { collections: values });
   }
 
-  replaceAllNotebook(snapshot: { songs: Song[]; setlists: Setlist[]; collections: SongCollection[] }): Promise<void> {
+  replaceAllNotebook(snapshot: {
+    songs: Song[];
+    setlists: Setlist[];
+    collections: SongCollection[];
+  }): Promise<void> {
     const songs = validateUnique(snapshot.songs, validateSong, "song");
-    const setlists = validateUnique(snapshot.setlists, validateSetlist, "setlist");
-    const collections = validateUnique(snapshot.collections, validateSongCollection, "collection");
+    const setlists = validateUnique(
+      snapshot.setlists,
+      validateSetlist,
+      "setlist",
+    );
+    const collections = validateUnique(
+      snapshot.collections,
+      validateSongCollection,
+      "collection",
+    );
     return invoke("replace_all_notebook", { songs, setlists, collections });
   }
 

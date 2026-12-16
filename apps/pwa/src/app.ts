@@ -340,8 +340,16 @@ export class SongbookApp {
         throw new Error("Backup files must be 50 MB or smaller.");
       const parsed: unknown = JSON.parse(await file.text());
       const current = await exportSongbook(this.repository);
-      const [setlists, collections] = await Promise.all([this.repository.listSetlists(), this.repository.listCollections()]);
-      const preview = previewBackup(parsed, current.songs, setlists, collections);
+      const [setlists, collections] = await Promise.all([
+        this.repository.listSetlists(),
+        this.repository.listCollections(),
+      ]);
+      const preview = previewBackup(
+        parsed,
+        current.songs,
+        setlists,
+        collections,
+      );
       this.backupPreview = preview;
       this.backupCandidate = preview.valid ? (parsed as AnySongBackup) : null;
       this.message = preview.valid

@@ -1,5 +1,19 @@
-import { validateSong, validateSetlist, validateSongCollection, type Setlist, type SongCollection, type Song, type SongId } from "@musicians/song-model";
-import type { CollectionRepository, SetlistRepository, SongListPage, SongListQuery, SongRepository } from "./index.js";
+import {
+  validateSong,
+  validateSetlist,
+  validateSongCollection,
+  type Setlist,
+  type SongCollection,
+  type Song,
+  type SongId,
+} from "@musicians/song-model";
+import type {
+  CollectionRepository,
+  SetlistRepository,
+  SongListPage,
+  SongListQuery,
+  SongRepository,
+} from "./index.js";
 
 const DEFAULT_DATABASE = "musicians-notebook";
 const DEFAULT_VERSION = 2;
@@ -13,18 +27,30 @@ interface CursorState {
   offset: number;
 }
 
-
 function validateUniqueRecords<T extends { id: string }>(
   records: T[],
-  validate: (input: unknown) => { valid: true; value: T; issues: [] } | { valid: false; issues: { path: string; code: string }[] },
+  validate: (
+    input: unknown,
+  ) =>
+    | { valid: true; value: T; issues: [] }
+    | { valid: false; issues: { path: string; code: string }[] },
   label: string,
 ): T[] {
-  const values = records.map(record => {
+  const values = records.map((record) => {
     const result = validate(record);
-    if (!result.valid) throw new TypeError("Refusing to replace invalid " + label + " records: " + result.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    if (!result.valid)
+      throw new TypeError(
+        "Refusing to replace invalid " +
+          label +
+          " records: " +
+          result.issues
+            .map((issue) => issue.path + " (" + issue.code + ")")
+            .join(", "),
+      );
     return result.value;
   });
-  if (new Set(values.map(value => value.id)).size !== values.length) throw new TypeError("Replacement contains duplicate " + label + " IDs.");
+  if (new Set(values.map((value) => value.id)).size !== values.length)
+    throw new TypeError("Replacement contains duplicate " + label + " IDs.");
   return values;
 }
 
@@ -79,7 +105,9 @@ function transactionResult(transaction: IDBTransaction): Promise<void> {
  * Each song is one structured-clone aggregate in one object store, so replacement
  * is a single atomic put. Pass an IDBFactory to make database ownership testable.
  */
-export class IndexedDbSongRepository implements SongRepository, SetlistRepository, CollectionRepository {
+export class IndexedDbSongRepository
+  implements SongRepository, SetlistRepository, CollectionRepository
+{
   private constructor(private readonly database: IDBDatabase) {}
 
   static async open(
@@ -261,7 +289,6 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
     await done;
   }
 
-
   async getSetlist(id: string): Promise<Setlist | null> {
     return this.getRecord<Setlist>(SETLIST_STORE, id);
   }
@@ -272,7 +299,13 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
 
   async saveSetlist(setlist: Setlist): Promise<void> {
     const validation = validateSetlist(setlist);
-    if (!validation.valid) throw new TypeError("Refusing to persist an invalid setlist: " + validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    if (!validation.valid)
+      throw new TypeError(
+        "Refusing to persist an invalid setlist: " +
+          validation.issues
+            .map((issue) => issue.path + " (" + issue.code + ")")
+            .join(", "),
+      );
     await this.putRecord(SETLIST_STORE, validation.value);
   }
 
@@ -295,7 +328,13 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
 
   async saveCollection(collection: SongCollection): Promise<void> {
     const validation = validateSongCollection(collection);
-    if (!validation.valid) throw new TypeError("Refusing to persist an invalid collection: " + validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+    if (!validation.valid)
+      throw new TypeError(
+        "Refusing to persist an invalid collection: " +
+          validation.issues
+            .map((issue) => issue.path + " (" + issue.code + ")")
+            .join(", "),
+      );
     await this.putRecord(COLLECTION_STORE, validation.value);
   }
 
@@ -304,14 +343,20 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
   }
 
   async replaceAllCollections(collections: SongCollection[]): Promise<void> {
-    const values = validateUniqueRecords(collections, validateSongCollection, "collection");
+    const values = validateUniqueRecords(
+      collections,
+      validateSongCollection,
+      "collection",
+    );
     await this.replaceRecords(COLLECTION_STORE, values);
   }
 
   private async getRecord<T>(storeName: string, id: string): Promise<T | null> {
     const transaction = this.database.transaction(storeName, "readonly");
     const done = transactionResult(transaction);
-    const value = await requestResult<T | undefined>(transaction.objectStore(storeName).get(id));
+    const value = await requestResult<T | undefined>(
+      transaction.objectStore(storeName).get(id),
+    );
     await done;
     return value ?? null;
   }
@@ -319,12 +364,17 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
   private async listRecords<T>(storeName: string): Promise<T[]> {
     const transaction = this.database.transaction(storeName, "readonly");
     const done = transactionResult(transaction);
-    const values = await requestResult<T[]>(transaction.objectStore(storeName).getAll());
+    const values = await requestResult<T[]>(
+      transaction.objectStore(storeName).getAll(),
+    );
     await done;
     return values;
   }
 
-  private async putRecord<T extends { id: string }>(storeName: string, value: T): Promise<void> {
+  private async putRecord<T extends { id: string }>(
+    storeName: string,
+    value: T,
+  ): Promise<void> {
     const transaction = this.database.transaction(storeName, "readwrite");
     const done = transactionResult(transaction);
     transaction.objectStore(storeName).put(value);
@@ -341,7 +391,10 @@ export class IndexedDbSongRepository implements SongRepository, SetlistRepositor
     return existing !== undefined;
   }
 
-  private async replaceRecords<T extends { id: string }>(storeName: string, values: T[]): Promise<void> {
+  private async replaceRecords<T extends { id: string }>(
+    storeName: string,
+    values: T[],
+  ): Promise<void> {
     const transaction = this.database.transaction(storeName, "readwrite");
     const done = transactionResult(transaction);
     const store = transaction.objectStore(storeName);

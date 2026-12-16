@@ -82,7 +82,6 @@ test("IndexedDB version changes close older repository connections", async () =>
   newer.close();
 });
 
-
 const makeSetlist = (id = "setlist-1") => ({
   schemaVersion: 1,
   id,
@@ -128,10 +127,19 @@ test("IndexedDB rejects invalid and duplicate organization records without chang
   const collection = makeCollection();
   await repository.saveSetlist(setlist);
   await repository.saveCollection(collection);
-  await assert.rejects(repository.saveSetlist({ ...setlist, entries: [{ ...setlist.entries[0], order: -1 }] }));
-  await assert.rejects(repository.saveCollection({ ...collection, songIds: ["song-1", "song-1"] }));
+  await assert.rejects(
+    repository.saveSetlist({
+      ...setlist,
+      entries: [{ ...setlist.entries[0], order: -1 }],
+    }),
+  );
+  await assert.rejects(
+    repository.saveCollection({ ...collection, songIds: ["song-1", "song-1"] }),
+  );
   await assert.rejects(repository.replaceAllSetlists([setlist, setlist]));
-  await assert.rejects(repository.replaceAllCollections([collection, collection]));
+  await assert.rejects(
+    repository.replaceAllCollections([collection, collection]),
+  );
   assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
   assert.deepEqual(await repository.getCollection(collection.id), collection);
 });
@@ -144,7 +152,11 @@ test("IndexedDB version 1 song libraries upgrade without losing songs", async ()
   await old.save(song);
   old.close();
 
-  const upgraded = await IndexedDbSongRepository.open({ factory, name, version: 2 });
+  const upgraded = await IndexedDbSongRepository.open({
+    factory,
+    name,
+    version: 2,
+  });
   assert.deepEqual(await upgraded.getById(song.id), song);
   await upgraded.saveSetlist(makeSetlist());
   await upgraded.saveCollection(makeCollection());

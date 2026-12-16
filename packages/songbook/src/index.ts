@@ -72,7 +72,6 @@ export async function removeSong(
   return repository.delete(id);
 }
 
-
 /** Persistence port for performance plans that reference canonical songs by ID. */
 export interface SetlistRepository {
   getSetlist(id: string): Promise<Setlist | null>;
@@ -92,16 +91,32 @@ export interface CollectionRepository {
 }
 
 /** Validate records before handing them to an adapter. */
-export async function saveSetlist(repository: SetlistRepository, input: unknown): Promise<Setlist> {
+export async function saveSetlist(
+  repository: SetlistRepository,
+  input: unknown,
+): Promise<Setlist> {
   const validation = validateSetlist(input);
-  if (!validation.valid) throw new TypeError(validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+  if (!validation.valid)
+    throw new TypeError(
+      validation.issues
+        .map((issue) => issue.path + " (" + issue.code + ")")
+        .join(", "),
+    );
   await repository.saveSetlist(validation.value);
   return validation.value;
 }
 
-export async function saveCollection(repository: CollectionRepository, input: unknown): Promise<SongCollection> {
+export async function saveCollection(
+  repository: CollectionRepository,
+  input: unknown,
+): Promise<SongCollection> {
   const validation = validateSongCollection(input);
-  if (!validation.valid) throw new TypeError(validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "));
+  if (!validation.valid)
+    throw new TypeError(
+      validation.issues
+        .map((issue) => issue.path + " (" + issue.code + ")")
+        .join(", "),
+    );
   await repository.saveCollection(validation.value);
   return validation.value;
 }

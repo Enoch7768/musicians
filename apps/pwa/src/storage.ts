@@ -13,10 +13,11 @@ import type {
   SongRepository,
   SetlistRepository,
   CollectionRepository,
+  NotebookRepository,
 } from "@musicians/songbook";
 
 class TauriSongRepository
-  implements SongRepository, SetlistRepository, CollectionRepository
+  implements NotebookRepository
 {
   getById(id: SongId): Promise<Song | null> {
     return invoke("get_song", { id });
@@ -119,6 +120,13 @@ class TauriSongRepository
     return invoke("replace_all_collections", { collections: values });
   }
 
+  replaceAllNotebook(snapshot: { songs: Song[]; setlists: Setlist[]; collections: SongCollection[] }): Promise<void> {
+    const songs = validateUnique(snapshot.songs, validateSong, "song");
+    const setlists = validateUnique(snapshot.setlists, validateSetlist, "setlist");
+    const collections = validateUnique(snapshot.collections, validateSongCollection, "collection");
+    return invoke("replace_all_notebook", { songs, setlists, collections });
+  }
+
   replaceAll(songs: Song[]): Promise<void> {
     const validated = songs.map((song) => {
       const result = validateSong(song);
@@ -174,7 +182,7 @@ let browserRepository: IndexedDbSongRepository | undefined;
 /** Select the native SQLite store in Tauri and IndexedDB in a normal browser. */
 export async function openSongLibrary(
   isDesktop = false,
-): Promise<SongRepository & SetlistRepository & CollectionRepository> {
+): Promise<NotebookRepository> {
   if (isDesktop) return new TauriSongRepository();
   browserRepository ??= await IndexedDbSongRepository.open({
     name: "musicians-notebook-pwa",

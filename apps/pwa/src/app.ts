@@ -21,6 +21,7 @@ import {
   type SongRepository,
   type SetlistRepository,
   type CollectionRepository,
+  type NotebookRepository,
 } from "@musicians/songbook";
 
 const sectionKinds: SectionKind[] = [

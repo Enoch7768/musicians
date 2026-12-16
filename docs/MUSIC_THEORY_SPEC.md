@@ -123,3 +123,5 @@ The first implementation increment is intentionally smaller than the full specif
 - Unsupported chord suffixes throw explicit errors rather than being guessed.
 
 Not yet implemented: spelling-aware diatonic note names, intervals as named objects, seventh/extended/altered chord families beyond the initial parser set, Nashville, Roman numerals, solfege, key-aware respelling, modulation, and chord transposition/serialization. The test files exist but have not been executed; see the implementation tracker.
+
+The initial diatonic triad generator now stacks scale thirds and classifies the resulting interval shape for the selected scale context. It does not yet generate seventh chords or guarantee key-aware enharmonic spelling of chord roots.

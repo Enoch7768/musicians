@@ -5,6 +5,7 @@ use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
 
 const MIGRATION_ID: &str = "0001_initial_song_library";
+const ORGANIZATION_MIGRATION_ID: &str = "0002_setlists_and_collections";
 const MIGRATION_SQL: &str = r#"
 CREATE TABLE songs (
   id TEXT PRIMARY KEY NOT NULL,
@@ -45,6 +46,25 @@ CREATE TABLE song_sources (
 CREATE INDEX song_sources_order_idx ON song_sources(song_id, position);
 "#;
 
+const ORGANIZATION_MIGRATION_SQL: &str = r#"
+CREATE TABLE setlists (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX setlists_title_idx ON setlists(title COLLATE NOCASE);
+CREATE INDEX setlists_updated_at_idx ON setlists(updated_at);
+CREATE TABLE collections (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX collections_name_idx ON collections(name COLLATE NOCASE);
+CREATE INDEX collections_updated_at_idx ON collections(updated_at);
+"#;
+
 #[derive(Deserialize, Serialize)]
 struct SongCursor {
     version: u8,
@@ -83,8 +103,26 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<std::sync::Mutex<Connection>
     Ok(std::sync::Mutex::new(connection))
 }
 
+fn apply_migration(connection: &mut Connection, id: &str, sql: &str) -> Result<(), String> {
+    let checksum = format!("{:x}", Sha256::digest(sql.as_bytes()));
+    let applied: Option<String> = connection
+        .query_row("SELECT checksum FROM schema_migrations WHERE id = ?1", [id], |row| row.get(0))
+        .optional().map_err(|error| error.to_string())?;
+    match applied {
+        Some(existing) if existing != checksum => Err(format!("Migration {id} checksum mismatch; refusing to alter the local library.")),
+        Some(_) => Ok(()),
+        None => {
+            let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+            transaction.execute_batch(sql).map_err(|error| error.to_string())?;
+            transaction.execute("INSERT INTO schema_migrations (id, checksum) VALUES (?1, ?2)", params![id, checksum])
+                .map_err(|error| error.to_string())?;
+            transaction.commit().map_err(|error| error.to_string())
+        }
+    }
+}
+
 fn open_database(path: &Path) -> Result<Connection, String> {
-    let connection = Connection::open(path).map_err(|error| error.to_string())?;
+    let mut connection = Connection::open(path).map_err(|error| error.to_string())?;
     connection.pragma_update(None, "foreign_keys", "ON").map_err(|error| error.to_string())?;
     connection.execute_batch(
         "CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -93,27 +131,8 @@ fn open_database(path: &Path) -> Result<Connection, String> {
           applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );"
     ).map_err(|error| error.to_string())?;
-
-    let checksum = format!("{:x}", Sha256::digest(MIGRATION_SQL.as_bytes()));
-    let applied: Option<String> = connection
-        .query_row("SELECT checksum FROM schema_migrations WHERE id = ?1", [MIGRATION_ID], |row| row.get(0))
-        .optional()
-        .map_err(|error| error.to_string())?;
-    match applied {
-        Some(existing) if existing != checksum => return Err(format!("Migration {MIGRATION_ID} checksum mismatch; refusing to alter the local library.")),
-        Some(_) => {}
-        None => {
-            let mut connection = connection;
-            let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
-            transaction.execute_batch(MIGRATION_SQL).map_err(|error| error.to_string())?;
-            transaction.execute(
-                "INSERT INTO schema_migrations (id, checksum) VALUES (?1, ?2)",
-                params![MIGRATION_ID, checksum],
-            ).map_err(|error| error.to_string())?;
-            transaction.commit().map_err(|error| error.to_string())?;
-            return Ok(connection);
-        }
-    }
+    apply_migration(&mut connection, MIGRATION_ID, MIGRATION_SQL)?;
+    apply_migration(&mut connection, ORGANIZATION_MIGRATION_ID, ORGANIZATION_MIGRATION_SQL)?;
     Ok(connection)
 }
 
@@ -393,6 +412,224 @@ fn replace_all_songs_connection(connection: &mut Connection, songs: &[Value]) ->
     transaction.commit().map_err(|error| error.to_string())
 }
 
+
+fn validate_setlist_value(value: &Value) -> Result<(), String> {
+    if value.get("schemaVersion").and_then(Value::as_u64) != Some(1) {
+        return Err("Unsupported setlist schema version.".into());
+    }
+    for field in ["id", "title", "createdAt", "updatedAt"] {
+        if !is_non_empty_string(value.get(field).and_then(Value::as_str)) {
+            return Err(format!("Setlist field '{field}' is required."));
+        }
+    }
+    let title = value["title"].as_str().unwrap();
+    if title.chars().count() > 160 { return Err("Setlist title exceeds 160 characters.".into()); }
+    for field in ["createdAt", "updatedAt"] {
+        if !validate_iso_timestamp(value[field].as_str().unwrap()) {
+            return Err(format!("Setlist field '{field}' must be a valid ISO timestamp."));
+        }
+    }
+    if let Some(description) = value.get("description") {
+        if !description.as_str().is_some_and(|text| text.chars().count() <= 2000) {
+            return Err("Setlist description must be text of at most 2000 characters.".into());
+        }
+    }
+    let entries = value.get("entries").and_then(Value::as_array).ok_or("Setlist entries must be an array.")?;
+    if entries.len() > 500 { return Err("Setlist cannot contain more than 500 entries.".into()); }
+    let mut ids = std::collections::HashSet::new();
+    let mut orders = std::collections::HashSet::new();
+    for (index, entry) in entries.iter().enumerate() {
+        let path = format!("Setlist entry {index}");
+        let id = required_string(entry, "id").map_err(|_| format!("{path} ID is required."))?;
+        if !ids.insert(id.to_string()) { return Err(format!("{path} IDs must be unique.")); }
+        required_string(entry, "songId").map_err(|_| format!("{path} songId is required."))?;
+        let order = entry.get("order").and_then(Value::as_u64).ok_or_else(|| format!("{path} order must be a non-negative integer."))?;
+        if !orders.insert(order) { return Err(format!("{path} order values must be unique.")); }
+        if let Some(key) = entry.get("keyOverride") { validate_key(key, &format!("{path}.keyOverride"))?; }
+        if let Some(meter) = entry.get("meterOverride") { validate_meter(meter, &format!("{path}.meterOverride"))?; }
+        if let Some(tempo) = entry.get("tempoBpmOverride") { validate_tempo(tempo, &format!("{path}.tempoBpmOverride"))?; }
+        if let Some(capo) = entry.get("capoOverride") {
+            if capo.as_u64().is_none_or(|number| number > 24) { return Err(format!("{path} capo override must be an integer from 0 to 24.")); }
+        }
+        for (field, max) in [("tuningOverride", 80usize), ("notes", 4000), ("transitionNotes", 2000)] {
+            if let Some(text) = entry.get(field) {
+                if !text.as_str().is_some_and(|value| value.chars().count() <= max) {
+                    return Err(format!("{path}.{field} must be text of at most {max} characters."));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_collection_value(value: &Value) -> Result<(), String> {
+    if value.get("schemaVersion").and_then(Value::as_u64) != Some(1) {
+        return Err("Unsupported collection schema version.".into());
+    }
+    for field in ["id", "name", "createdAt", "updatedAt"] {
+        if !is_non_empty_string(value.get(field).and_then(Value::as_str)) {
+            return Err(format!("Collection field '{field}' is required."));
+        }
+    }
+    if value["name"].as_str().unwrap().chars().count() > 120 {
+        return Err("Collection name exceeds 120 characters.".into());
+    }
+    for field in ["createdAt", "updatedAt"] {
+        if !validate_iso_timestamp(value[field].as_str().unwrap()) {
+            return Err(format!("Collection field '{field}' must be a valid ISO timestamp."));
+        }
+    }
+    if let Some(description) = value.get("description") {
+        if !description.as_str().is_some_and(|text| text.chars().count() <= 2000) {
+            return Err("Collection description must be text of at most 2000 characters.".into());
+        }
+    }
+    let song_ids = value.get("songIds").and_then(Value::as_array).ok_or("Collection songIds must be an array.")?;
+    if song_ids.len() > 10_000 { return Err("Collection cannot contain more than 10,000 songs.".into()); }
+    let mut ids = std::collections::HashSet::new();
+    for song_id in song_ids {
+        let id = song_id.as_str().filter(|text| !text.trim().is_empty()).ok_or("Collection song IDs must be non-empty strings.")?;
+        if !ids.insert(id.to_string()) { return Err("Collection song IDs must be unique.".into()); }
+    }
+    Ok(())
+}
+
+fn write_organization_record(
+    connection: &mut Connection,
+    table: &str,
+    record: &Value,
+    validator: fn(&Value) -> Result<(), String>,
+) -> Result<(), String> {
+    validator(record)?;
+    let (id_field, name_field) = if table == "setlists" { ("id", "title") } else { ("id", "name") };
+    let id = required_string(record, id_field)?;
+    let name = required_string(record, name_field)?;
+    let updated = required_string(record, "updatedAt")?;
+    let json = encode(record)?;
+    let sql = match table {
+        "setlists" => "INSERT INTO setlists (id, title, updated_at, record_json) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET title=excluded.title, updated_at=excluded.updated_at, record_json=excluded.record_json",
+        "collections" => "INSERT INTO collections (id, name, updated_at, record_json) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(id) DO UPDATE SET name=excluded.name, updated_at=excluded.updated_at, record_json=excluded.record_json",
+        _ => return Err("Unsupported organization record type.".into()),
+    };
+    connection.execute(sql, params![id, name, updated, json]).map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+fn replace_organization_records(
+    connection: &mut Connection,
+    table: &str,
+    records: &[Value],
+    validator: fn(&Value) -> Result<(), String>,
+) -> Result<(), String> {
+    let mut ids = std::collections::HashSet::new();
+    for record in records {
+        validator(record)?;
+        let id = required_string(record, "id")?;
+        if !ids.insert(id.to_string()) { return Err("Replacement contains duplicate record IDs.".into()); }
+    }
+    let (name_field, sql) = match table {
+        "setlists" => ("title", "INSERT INTO setlists (id, title, updated_at, record_json) VALUES (?1, ?2, ?3, ?4)"),
+        "collections" => ("name", "INSERT INTO collections (id, name, updated_at, record_json) VALUES (?1, ?2, ?3, ?4)"),
+        _ => return Err("Unsupported organization record type.".into()),
+    };
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+    transaction.execute(&format!("DELETE FROM {table}"), []).map_err(|error| error.to_string())?;
+    for record in records {
+        transaction.execute(sql, params![
+            required_string(record, "id")?,
+            required_string(record, name_field)?,
+            required_string(record, "updatedAt")?,
+            encode(record)?
+        ]).map_err(|error| error.to_string())?;
+    }
+    transaction.commit().map_err(|error| error.to_string())
+}
+
+fn list_organization_records(connection: &Connection, table: &str) -> Result<Vec<Value>, String> {
+    let sql = match table {
+        "setlists" => "SELECT record_json FROM setlists ORDER BY title COLLATE NOCASE, id",
+        "collections" => "SELECT record_json FROM collections ORDER BY name COLLATE NOCASE, id",
+        _ => return Err("Unsupported organization record type.".into()),
+    };
+    let mut statement = connection.prepare(sql).map_err(|error| error.to_string())?;
+    let rows = statement.query_map([], |row| row.get::<_, String>(0)).map_err(|error| error.to_string())?;
+    rows.map(|row| {
+        let json = row.map_err(|error| error.to_string())?;
+        serde_json::from_str(&json).map_err(|error| error.to_string())
+    }).collect()
+}
+
+fn get_organization_record(connection: &Connection, table: &str, id: &str) -> Result<Option<Value>, String> {
+    let sql = match table {
+        "setlists" => "SELECT record_json FROM setlists WHERE id = ?1",
+        "collections" => "SELECT record_json FROM collections WHERE id = ?1",
+        _ => return Err("Unsupported organization record type.".into()),
+    };
+    connection.query_row(sql, [id], |row| row.get::<_, String>(0))
+        .optional().map_err(|error| error.to_string())?
+        .map(|json| serde_json::from_str(&json).map_err(|error| error.to_string())).transpose()
+}
+
+fn delete_organization_record(connection: &Connection, table: &str, id: &str) -> Result<bool, String> {
+    let sql = match table {
+        "setlists" => "DELETE FROM setlists WHERE id = ?1",
+        "collections" => "DELETE FROM collections WHERE id = ?1",
+        _ => return Err("Unsupported organization record type.".into()),
+    };
+    connection.execute(sql, [id]).map(|changed| changed > 0).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn save_setlist(database: tauri::State<'_, std::sync::Mutex<Connection>>, setlist: Value) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    write_organization_record(&mut connection, "setlists", &setlist, validate_setlist_value)
+}
+#[tauri::command]
+pub fn get_setlist(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<Option<Value>, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    get_organization_record(&connection, "setlists", &id)
+}
+#[tauri::command]
+pub fn list_setlists(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> Result<Vec<Value>, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    list_organization_records(&connection, "setlists")
+}
+#[tauri::command]
+pub fn delete_setlist(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<bool, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    delete_organization_record(&connection, "setlists", &id)
+}
+#[tauri::command]
+pub fn replace_all_setlists(database: tauri::State<'_, std::sync::Mutex<Connection>>, setlists: Vec<Value>) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    replace_organization_records(&mut connection, "setlists", &setlists, validate_setlist_value)
+}
+#[tauri::command]
+pub fn save_collection(database: tauri::State<'_, std::sync::Mutex<Connection>>, collection: Value) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    write_organization_record(&mut connection, "collections", &collection, validate_collection_value)
+}
+#[tauri::command]
+pub fn get_collection(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<Option<Value>, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    get_organization_record(&connection, "collections", &id)
+}
+#[tauri::command]
+pub fn list_collections(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> Result<Vec<Value>, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    list_organization_records(&connection, "collections")
+}
+#[tauri::command]
+pub fn delete_collection(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<bool, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    delete_organization_record(&connection, "collections", &id)
+}
+#[tauri::command]
+pub fn replace_all_collections(database: tauri::State<'_, std::sync::Mutex<Connection>>, collections: Vec<Value>) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    replace_organization_records(&mut connection, "collections", &collections, validate_collection_value)
+}
+
 #[tauri::command]
 pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
     let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
@@ -515,6 +752,8 @@ mod tests {
             "lyric_lines" => "SELECT COUNT(*) FROM lyric_lines",
             "chord_events" => "SELECT COUNT(*) FROM chord_events",
             "song_sources" => "SELECT COUNT(*) FROM song_sources",
+            "setlists" => "SELECT COUNT(*) FROM setlists",
+            "collections" => "SELECT COUNT(*) FROM collections",
             _ => panic!("unexpected table"),
         };
         connection.query_row(sql, [], |row| row.get(0)).unwrap()
@@ -745,4 +984,82 @@ mod tests {
             assert_eq!(scalar_count(&connection, table), 0, "{table} should cascade");
         }
     }
+    fn sample_setlist() -> Value {
+        json!({
+            "schemaVersion": 1, "id": "setlist-1", "title": "Sunday service",
+            "entries": [
+                { "id": "entry-1", "songId": "song-1", "order": 0, "capoOverride": 2 },
+                { "id": "entry-2", "songId": "song-1", "order": 1, "tempoBpmOverride": 96 }
+            ],
+            "createdAt": "2026-12-16T10:00:00.000Z", "updatedAt": "2026-12-16T10:00:00.000Z"
+        })
+    }
+
+    fn sample_collection() -> Value {
+        json!({
+            "schemaVersion": 1, "id": "collection-1", "name": "Acoustic set",
+            "songIds": ["song-1", "song-2"],
+            "createdAt": "2026-12-16T10:00:00.000Z", "updatedAt": "2026-12-16T10:00:00.000Z"
+        })
+    }
+
+    #[test]
+    fn organization_migration_preserves_existing_song_data_and_is_idempotent() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        {
+            let mut connection = open_database(&path).unwrap();
+            save_song_connection(&mut connection, &sample_song()).unwrap();
+        }
+        {
+            let connection = open_database(&path).unwrap();
+            assert_eq!(scalar_count(&connection, "songs"), 1);
+            assert_eq!(scalar_count(&connection, "setlists"), 0);
+            assert_eq!(scalar_count(&connection, "collections"), 0);
+            let count: i64 = connection.query_row(
+                "SELECT COUNT(*) FROM schema_migrations WHERE id = ?1",
+                [ORGANIZATION_MIGRATION_ID], |row| row.get(0)
+            ).unwrap();
+            assert_eq!(count, 1);
+        }
+    }
+
+    #[test]
+    fn sqlite_setlists_and_collections_round_trip_and_reject_invalid_records() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let setlist = sample_setlist();
+        let collection = sample_collection();
+        write_organization_record(&mut connection, "setlists", &setlist, validate_setlist_value).unwrap();
+        write_organization_record(&mut connection, "collections", &collection, validate_collection_value).unwrap();
+        assert_eq!(get_organization_record(&connection, "setlists", "setlist-1").unwrap(), Some(setlist.clone()));
+        assert_eq!(list_organization_records(&connection, "collections").unwrap(), vec![collection.clone()]);
+
+        let mut invalid = setlist.clone();
+        invalid["entries"][1]["order"] = json!(0);
+        assert!(write_organization_record(&mut connection, "setlists", &invalid, validate_setlist_value).is_err());
+        let mut invalid = collection.clone();
+        invalid["songIds"] = json!(["song-1", "song-1"]);
+        assert!(write_organization_record(&mut connection, "collections", &invalid, validate_collection_value).is_err());
+        assert_eq!(get_organization_record(&connection, "setlists", "setlist-1").unwrap(), Some(setlist));
+        assert_eq!(get_organization_record(&connection, "collections", "collection-1").unwrap(), Some(collection));
+    }
+
+    #[test]
+    fn sqlite_organization_bulk_replacement_is_atomic_and_rejects_duplicate_ids() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let original = sample_setlist();
+        replace_organization_records(&mut connection, "setlists", &[original.clone()], validate_setlist_value).unwrap();
+        let mut invalid = sample_setlist();
+        invalid["entries"][0]["order"] = json!(3);
+        invalid["entries"][1]["order"] = json!(3);
+        assert!(replace_organization_records(&mut connection, "setlists", &[invalid], validate_setlist_value).is_err());
+        assert_eq!(list_organization_records(&connection, "setlists").unwrap(), vec![original.clone()]);
+        assert!(replace_organization_records(&mut connection, "setlists", &[original.clone(), original], validate_setlist_value).is_err());
+        assert_eq!(scalar_count(&connection, "setlists"), 1);
+    }
+
 }

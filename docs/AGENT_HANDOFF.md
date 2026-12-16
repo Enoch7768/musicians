@@ -96,9 +96,11 @@ A new agent should be able to resume from these files without asking the user to
 - Current branch: `main`.
 - Workspace and documentation changes are committed directly to `main`; fetch the branch head before continuing.
 - Phase 0 audit: `docs/PHASE_0_AUDIT.md`.
-- Workspace skeleton exists: root package/workspace manifests, strict TypeScript config and minimal `@musicians/domain`.
+- Workspace exists: root pnpm manifests, strict TypeScript config, shared domain package, PWA shell and Tauri desktop shell.
 - Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 are pinned.
-- PWA shell exists in apps/pwa using framework-free TypeScript + DOM and Vite 8.4.4. It includes a manifest, SVG icon and deliberately narrow service worker cache.\n- Tauri 2.13.1 shell exists in apps/desktop/src-tauri; it loads the PWA build and starts with only core:default capability permissions.\n- Node 26 does not bundle Corepack; install Corepack 0.37.0 separately with npm before enabling the pnpm shim. The pnpm lockfile has not yet been generated.
+- PWA shell exists in apps/pwa using framework-free TypeScript + DOM and Vite 8.4.4. It includes a manifest, SVG icon and deliberately narrow service worker cache.
+- Tauri 2.13.1 shell exists in apps/desktop/src-tauri; it loads the PWA build and starts with only core:default capability permissions.
+- Node 26 does not bundle Corepack; install Corepack 0.37.0 separately with npm before enabling the pnpm shim. The pnpm lockfile has not yet been generated.
 - This execution environment reports Node 22.16.0, no pnpm/Rust toolchain, and cannot resolve registry.npmjs.org. No install, typecheck, build, test, format or Tauri build has been run.
 - Run tools/verify-phase0.ps1 on the target Windows machine, commit pnpm-lock.yaml, fix failures, and add minimal CI. Phase 0 remains open.
 

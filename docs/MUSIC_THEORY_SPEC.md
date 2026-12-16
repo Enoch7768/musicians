@@ -1,0 +1,112 @@
+# Music Theory and Notation Specification
+
+**Purpose:** Define deterministic behavior for keys, scales, chords, notation and transposition. This document is normative for the music-theory package.
+
+## 1. Pitch representation
+
+Represent pitch class internally as an integer 0–11 (C=0, C♯/D♭=1, ..., B=11). Preserve spelling as contextual metadata, not as the identity of a pitch class. Support octave-bearing MIDI note numbers separately from pitch class.
+
+Do not use floating-point frequency as the identity of a note. Frequency is an audio measurement.
+
+## 2. Key model
+
+Support 12 tonic pitch classes in major and minor:
+C, C♯/D♭, D, D♯/E♭, E, F, F♯/G♭, G, G♯/A♭, A, A♯/B♭, B.
+
+A key includes tonic spelling, mode, and optional scale variant/context. Do not conflate relative major/minor with parallel major/minor.
+
+## 3. Scales
+
+- Major: 2, 2, 1, 2, 2, 2, 1 semitones.
+- Natural minor: 2, 1, 2, 2, 1, 2, 2.
+- Harmonic minor: 2, 1, 2, 2, 1, 3, 1.
+- Melodic minor ascending: 2, 1, 2, 2, 2, 2, 1. Descending behavior must be configurable/documented; classical melodic minor commonly descends as natural minor, while jazz melodic minor often retains ascending form in both directions.
+
+Scale-degree analysis must account for altered degrees and the selected scale context. A chord may be borrowed or chromatic; do not force every chord into a diatonic label.
+
+## 4. Chord model
+
+Represent chord structure independently of its display symbol:
+- Root pitch/spelling.
+- Quality (major, minor, diminished, augmented, sus2, sus4, power, etc.).
+- Intervals or extension/alteration set.
+- Optional inversion/bass pitch.
+- Optional omissions and added tones.
+- Optional voicing when known.
+
+A slash chord such as C/E has root C and bass E; it is not equivalent to an E-root chord. Preserve this distinction through transposition.
+
+Chord parsing must reject or flag ambiguous/unsupported syntax rather than silently guessing.
+
+## 5. Diatonic triads
+
+Major key qualities by degree: I, ii, iii, IV, V, vi, vii°.
+
+Natural minor key qualities: i, ii°, III, iv, v, VI, VII.
+
+Harmonic and melodic minor produce different diatonic chord qualities. Derive these from the actual scale intervals; do not reuse natural-minor labels blindly.
+
+## 6. Nashville number conventions
+
+Nashville notation has real-world variations. Provide selectable conventions instead of silently enforcing one:
+- Major-referential degree numbers with quality suffixes/accidentals.
+- Minor-tonic convention where tonic is 1m (or configured display).
+- Explicit accidental display for chromatic/borrowed degrees.
+- Optional parentheses and inversion/bass annotations.
+
+Examples in C major: C–F–G–Am → 1–4–5–6m.
+Examples in A natural minor under minor-tonic convention: Am–Bdim–C–Dm–Em–F–G → 1m–2dim–3–4m–5m–6–7.
+Under major-referential convention, the same relative pitch classes can be displayed using a different degree reference. The selected convention must be visible in settings and song view.
+
+Never label the Nashville output universally correct without stating the chosen convention.
+
+## 7. Roman numeral analysis
+
+Use uppercase for major/augmented chord roots and lowercase for minor/diminished where appropriate, with quality markers and accidentals. Examples in C major: C–Dm–Em–F–G–Am–Bdim → I–ii–iii–IV–V–vi–vii°.
+
+For minor keys, analyze against the selected minor scale and preserve chromatic alterations. A chord borrowed from another mode must retain its accidental/alteration context.
+
+## 8. Solfege
+
+Support:
+- Fixed Do: syllables attach to absolute pitch classes according to selected language convention.
+- Movable Do: Do is tonic of the selected major key.
+- Minor solfege options: La-based relative minor and Do-based minor with lowered syllables (e.g. Do, Re, Me, Fa, Sol, Le, Te), configurable.
+- Chromatic syllables and altered scale degrees.
+- Optional syllable language/pronunciation profile in future.
+
+The UI must identify fixed vs movable Do and the minor convention.
+
+## 9. Transposition
+
+Transposition changes pitch while preserving musical structure:
+- Root and bass note shift by the same interval.
+- Chord quality, extensions, omissions and inversion are preserved.
+- Lyrics and chord anchor positions do not change.
+- Audio timestamps do not change.
+- Section key changes and capo metadata are handled explicitly.
+- Spelling follows user preference and key-aware notation rules.
+
+Test transposition by interval composition and round-trip. Enharmonic spelling may differ while pitch-class identity remains equal.
+
+## 10. Modulation and modal/borrowed harmony
+
+Support per-section key context and explicit modulation markers. Analysis may suggest Roman/Nashville labels but must retain the original chord. Modal interchange and chromatic chords must not be coerced into diatonic harmony without an alteration marker.
+
+## 11. Chord diagrams and instrument context
+
+Chord symbol and voicing are separate. A chord can have multiple guitar/bass/piano voicings. Store instrument, tuning, capo, string/fret or MIDI note data only when known. Do not invent a fingering based solely on a chord name.
+
+## 12. Validation examples
+
+Tests must cover:
+- All 12 tonics for each supported scale.
+- Enharmonic spellings.
+- Every diatonic triad and seventh chord.
+- Common extensions and alterations.
+- Slash chords and inversions.
+- Major and minor Nashville conventions.
+- Fixed and movable solfege.
+- Chromatic transposition through all 12 semitones.
+- Modulation and mixed-scale passages.
+- Invalid and ambiguous chord input.

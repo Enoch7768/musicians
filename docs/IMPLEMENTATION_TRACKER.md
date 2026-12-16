@@ -31,7 +31,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Pitch-class identity, enharmonic note parsing and sharp/flat pitch-class formatting (implementation committed; execution unverified).
 - [x] Major, natural minor, harmonic minor and melodic minor pitch-class scale generation (all twelve tonics covered by test source; execution unverified).
 - [x] Initial chord model/parser for common triads, suspended, power and common seventh qualities, including slash-bass distinction (execution unverified).
-- [ ] Diatonic triads and sevenths generated from each scale context.
+- [x] Diatonic triads generated from each scale context (seventh-chord generation remains pending; execution unverified).
 - [ ] Extended/altered/suspended/slash chords.
 - [ ] Nashville conventions.
 - [ ] Roman numeral analysis.
@@ -106,8 +106,9 @@ A task is complete only when the relevant code/configuration exists and required
 - Added `pitch.ts`: integer pitch-class identity, enharmonic spelling parser, sharp/flat naming and chromatic transposition.
 - Added `scales.ts`: major, natural minor, harmonic minor and melodic minor (classical descending and jazz/ascending direction metadata).
 - Added `chords.ts`: explicit common chord qualities, intervals, slash-bass preservation and fail-loudly behavior for unsupported symbols.
+- Added scale-derived diatonic triads; major, natural-minor and harmonic-minor qualities have test cases.
 - Added theory test source for all 12 tonics, enharmonic equivalence, transposition, scale variants, slash chords and unsupported symbols.
-- Test source has **not been executed** because this environment cannot clone the repository or install dependencies. No passing test claim is made.
+- Test source has **not been executed** because this environment cannot clone the repository or install dependencies. No passing test claim is made. The source now also covers diatonic triad qualities; generated seventh chords and the rest of the notation systems remain outstanding.
 
 ### 2026-12-16 — Phase 0 repository audit and workspace bootstrap
 

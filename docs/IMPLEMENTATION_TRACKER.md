@@ -29,7 +29,7 @@
 
 # Implementation Tracker
 
-**Current status:** Phase 0 application scaffolds are in place; reproducible install, command execution, Windows build verification and CI remain open. Phase 1 music-theory implementation is active.  
+**Current status:** Phase 0 application scaffolds and the essential CI workflow are in place. The committed lockfile, successful CI run, and local Windows verification remain open. Phase 1 music-theory implementation is active.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -40,7 +40,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Inspect default branch, repository permissions, recursive tree and existing docs.
 - [x] Confirm there was no application source, package manifest, lockfile, test suite or CI workflow to preserve.
 - [x] Research current Node.js, pnpm, TypeScript and Prettier stable versions.
-- [x] Pin Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3; document Corepack 0.37.0 as a separately installed bootstrap tool.
+- [x] Pin Node.js 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3; document Corepack 0.37.0 as a separately installed bootstrap tool.
 - [x] Add pnpm workspace manifests and root package scripts.
 - [x] Add strict TypeScript base configuration.
 - [x] Add minimal framework-independent `@musicians/domain` package.
@@ -54,8 +54,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
 - [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
 - [x] Add PWA manifest and offline-cache boundary test source.
-- [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.28.0.
-- [ ] Add minimal essential CI after lockfile and local commands are verified.
+- [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.29.0.
+- [x] Add minimal essential CI for workspace checks and Windows desktop build; bootstrap fallback exports the first lockfile.\n- [ ] Verify the essential CI workflow completes successfully on GitHub.
 - [ ] Record reproducible Windows setup/build evidence.
 
 ## Phase 1 — Music theory engine
@@ -237,3 +237,12 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 
 - The PWA manifest/service-worker assertions were exercised in an isolated Node 22.16.0 harness: 3 tests passed, 0 failed; the service-worker JavaScript syntax check also passed.
 - This isolated check covers manifest fields, same-origin static-asset caching, navigation fallback, audio/video exclusion and cache namespace isolation. It is not a substitute for the pinned Node 26.15.0 + pnpm workspace test/build run.
+
+
+### 2026-12-16 — Essential CI workflow added
+
+- Added .github/workflows/ci.yml with two focused jobs: Ubuntu typecheck/tests/PWA build/format check and Windows Tauri build.
+- CI uses Node 26.15.0 and pnpm 12.29.0. It uses a frozen install when pnpm-lock.yaml exists; before that, it temporarily resolves dependencies and uploads the generated lockfile as a short-lived artifact.
+- Removed the separate bootstrap workflow to avoid duplicate CI.
+- Updated packageManager, engines.pnpm, and the PowerShell verifier to pnpm 12.29.0, the latest stable release checked on 2026-12-16.
+- Workflow source is committed. GitHub has not reported a run for the latest commits in this session, so CI is not yet verified. No lockfile or build/test success is claimed.

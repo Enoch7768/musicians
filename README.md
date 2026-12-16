@@ -27,7 +27,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - TypeScript **7.0.2**
 - Prettier **3.10.3**
 - pnpm workspace with `apps/*` and `packages/*`
-- Minimal framework-independent package: `@musicians/domain`
+- Framework-independent `@musicians/domain` package with initial pitch, scale and chord primitives
 
 See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for release research and verification gaps. The dependency lockfile has not yet been generated.
 

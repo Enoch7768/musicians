@@ -192,3 +192,8 @@ The bounded parser rejects repeated modifier tokens and enharmonically colliding
 ### Seventh-chord notation and borrowed harmony extension
 
 Harmonic classification now checks parallel-mode seventh-chord shapes as well as triads, so examples such as Fm7 and Abmaj7 in C major can be identified as borrowed from the parallel minor collection. Roman and Nashville quality markers now retain seventh-chord distinctions: minor seventh, minor-major seventh, half-diminished seventh and diminished seventh no longer collapse to plain minor/diminished labels. This remains a bounded notation convention and should be reviewed against user-selectable style preferences in the eventual UI.
+
+
+### Secondary leading-tone chords
+
+The bounded harmonic analyser recognizes diminished-family triads, half-diminished sevenths and fully diminished sevenths whose root lies one semitone below a non-tonic scale degree. It labels these as `vii°/target`, `viiø7/target` or `vii°7/target` and reports the target degree. Exact diatonic matches are checked first, so the ordinary leading-tone chord in the selected key remains diatonic. This is a candidate classification based on root/quality and does not prove voice-leading or actual resolution; the UI must present it as an analytical suggestion.

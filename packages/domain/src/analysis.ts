@@ -257,9 +257,13 @@ export function analyzeHarmonicFunction(
     const borrowedDegree = matchingSeventh?.degree ?? matchingTriad?.degree;
     if (borrowedDegree !== undefined) {
       const chordLevel = matchingSeventh ? "seventh-chord" : "triad";
-      const sourceName = context.type === "melodicMinor"
-        ? `${context.type} (${context.direction})`
-        : context.type;
+      const sourceName = context.type === "naturalMinor"
+        ? "natural minor"
+        : context.type === "harmonicMinor"
+          ? "harmonic minor"
+          : context.type === "melodicMinor"
+            ? `melodic minor (${context.direction})`
+            : "major";
       return {
         romanNumeral,
         classification: "borrowed",

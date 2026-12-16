@@ -38,9 +38,10 @@ export function transposeProgression(
   preference?: SpellingPreference,
 ): TransposedProgression {
   const transposedKey = transposeKey(key, semitones, preference);
+  const chordSpelling = preference ?? (parseNote(key.tonic).accidental < 0 ? "flat" : "sharp");
   return {
     key: transposedKey,
-    chords: chords.map((symbol) => transposeChord(symbol, semitones, preference ?? "sharp").symbol),
+    chords: chords.map((symbol) => transposeChord(symbol, semitones, chordSpelling).symbol),
   };
 }
 

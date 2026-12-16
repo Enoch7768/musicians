@@ -102,7 +102,8 @@ A new agent should be able to resume from these files without asking the user to
 - Tauri 2.13.1 shell exists in apps/desktop/src-tauri; it loads the PWA build and starts with only core:default capability permissions.
 - Install the pinned package manager directly with `npm install --global pnpm@12.29.0`. The pnpm lockfile has not yet been generated.
 - This execution environment reports Node 22.16.0, no pnpm/Rust toolchain, and cannot resolve registry.npmjs.org. No install, typecheck, build, test, format or Tauri build has been run.
-- Essential CI is defined in `.github/workflows/ci.yml`: Ubuntu quality checks and Windows Tauri build. The first CI run exports a lockfile artifact if missing; commit it so later installs are frozen. No green run has yet been observed.\n- Run `tools/verify-phase0.ps1` on the target Windows machine, commit `pnpm-lock.yaml`, fix failures, and capture exact output. Phase 0 remains open.
+- Essential CI is defined in `.github/workflows/ci.yml`: Ubuntu quality checks and Windows Tauri build. The first CI run exports a lockfile artifact if missing; commit it so later installs are frozen. No green run has yet been observed; latest GitHub Actions run remains pending without reported jobs.
+- Run `tools/verify-phase0.ps1` on the target Windows machine, commit `pnpm-lock.yaml`, fix failures, and capture exact output. Phase 0 remains open.
 
 
 ## 9. Latest implementation handoff — notation increment (2026-12-16)

@@ -166,3 +166,8 @@ The parser now handles a practical, explicitly bounded subset of common extended
 ### Phase 1 implementation update — key context
 
 Added deterministic key/progression transposition and explicit section-level key-change tracking. The implementation preserves mode and melodic-minor direction, applies a shared spelling preference to key/chords, and validates unique section identifiers. It reports declared key changes only; automatic harmonic modulation detection and diatonic spelling are still open. Test source is committed but unexecuted.
+
+
+### Phase 1 implementation update — diatonic spelling
+
+Scale results now include key-aware note names in addition to pitch classes. The spelling follows the expected letter sequence and computes accidentals for each degree, including sharp/flat major keys and harmonic/melodic minor raised degrees. Also corrected minor-prefix parsing and an obsolete test expectation for C13. Added tests are committed but unexecuted.

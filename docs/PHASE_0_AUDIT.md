@@ -103,3 +103,8 @@ Still required:
 3. Fix any typecheck/test/build/format/Tauri errors revealed by that run.
 4. Add minimal CI using the committed lockfile and reproduce the verified checks.
 5. Update this audit and tracker with exact versions and command results. Until then, Phase 0 is **scaffolded but not complete**.
+
+
+### Isolated PWA smoke-check evidence
+
+An isolated Node v22.16.0 harness exercising the PWA manifest and service-worker boundary assertions completed with 3/3 passing checks, and the service-worker source passed Node's syntax checker. This is limited static/offline-cache validation only. It does not establish the TypeScript check, Vite production build, pnpm workspace test result, or Tauri/Windows build.

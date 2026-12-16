@@ -45,6 +45,8 @@ The deterministic domain package now includes pitch and spelling, four scale con
 
 ## Phase 2 — Local data and songbook
 
+Storage versioning, SQLite/IndexedDB migration rules, repository behavior and import safety are specified in [STORAGE_AND_MIGRATIONS.md](STORAGE_AND_MIGRATIONS.md).
+
 Tasks:
 1. Finalize schema and migration strategy.
 2. Implement SQLite and IndexedDB repository adapters.

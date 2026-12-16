@@ -1,23 +1,35 @@
 # Implementation Tracker
 
-**Current status:** 0% implementation tasks completed.  
-**Documentation status:** Initial product and engineering documentation established.  
+**Current status:** Phase 0 in progress; product feature implementation has not started.  
+**Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
-This is a planning tracker. A task is complete only after code exists, relevant tests have run, and evidence is recorded. Do not infer implementation progress from documentation.
+A task is complete only when the relevant code/configuration exists and required verification has actually run. Repository setup and documentation are not counted as product features.
 
 ## Phase 0 — Engineering foundation
-- [ ] Confirm toolchain and supported Windows environment.
-- [ ] Select package manager and pin versions.
-- [ ] Create monorepo workspace.
-- [ ] Configure strict TypeScript, lint, format and test commands.
-- [ ] Create desktop and PWA shells.
-- [ ] Establish minimal essential CI.
-- [ ] Record reproducible setup/build instructions.
+
+- [x] Inspect default branch, repository permissions, recursive tree and existing docs.
+- [x] Confirm there was no application source, package manifest, lockfile, test suite or CI workflow to preserve.
+- [x] Research current Node.js, pnpm, TypeScript and Prettier stable versions.
+- [x] Pin Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3.
+- [x] Add pnpm workspace manifests and root package scripts.
+- [x] Add strict TypeScript base configuration.
+- [x] Add minimal framework-independent `@musicians/domain` package.
+- [x] Add a domain package smoke-test source file.
+- [x] Record Phase 0 audit, decisions and Windows prerequisites.
+- [ ] Run pnpm install and commit pnpm-lock.yaml.
+- [ ] Execute typecheck, build, tests and format check; fix failures.
+- [ ] Verify Rust/MSVC/WebView2 prerequisites on target Windows machine.
+- [ ] Select PWA UI framework and document rationale.
+- [ ] Create and build Tauri desktop shell.
+- [ ] Create and build PWA shell.
+- [ ] Add minimal essential CI after lockfile and local commands are verified.
+- [ ] Record reproducible Windows setup/build evidence.
 
 ## Phase 1 — Music theory engine
+
 - [ ] Pitch classes and spelling.
-- [ ] Major and three minor scale contexts.
+- [ ] Major, natural minor, harmonic minor and melodic minor scales.
 - [ ] Chord model/parser/formatter.
 - [ ] Diatonic triads and sevenths.
 - [ ] Extended/altered/suspended/slash chords.
@@ -28,6 +40,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Exhaustive/property tests.
 
 ## Phase 2 — Local storage and songbook
+
 - [ ] Canonical schema and migrations.
 - [ ] SQLite adapter.
 - [ ] IndexedDB adapter.
@@ -37,6 +50,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Data portability tests.
 
 ## Phase 3 — Song editor
+
 - [ ] Structured lyric/section editor.
 - [ ] Chord placement anchors.
 - [ ] Notation rendering.
@@ -45,6 +59,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Responsive editor tests.
 
 ## Phase 4 — Song discovery
+
 - [ ] Select compliant providers.
 - [ ] Search adapters and normalized results.
 - [ ] Version/arrangement comparison.
@@ -52,6 +67,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Reviewed chart import.
 
 ## Phase 5 — Audio and Groq
+
 - [ ] Audio validation and waveform.
 - [ ] Local pitch/onset/tempo analysis.
 - [ ] Chord candidate engine.
@@ -63,6 +79,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Accuracy evaluation corpus and report.
 
 ## Phase 6 — Musician tools
+
 - [ ] Guitar tuner.
 - [ ] Bass tuner.
 - [ ] Custom tuning profiles.
@@ -72,6 +89,7 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 - [ ] Setlists and performance view.
 
 ## Phase 7 — Release
+
 - [ ] Dark/light visual system.
 - [ ] Accessibility and responsive audit.
 - [ ] Offline behavior audit.
@@ -83,26 +101,14 @@ This is a planning tracker. A task is complete only after code exists, relevant 
 
 ## Evidence log
 
-No implementation or automated test evidence has been recorded yet. Update this section with commit SHA, commands and results as work is completed.
+### 2026-12-16 — Phase 0 repository audit and workspace bootstrap
 
+- Starting baseline: documentation-only repository.
+- Added workspace/toolchain configuration and the minimal domain package/test source.
+- Added `docs/PHASE_0_AUDIT.md` and synchronized README, implementation plan and decisions.
+- Current verified main HEAD at this update: `0ec0b8e69e1e1b411d9cad03ce303c6a7c4e4f34`.
+- Repository tree was fetched after the changes and confirms the new files are present.
+- **Not run:** pnpm install, lockfile generation, typecheck, tests, build, format check, Windows prerequisite checks, Tauri/PWA builds, CI.
+- The smoke test is source code only; it is not a passing test result.
 
-## Phase 0 evidence update — 2026-12-16
-
-Completed repository work:
-- [x] Inspect existing repository tree and documentation-only baseline.
-- [x] Add Node.js 26.15.0 pin.
-- [x] Add pnpm 12.28.0 workspace and root scripts.
-- [x] Add strict TypeScript base configuration.
-- [x] Add minimal `@musicians/domain` package and smoke-test source.
-- [x] Research and record current Node, pnpm, TypeScript and Prettier versions.
-- [x] Record Phase 0 audit and prerequisites.
-
-Not yet verified:
-- [ ] Run pnpm install and commit pnpm-lock.yaml.
-- [ ] Run typecheck, tests, build and format check.
-- [ ] Verify Rust/MSVC/WebView2 on Windows.
-- [ ] Select PWA framework.
-- [ ] Build Tauri and PWA shells.
-- [ ] Add essential CI.
-
-**Important:** No test or build command has been executed in this session. The smoke test exists as source code only. Phase 0 is not complete.
+Phase 0 remains open until the outstanding environment and build checks are completed.

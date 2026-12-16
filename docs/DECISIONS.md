@@ -78,3 +78,28 @@ Add a new numbered decision with context, options, decision, consequences, and d
 **Decision:** Do not select a UI framework during the initial workspace bootstrap.  
 **Reason:** Evaluate musician-first editing interactions, accessibility, PWA support, offline operation, performance and bundle cost before choosing.  
 **Consequences:** Phase 0 remains open; no application shell has been scaffolded.
+
+
+### D-013 — Framework-free TypeScript application surface
+
+**Status:** Accepted  
+**Date:** 2026-12-16  
+**Decision:** Use TypeScript, the browser DOM and native Web Components where reusable encapsulation is useful; do not add a UI framework in the initial application shell. Use Vite 8.4.4 for development and production bundling.  
+**Reason:** The product needs a shared lightweight interface for a Windows Tauri WebView and installable mobile/tablet PWA. Native browser capabilities keep the runtime small, avoid framework coupling in the shared domain, and are sufficient for the planned song editor, notation and instrument-tool interactions. Revisit only if measured complexity or accessibility needs justify a framework.  
+**Consequences:** The UI remains in apps/pwa; desktop wraps the same static build. Keep view code separate from domain and persistence packages. Vite and the Tauri CLI are exact-pinned; the generated pnpm lockfile is still required.
+
+### D-014 — Shared PWA shell and explicit offline cache
+
+**Status:** Accepted  
+**Date:** 2026-12-16  
+**Decision:** Build one Vite-powered web surface for PWA and Tauri. Use a small hand-maintained service worker that caches the app shell and same-origin static GET assets only. Do not cache audio uploads, external provider traffic or arbitrary requests.  
+**Reason:** A narrow cache policy makes offline behavior easier to reason about and avoids silently retaining user recordings or provider responses.  
+**Consequences:** Bump the cache name when the shell cache strategy changes. Add IndexedDB data persistence in Phase 2, separately from static asset caching.
+
+### D-015 — Tauri desktop wrapper with minimal capabilities
+
+**Status:** Accepted  
+**Date:** 2026-12-16  
+**Decision:** Use Tauri 2.13.1 for the Windows desktop wrapper, with only core:default window permissions in the initial capability set. Installer bundling remains disabled until icons and release/signing policy are ready.  
+**Reason:** The user selected a Windows desktop app alongside the PWA. Tauri provides a native desktop container while reusing the web application surface.  
+**Consequences:** Add filesystem, shell, network or credential permissions only alongside a specific feature and security review. Windows builds still require target-machine verification.

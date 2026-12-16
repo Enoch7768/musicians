@@ -149,7 +149,7 @@ No analytics by default. Diagnostics must be local and opt-in for export. Logs m
 
 The repository now contains:
 - Root pnpm workspace with apps/* and packages/*.
-- Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 pins.
+- Node.js 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3 pins.
 - A framework-free TypeScript + DOM PWA surface bundled by Vite 8.4.4.
 - PWA manifest and a narrow service worker cache policy.
 - A Tauri 2.13.1 Windows desktop wrapper that loads the same PWA build, with only default core window permissions.

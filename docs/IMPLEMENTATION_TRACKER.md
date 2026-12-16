@@ -1,4 +1,4 @@
-> **Phase 0 status — 14 of 21 implementation checks complete (67%).** PWA and Tauri shells, workspace setup, and essential CI source are committed. Phase 0 is not closed: the pnpm lockfile, green CI run, full command results and Windows Tauri verification remain outstanding. Do not mark the phase complete until those results are recorded.
+**Phase 0 status — 17 of 21 implementation checks complete (81%).** The pnpm lockfile is committed and the Ubuntu quality job has passed typecheck, unit tests, PWA build and formatting. Phase 0 remains open pending a completed Windows Tauri build, target-machine prerequisite verification and an overall green CI run. Do not mark the phase complete until those results are recorded.
 
 ### 2026-12-16 — Phase 1 section-aware key-centre comparison
 
@@ -29,9 +29,20 @@
 - Added regression cases for D7→G, D7→Am, F#dim7→G, a final unresolved candidate and ordinary G7→C. **Not executed**.
 - This is not full voice-leading or phrase-level modulation analysis.
 
+### 2026-12-16 — Phase 2 backup, conflict preview and atomic restore
+
+- Added versioned JSON backup format (musicians-notebook-backup, version 1) containing canonical song records and schema version.
+- Added full-library export across repository pagination, strict import validation, duplicate-ID rejection and 100,000-song format limit.
+- Added conflict preview with new-song counts, matching IDs, update timestamps and identical-record detection.
+- Added explicit keep-existing and replace-existing conflict strategies. Restore stages a complete target snapshot and calls SongRepository.replaceAll exactly once.
+- IndexedDB implementation clears and rewrites within one read-write transaction. Tauri uses a single immediate SQLite transaction and rollback on any invalid nested record or write error.
+- Added PWA export/import controls and a preview panel that shows conflicts before applying restore; file size is limited to 50 MB in the UI.
+- Added backup validation/preview/restore tests, repository atomic-replacement contract tests and a native SQLite rollback test. These latest tests have not yet run in CI.
+- Backup currently contains songs only. Setlists, preferences and media archives are not included.
+
 # Implementation Tracker
 
-**Current status:** Phase 0 verification remains open. Phase 1 theory analysis and Phase 2 local persistence are in active implementation; neither is considered runtime-verified until CI and platform tests pass.  
+**Current status:** Phase 0 is 17/21 (81%); Phase 1 theory analysis is implemented with passing Ubuntu test coverage on the last completed quality job; Phase 2 songbook CRUD, local persistence and JSON backup/restore are implemented, with latest backup changes awaiting CI execution.  
 **Documentation status:** Product/engineering specifications plus Phase 0 audit are established.  
 **Last updated:** 2026-12-16
 
@@ -48,15 +59,15 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Add minimal framework-independent `@musicians/domain` package.
 - [x] Add a domain package smoke-test source file.
 - [x] Record Phase 0 audit, decisions and Windows prerequisites.
-- [ ] Generate and commit pnpm-lock.yaml from a real pnpm install.
-- [ ] Execute typecheck, build, tests and format check; fix failures.
+- [x] Generate and commit pnpm-lock.yaml from a real pnpm install (published by the CI lockfile bootstrap job).
+- [x] Execute typecheck, build, tests and format check on Ubuntu CI (all passed on commit 7c0c0db; latest backup changes are queued for another run).
 - [ ] Verify Rust/MSVC/WebView2 prerequisites on target Windows machine.
 - [x] Select and document framework-free TypeScript + DOM UI approach with Vite bundling.
 - [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.
 - [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
 - [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
 - [x] Add PWA manifest and offline-cache boundary test source.
-- [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.29.0.
+- [x] Build and verify PWA shell on Node 26.15.0 with pnpm 12.29.0 in Ubuntu CI (latest feature changes await rerun).
 - [x] Add minimal essential CI for workspace checks and Windows desktop build; bootstrap fallback exports the first lockfile.
 - [ ] Verify the essential CI workflow completes successfully on GitHub.
 - [ ] Record reproducible Windows setup/build evidence.
@@ -88,10 +99,10 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Implement initial Tauri SQLite adapter with checksum-verified migration, foreign keys, aggregate transactions and ordered child tables (Windows compile/runtime pending).
 - [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
 - [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
-- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability.
+- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract source and native SQLite tests exist; latest Windows execution was cancelled before completion).
 - [ ] Add setlists, collections, tags and favorites.
-- [ ] Complete songbook UI CRUD and search.
-- [ ] Backup/import/export with conflict preview and all-or-nothing restore.
+- [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
+- [ ] Backup/import/export with conflict preview and all-or-nothing restore (implementation and tests are committed; latest test run pending).
 - [ ] Cross-platform data portability and migration tests.
 
 ## Phase 3 — Song editor

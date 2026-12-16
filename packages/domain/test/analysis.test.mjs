@@ -4,6 +4,7 @@ import {
   analyzeNashvilleNumber,
   analyzeHarmonicFunction,
   analyzeHarmonicProgression,
+  suggestKeyCenters,
   analyzeRomanNumeral,
   getSolfege,
   transposeChord,
@@ -181,4 +182,27 @@ test("progression analysis checks whether secondary-function candidates reach th
 
   const ordinary = analyzeHarmonicProgression(["G7", "C"], "C");
   assert.equal(ordinary[0].resolutionToNext, "notApplicable");
+});
+
+
+test("key-centre suggestions rank a clear major tonic and expose competing candidates", () => {
+  const result = suggestKeyCenters(["C", "F", "G7", "C"]);
+  assert.equal(result.candidates[0].tonic, "C");
+  assert.equal(result.candidates[0].scaleType, "major");
+  assert.equal(result.candidates[0].dominantResolutions, 1);
+  assert.ok(result.candidates.length <= 5);
+  assert.match(result.explanation, /melody, bass emphasis/);
+});
+
+test("key-centre suggestions identify a minor tonic with a dominant cadence", () => {
+  const result = suggestKeyCenters(["Am", "Dm", "E7", "Am"]);
+  assert.equal(result.candidates[0].tonic, "A");
+  assert.equal(result.candidates[0].scaleType, "naturalMinor");
+  assert.equal(result.candidates[0].dominantResolutions, 1);
+});
+
+test("key-centre suggestions reject empty input and lower confidence for short progressions", () => {
+  assert.throws(() => suggestKeyCenters([]), /at least one chord/);
+  const result = suggestKeyCenters(["C", "G"]);
+  assert.equal(result.confidence, "low");
 });

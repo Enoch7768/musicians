@@ -46,25 +46,24 @@ jobs:
         run: pnpm test
       - name: Build PWA and domain packages
         run: pnpm build
+      - name: Apply formatting on main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: pnpm exec prettier --write .
       - name: Check formatting
         run: pnpm format:check
-      - name: Commit initial lockfile safely
+      - name: Commit formatting and initial lockfile safely
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         shell: bash
         run: |
-          if [[ -f pnpm-lock.yaml ]]; then
-            echo "pnpm-lock.yaml already exists in this checkout."
-          else
-            pnpm install --lockfile-only --no-frozen-lockfile
-          fi
-
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
+            pnpm exec prettier --write .
             pnpm install --lockfile-only --no-frozen-lockfile
+            git add -u
             git add pnpm-lock.yaml
             if git diff --cached --quiet; then
-              echo "The current main branch already has an up-to-date lockfile."
+              echo "The current main branch is formatted and its lockfile is up to date."
               exit 0
             fi
             git config user.name "github-actions[bot]"

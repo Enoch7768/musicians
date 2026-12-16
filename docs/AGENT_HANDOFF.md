@@ -159,3 +159,8 @@ A new agent should be able to resume from these files without asking the user to
 - Secondary-dominant detection requires a major/dominant-seventh chord a fifth above a non-tonic scale degree. Diatonic seventh matches are checked; tonic dominant-sevenths are not mislabelled as secondary dominants.
 - Test source covers chord spelling, V/V, borrowed iv/bVII and chromatic chords. Tests remain unexecuted.
 - Continue by auditing chord-parser edge cases and building richer modulation suggestions only after a tested key-estimation approach is defined.
+
+
+### Latest correction — harmonic classification precedence
+
+The diatonic triad/seventh check now runs before secondary-dominant detection. This is essential: G7 in C major is diatonic V7, not V7/V. D7 remains V7/V, and A7 is V7/ii. Regression test source added; not executed.

@@ -2,7 +2,7 @@
 
 A local-first musician's workstation for building, organizing, transposing, discovering, studying, and performing songs.
 
-> **Project status:** Early development. The workspace and documentation are in place, and the first deterministic music-theory modules are implemented. Application shells and persistence are not yet implemented.
+> **Project status:** Early development. The workspace, initial PWA and Tauri desktop shells, and deterministic music-theory modules are implemented. Dependency installation, lockfile generation and target-machine verification are still pending.
 
 ## Product vision
 
@@ -29,7 +29,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - pnpm workspace with `apps/*` and `packages/*`
 - Framework-independent `@musicians/domain` package with initial pitch, key-aware scale spelling and root-aware chord-tone spelling, diatonic triad/seventh-chord, extended/altered chord, key/progression transposition, section key changes, Nashville, Roman numeral, solfege and transposition primitives
 
-See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for release research and verification gaps. The dependency lockfile has not yet been generated.
+See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and verification gaps. The dependency lockfile has not yet been generated.
 
 ## Documentation map
 
@@ -53,7 +53,7 @@ See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for release research and verification
 
 ## Intended application architecture
 
-The current direction is a TypeScript monorepo with shared domain packages, a Tauri desktop shell for Windows, and a PWA shell for mobile/tablet. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. The final UI framework and platform adapters remain subject to Phase 0 validation.
+The current architecture is a TypeScript monorepo with shared domain packages, a framework-free TypeScript + DOM PWA surface built by Vite, and a Tauri 2 Windows wrapper that loads the same build. SQLite is proposed for desktop persistence; IndexedDB is proposed for the PWA. See D-013 through D-015 for the accepted shell decisions.
 
 Shared domain logic must be framework-independent. The PWA must not require a server to open, edit, transpose, tune, or use the metronome. Online song search and Groq transcription naturally require connectivity.
 
@@ -86,3 +86,15 @@ These are the intended workspace commands, not verified results. The lockfile is
 ## License
 
 See [LICENSE](LICENSE). Third-party assets, datasets, libraries, and music sources retain their own licenses and terms.
+
+
+## Application shell commands
+
+```powershell
+pnpm --filter @musicians/pwa dev
+pnpm --filter @musicians/pwa build
+pnpm desktop:dev
+pnpm desktop:build
+```
+
+The PWA and Tauri shells are scaffolded but have not yet been built in a verified Node 26/Windows environment. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.

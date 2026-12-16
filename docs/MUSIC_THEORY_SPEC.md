@@ -170,3 +170,10 @@ The domain package now provides `transposeKey`, `transposeProgression` and `find
 ## 18. Diatonic scale spelling
 
 `getScale` now returns both pitch-class `notes` and letter-aware `noteNames`. The spelling algorithm advances one note letter per scale degree from the written tonic, then computes the accidental required to reach the target pitch. This preserves diatonic spelling in keys such as C♯ major (E♯ and B♯) and G♭ major (C♭), and correctly spells the raised seventh in harmonic minor and raised sixth/seventh in melodic minor. It permits up to double accidentals and fails explicitly when a spelling would exceed that bound. Pitch-class data remains unchanged for algorithms that need enharmonic equivalence.
+
+
+## 19. Chord-tone spelling and bounded harmonic-function analysis
+
+The spellChordTones(chordSymbol) API returns each chord tone's pitch class, spelled note and interval-degree intent. It preserves the written chord root and uses compound degree names for explicit alterations and extensions (for example C7b9#11 spells Db and F#; C7#9 spells D#). Implied 9ths and 11ths in 13th/11th chords retain their compound degree spelling.
+
+The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API classifies supported cases as diatonic, secondary dominant, borrowed (parallel natural major/minor triad match), or chromatic. It recognizes a conventional secondary dominant when a major/dominant-seventh chord lies a perfect fifth above a non-tonic scale degree. It checks diatonic seventh-chord shapes before assigning other labels. A tonic dominant-seventh chord is not automatically called a secondary dominant. This is a deterministic, intentionally bounded classifier—not full functional harmony, modal interchange theory, or an automatic key estimator. Every classification retains the Roman label and a plain-language explanation.

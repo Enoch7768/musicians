@@ -55,17 +55,15 @@ export function parseChord(input: string): Chord {
 
   let quality: ChordQuality = "major";
   let rest = suffix;
+  let majorExtension = false;
   for (const [prefix, candidate] of QUALITY_PREFIXES) {
     if (rest.startsWith(prefix)) {
       quality = candidate;
+      majorExtension = prefix === "maj" || prefix === "M";
       rest = rest.slice(prefix.length);
       break;
     }
   }
-  if (["dominant7", "major7", "minor7", "halfDiminished7", "diminished7", "minorMajor7"].includes(quality) && /^(?:6|7|9|11|13)/.test(rest)) {
-    throw new Error(`Conflicting chord quality/extension: ${suffix}`);
-  }
-
   const extensions: Array<6 | 7 | 9 | 11 | 13> = [];
   const alterations: ChordAlteration[] = [];
   const addedIntervals: number[] = [];
@@ -98,14 +96,16 @@ export function parseChord(input: string): Chord {
     if (token === "sus4" || token === "sus") quality = "sus4";
   }
 
+  if (quality === "minor" && extensions.includes(7) && alterations.includes("b5")) quality = "halfDiminished7";
+  else if (quality === "minor" && extensions.some((extension) => extension >= 7)) quality = "minor7";
+  else if (quality === "major" && majorExtension && extensions.some((extension) => extension >= 7)) quality = "major7";
+
   const intervals = new Set<number>(SHAPES[quality]);
   for (const extension of extensions) {
     if (extension === 6) intervals.add(9);
     else {
       // A numbered extension implies a seventh unless it is explicitly addX.
-      if (quality === "major" || quality === "minor" || quality === "sus2" || quality === "sus4") {
-        intervals.add(quality === "minor" ? 10 : 10);
-      }
+      if (quality === "major" || quality === "minor" || quality === "sus2" || quality === "sus4") intervals.add(10);
       if (extension >= 9) intervals.add(EXTENSION_INTERVALS[extension]!);
       if (extension >= 11) intervals.add(5);
       if (extension >= 13) intervals.add(9);

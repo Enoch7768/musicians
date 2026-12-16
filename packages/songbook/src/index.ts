@@ -27,6 +27,8 @@ export interface SongRepository {
   save(song: Song): Promise<void>;
   delete(id: SongId): Promise<boolean>;
   count(): Promise<number>;
+  /** Atomically replace the complete library after validating every aggregate. */
+  replaceAll(songs: Song[]): Promise<void>;
 }
 
 export type SaveSongResult =

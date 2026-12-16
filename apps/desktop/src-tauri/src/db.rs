@@ -148,7 +148,7 @@ fn insert_record(
     Ok(())
 }
 
-fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(), String> {
+fn write_song(transaction: &Transaction<'_>, song: &Value) -> Result<(), String> {
     if song.get("schemaVersion").and_then(Value::as_i64) != Some(1) {
         return Err("Unsupported song schema version.".into());
     }
@@ -161,7 +161,6 @@ fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(),
     let updated_at = required_string(song, "updatedAt")?;
     let song_json = encode(song)?;
 
-    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
     transaction.execute(
         "INSERT INTO songs (id, title, artists_json, song_json, updated_at)
          VALUES (?1, ?2, ?3, ?4, ?5)
@@ -174,21 +173,36 @@ fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(),
 
     for (section_index, section) in sections.iter().enumerate() {
         let section_id = required_string(section, "id")?;
-        insert_record(&transaction, "song_sections", section_id, id, section_index, section)?;
+        insert_record(transaction, "song_sections", section_id, id, section_index, section)?;
         let lines = section.get("lines").and_then(Value::as_array).ok_or("Section lines must be an array.")?;
         for (line_index, line) in lines.iter().enumerate() {
             let line_id = required_string(line, "id")?;
-            insert_record(&transaction, "lyric_lines", line_id, section_id, line_index, line)?;
+            insert_record(transaction, "lyric_lines", line_id, section_id, line_index, line)?;
             let chords = line.get("chords").and_then(Value::as_array).ok_or("Line chords must be an array.")?;
             for (chord_index, chord) in chords.iter().enumerate() {
                 let chord_id = required_string(chord, "id")?;
-                insert_record(&transaction, "chord_events", chord_id, line_id, chord_index, chord)?;
+                insert_record(transaction, "chord_events", chord_id, line_id, chord_index, chord)?;
             }
         }
     }
     for (source_index, source) in sources.iter().enumerate() {
         let source_id = required_string(source, "id")?;
-        insert_record(&transaction, "song_sources", source_id, id, source_index, source)?;
+        insert_record(transaction, "song_sources", source_id, id, source_index, source)?;
+    }
+    Ok(())
+}
+
+fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(), String> {
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+    write_song(&transaction, song)?;
+    transaction.commit().map_err(|error| error.to_string())
+}
+
+fn replace_all_songs_connection(connection: &mut Connection, songs: &[Value]) -> Result<(), String> {
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM songs", []).map_err(|error| error.to_string())?;
+    for song in songs {
+        write_song(&transaction, song)?;
     }
     transaction.commit().map_err(|error| error.to_string())
 }
@@ -197,6 +211,15 @@ fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(),
 pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
     let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
     save_song_connection(&mut connection, &song)
+}
+
+#[tauri::command]
+pub fn replace_all_songs(
+    database: tauri::State<'_, std::sync::Mutex<Connection>>,
+    songs: Vec<Value>,
+) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    replace_all_songs_connection(&mut connection, &songs)
 }
 
 #[tauri::command]

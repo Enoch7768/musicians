@@ -167,7 +167,7 @@ fn validate_song_value(song: &Value) -> Result<(), String> {
         let value = object.get(field).and_then(Value::as_str).unwrap();
         if value.len() < 11 || !value.as_bytes().get(4).is_some_and(|v| *v == b'-')
             || !value.as_bytes().get(7).is_some_and(|v| *v == b'-')
-            || !value.contains('T') || !value.ends_with('Z') && !value.contains('+') {
+            || !value.contains('T') || { let time = value.split_once('T').map(|(_, time)| time).unwrap_or(""); !(time.ends_with('Z') || time.contains('+') || time.rfind('-').is_some()) } {
             return Err(format!("Song field '{field}' must be an ISO timestamp."));
         }
     }
@@ -182,8 +182,6 @@ fn validate_song_value(song: &Value) -> Result<(), String> {
     let sections = object.get("sections").and_then(Value::as_array).ok_or("Song sections must be an array.")?;
     let sources = object.get("sources").and_then(Value::as_array).ok_or("Song sources must be an array.")?;
     let mut ids = std::collections::HashSet::<String>::new();
-    let song_id = required_string(song, "id")?;
-    ids.insert(song_id.to_string());
 
     for (si, section) in sections.iter().enumerate() {
         let path = format!("sections[{si}]");

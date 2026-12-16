@@ -2,7 +2,7 @@
 
 A local-first musician's workstation for building, organizing, transposing, discovering, studying, and performing songs.
 
- > **Project status:** Early development. The PWA songbook interface, shared song model, initial SQLite/IndexedDB persistence, and versioned songbook backup/restore workflow are implemented. Ubuntu CI quality checks have passed on a recent run; Windows native SQLite and Tauri verification remain outstanding. Phase 0 is still open.
+**Project status:** Early development. The PWA songbook interface, shared song model, initial SQLite/IndexedDB persistence, and versioned songbook backup/restore workflow are implemented. Ubuntu CI quality checks have passed on a recent run; Windows native SQLite and Tauri verification remain outstanding. Phase 0 is still open.
 
 ## Product vision
 
@@ -33,7 +33,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - Versioned `@musicians/song-model` package with canonical song, section, lyric, chord-event and provenance types plus runtime validation
 - Framework-independent `@musicians/domain` package with initial pitch, key-aware scale spelling and root-aware chord-tone spelling, diatonic triad/seventh-chord, extended/altered chord, key/progression transposition, section key changes, Nashville, Roman numeral, solfege and transposition primitives
 
-See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and verification gaps. The dependency lockfile has not yet been generated.
+See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and remaining verification gaps. The pnpm lockfile is committed.
 
 ## Documentation map
 
@@ -119,4 +119,4 @@ pnpm format:check
 pnpm desktop:build
 ```
 
-For the complete prerequisite checks and sequential verification run, use [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from Developer PowerShell for Visual Studio. The first successful install generates `pnpm-lock.yaml`; commit it so subsequent installs and CI can use frozen-lockfile mode.
+For the complete prerequisite checks and sequential verification run, use [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from Developer PowerShell for Visual Studio. The committed `pnpm-lock.yaml` makes subsequent installs and CI reproducible with frozen-lockfile mode.

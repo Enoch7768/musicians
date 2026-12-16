@@ -182,9 +182,9 @@ export function spellChordTones(chordSymbol: string): readonly SpelledChordTone[
   }
   for (const extension of chord.extensions) {
     if (extension === 6) explicit.push({ interval: 9, degree: 6, label: "6" });
-    if (extension === 9) explicit.push({ interval: 2, degree: 9, label: "9" });
-    if (extension === 11) explicit.push({ interval: 5, degree: 11, label: "11" });
-    if (extension === 13) explicit.push({ interval: 9, degree: 13, label: "13" });
+    if (extension >= 9) explicit.push({ interval: 2, degree: 9, label: "9" });
+    if (extension >= 11) explicit.push({ interval: 5, degree: 11, label: "11" });
+    if (extension >= 13) explicit.push({ interval: 9, degree: 13, label: "13" });
   }
   const explicitByInterval = new Map(explicit.map((item) => [item.interval, item]));
   const degreeForInterval: Readonly<Record<number, readonly [number, string]>> = {

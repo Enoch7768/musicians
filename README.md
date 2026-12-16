@@ -29,6 +29,7 @@ Musician's Notebook helps musicians keep a dependable songbook with lyrics, chor
 - Vite **8.4.4** for the PWA build
 - Tauri **2.13.1** for the Windows desktop wrapper
 - pnpm workspace with `apps/*` and `packages/*`
+- Versioned `@musicians/song-model` package with canonical song, section, lyric, chord-event and provenance types plus runtime validation
 - Framework-independent `@musicians/domain` package with initial pitch, key-aware scale spelling and root-aware chord-tone spelling, diatonic triad/seventh-chord, extended/altered chord, key/progression transposition, section key changes, Nashville, Roman numeral, solfege and transposition primitives
 
 See [Phase 0 audit](docs/PHASE_0_AUDIT.md) for the selected architecture and verification gaps. The dependency lockfile has not yet been generated.

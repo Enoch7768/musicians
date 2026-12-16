@@ -260,3 +260,47 @@ export function analyzeHarmonicFunction(
     explanation: "The chord does not match the selected or parallel major/minor triad collections, and no supported secondary-dominant pattern was found.",
   };
 }
+
+
+export type HarmonicResolutionStatus = "resolved" | "notResolved" | "noFollowingChord" | "notApplicable";
+
+export interface HarmonicProgressionItem {
+  readonly index: number;
+  readonly chord: string;
+  readonly analysis: HarmonicFunctionAnalysis;
+  readonly resolutionToNext: HarmonicResolutionStatus;
+}
+
+/**
+ * Add immediate next-chord context to the bounded chord analyser.
+ * A candidate is marked resolved only when the following chord root equals
+ * the target scale degree. This does not evaluate voice-leading or prove
+ * tonal function across a whole phrase.
+ */
+export function analyzeHarmonicProgression(
+  chordSymbols: readonly string[],
+  tonic: string,
+  scaleType: ScaleType = "major",
+  direction: MelodicMinorDirection = "ascending",
+): readonly HarmonicProgressionItem[] {
+  const scale = getScale(tonic, scaleType, direction);
+  return chordSymbols.map((chordSymbol, index) => {
+    const analysis = analyzeHarmonicFunction(chordSymbol, tonic, scaleType, direction);
+    if (analysis.targetDegree === undefined
+      || (analysis.classification !== "secondaryDominant"
+        && analysis.classification !== "secondaryLeadingTone")) {
+      return { index, chord: chordSymbol, analysis, resolutionToNext: "notApplicable" };
+    }
+    if (index === chordSymbols.length - 1) {
+      return { index, chord: chordSymbol, analysis, resolutionToNext: "noFollowingChord" };
+    }
+    const targetPitchClass = scale.notes[analysis.targetDegree - 1]!;
+    const nextRoot = parseChord(chordSymbols[index + 1]!).rootPitchClass;
+    return {
+      index,
+      chord: chordSymbol,
+      analysis,
+      resolutionToNext: nextRoot === targetPitchClass ? "resolved" : "notResolved",
+    };
+  });
+}

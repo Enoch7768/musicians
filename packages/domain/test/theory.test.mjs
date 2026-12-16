@@ -133,3 +133,11 @@ test("chord tones retain diatonic and altered interval spelling", () => {
   });
   assert.deepEqual(spellChordTones("C13").map((tone) => tone.note), ["C", "D", "E", "F", "G", "A", "Bb"]);
 });
+
+
+test("duplicate and enharmonically colliding chord modifiers are rejected", () => {
+  assert.throws(() => parseChord("C7b9b9"), /Duplicate chord modifier/);
+  assert.throws(() => parseChord("C7b5#11"), /Conflicting enharmonic chord alterations/);
+  assert.throws(() => parseChord("C7#5b13"), /Conflicting enharmonic chord alterations/);
+  assert.equal(parseChord("C7b9#11").quality, "dominant7");
+});

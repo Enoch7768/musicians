@@ -280,7 +280,7 @@ export class SongbookApp {
     const collections = this.collections
       .map(
         (item) =>
-          `<article class="organization-card"><div><strong>${escapeHtml(item.name)}</strong><small>${item.songIds.length} songs</small><p>${item.songIds.map((songId) => escapeHtml(this.songs.find((song) => song.id === songId)?.title ?? "Missing song reference")).join(" · ")}</p></div><button type="button" class="text-button danger-text" data-action="delete-collection" data-id="${escapeHtml(item.id)}">Delete</button></article>`,
+          `<article class="organization-card"><div><strong>${escapeHtml(item.name)}</strong><small>${item.songIds.length} songs</small><ul class="collection-song-list">${item.songIds.map((songId) => `<li><span>${escapeHtml(this.songs.find((song) => song.id === songId)?.title ?? "Missing song reference")}</span><button type="button" class="text-button danger-text" data-action="remove-collection-song" data-collection-id="${escapeHtml(item.id)}" data-song-id="${escapeHtml(songId)}" aria-label="Remove song from ${escapeHtml(item.name)}">Remove</button></li>`).join("")}</ul></div><button type="button" class="text-button danger-text" data-action="delete-collection" data-id="${escapeHtml(item.id)}">Delete</button></article>`,
       )
       .join("");
     return `<section class="organization-panel"><div class="organization-heading"><div><span class="page-kicker">PLAN YOUR MUSIC</span><h2>Setlists & collections</h2><p>Build a running order for a performance or group songs into reusable collections.</p></div><div><button class="secondary-button compact-button" type="button" data-action="new-setlist">＋ New setlist</button> <button class="secondary-button compact-button" type="button" data-action="new-collection">＋ New collection</button></div></div><div class="organization-columns"><section class="organization-group"><h3>Setlists</h3><div class="organization-add"><label class="field"><span>Choose setlist</span><select data-role="target-setlist" ${this.setlists.length ? "" : "disabled"}>${setlistOptions || '<option value="">Create a setlist first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="setlist-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-setlist" ${!this.setlists.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${setlists || '<p class="organization-empty">No setlists yet. Create one for your next performance.</p>'}</section><section class="organization-group"><h3>Collections</h3><div class="organization-add"><label class="field"><span>Choose collection</span><select data-role="target-collection" ${this.collections.length ? "" : "disabled"}>${collectionOptions || '<option value="">Create a collection first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="collection-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-collection" ${!this.collections.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${collections || '<p class="organization-empty">No collections yet. Group songs by style, occasion or band.</p>'}</section></div></section>`;
@@ -772,6 +772,22 @@ export class SongbookApp {
         updatedAt: new Date().toISOString(),
       });
       await this.loadOrganization();
+      this.render();
+      return;
+    }
+    if (action === "remove-collection-song") {
+      const collection = this.collections.find(
+        (item) => item.id === button.dataset.collectionId,
+      );
+      const songId = button.dataset.songId;
+      if (!collection || !songId || !collection.songIds.includes(songId)) return;
+      await this.repository.saveCollection({
+        ...collection,
+        songIds: collection.songIds.filter((id) => id !== songId),
+        updatedAt: new Date().toISOString(),
+      });
+      await this.loadOrganization();
+      this.message = "Song removed from collection.";
       this.render();
       return;
     }

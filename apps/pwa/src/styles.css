@@ -1058,3 +1058,27 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+.organization-card .collection-song-list {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.collection-song-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.collection-song-list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.collection-song-list .text-button {
+  flex: 0 0 auto;
+  font-size: 11px;
+}

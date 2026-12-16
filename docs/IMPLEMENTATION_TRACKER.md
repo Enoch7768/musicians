@@ -348,10 +348,10 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 ### 2026-12-16 — Setlists/collections persistence, UI and backup v2
 
 - SQLite migration `0002_organization_records.sql` and IndexedDB v2 store setlists and collections separately from canonical songs. Existing IndexedDB v1 song records are retained during upgrade.
-- Native Tauri commands and the PWA management panel support create/list/update/delete flows for setlists and collections, including adding/removing songs.
+- Native Tauri commands and the PWA management panel support create/list/update/delete flows for setlists and collections, including adding/removing songs and removing individual collection members.
 - Backup format v2 exports songs, setlists and collections. Version-1 song-only backups remain importable and preserve local organization records.
 - Added `NotebookRepository.replaceAllNotebook`, implemented as one three-store IndexedDB transaction and one immediate SQLite transaction, so restore cannot partially replace songs while leaving stale setlists/collections.
-- Regression test sources cover v2 export, preview, keep/replace conflict behavior across all record families, v1 compatibility, invalid-record rejection, and atomic IndexedDB/SQLite replacement. Await current Essential CI; do not claim these tests passed until the run completes.
+- Regression tests cover v2 export, preview, keep/replace conflict behavior across all record families, v1 compatibility, invalid-record rejection, and atomic IndexedDB/SQLite replacement. Essential CI run #171 passed both the Ubuntu TypeScript/tests/PWA build/formatting job and the Windows native SQLite/desktop build job (commit `1834d45505833154b0453b0b91a72711d15a1bdb`).
 - Commits: `73e3dd19da8ab484aacdf64473c61f49243f4e75` and `6ab2bf9a4d520dc4d3fd1cbb6b5dd47f2d2cbade`.
 - Phase 2 remains open pending full CI, real-browser IndexedDB testing, desktop Windows build/runtime verification and final docs/handoff reconciliation.
 
@@ -360,3 +360,9 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - TypeScript typecheck passed on commit `eacc343395a477ead08180a4b0b4054705848112`.
 - Unit tests exposed a test-fixture callback bug: passing `structuredClone` directly to `Array.map` forwarded the numeric index as clone options. Four backup tests failed for this reason; adapter and model test groups passed.
 - Corrected the fixture to use an explicit one-argument clone callback. The next run must confirm the full suite and formatting. Windows native SQLite test job had not completed when this note was recorded.
+
+
+### CI verification — run #171
+
+- Commit `1834d45505833154b0453b0b91a72711d15a1bdb` passed both required jobs: Ubuntu typecheck, unit tests, PWA build and formatting; Windows native SQLite tests and Tauri desktop build.
+- This is CI evidence, not a substitute for interactive browser testing on a real browser or running the packaged app on a user's Windows machine.

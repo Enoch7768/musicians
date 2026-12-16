@@ -82,6 +82,7 @@ A task is complete only when the relevant code/configuration exists and required
 ## Phase 2 — Local storage and songbook
 
 - [x] Add canonical versioned song/section/lyric/chord/source TypeScript records and untrusted-input validation (`@musicians/song-model`; compile/test execution pending).
+- [x] Document independent song-schema and storage-schema versioning plus SQLite/IndexedDB migration and repository-contract strategy.
 - [ ] Canonical schema and migrations.
 - [ ] SQLite adapter.
 - [ ] IndexedDB adapter.
@@ -147,6 +148,12 @@ A task is complete only when the relevant code/configuration exists and required
 - Added runtime validation for required fields, unique nested IDs, supported schema/verification/provenance values, meter/tempo/capo bounds, Unicode code-point chord anchors, inferred-only confidence and integer millisecond timing.
 - Added six Node test cases covering valid Unicode anchors and invalid IDs, anchors, confidence, schema/meter and timestamps. **Not executed** because this environment has no pnpm and only Node 22.16.0; the workspace requires Node 26.15.0 and pnpm 12.29.0.
 - This is the canonical model/validation slice only. Persistence adapters, migrations, repository contracts and import/export remain open.
+
+
+### 2026-12-16 — Phase 2 persistence and migration contract
+
+- Added `docs/STORAGE_AND_MIGRATIONS.md` defining separate portable song-schema and physical storage versions, SQLite migration checksums/transactions, IndexedDB upgrade behavior, a shared repository contract, contract-test cases and safe backup/import requirements.
+- This is an implementation specification, not a claim that SQLite, IndexedDB or backup adapters exist.
 
 ## Evidence log
 

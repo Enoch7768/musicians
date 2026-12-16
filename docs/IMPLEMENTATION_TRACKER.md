@@ -106,6 +106,11 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Evidence log
 
+### 2026-12-16 — Phase 1 chord grammar ambiguity checks
+
+- Parser now rejects duplicate modifier tokens and altered tensions that collide enharmonically in the pitch-class interval representation while claiming distinct compound degrees.
+- Added rejection tests for duplicate b9, b5/#11 and #5/b13 combinations, plus a supported altered-chord regression case. **Not executed**.
+
 ### 2026-12-16 — Phase 1 transposition regression coverage
 
 - Added deterministic round-trip coverage across every semitone offset from -12 through +12 for slash-chord transposition and for major/natural-minor/harmonic-minor/melodic-minor key contexts.

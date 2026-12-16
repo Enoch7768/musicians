@@ -131,3 +131,12 @@ A new agent should be able to resume from these files without asking the user to
 - Original suffix remains available for transposition serialization.
 - Tests were added to `packages/domain/test/theory.test.mjs`; **not executed**.
 - Treat this as a practical subset, not a complete chord grammar. Check ambiguous symbols and enharmonic spelling before expanding further.
+
+
+### Phase 1 latest — key context and progression transposition
+
+- New module: `packages/domain/src/keys.ts`.
+- Public APIs: `transposeKey`, `transposeProgression`, `findSectionKeyChanges`.
+- Key/progression transposition retains mode and melodic-minor direction, transposes chord roots and slash bass by the same integer offset, and uses a consistent spelling preference.
+- Section key-change reporting is explicit metadata comparison across adjacent sections; it is not automatic harmonic analysis.
+- Tests are in `packages/domain/test/analysis.test.mjs`; they are authored but **not executed**.

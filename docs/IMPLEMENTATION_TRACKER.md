@@ -1,3 +1,10 @@
+### 2026-12-16 — Phase 1 expanded modal interchange source collections
+
+- Broadened borrowed triad/seventh matching beyond parallel natural major/minor to the other supported scale collections: major, natural minor, harmonic minor and melodic minor directions.
+- Borrowed results now identify `borrowedFrom` and `borrowedDirection`; exact selected-scale and secondary-function matches retain precedence.
+- Added a C-major E♭ augmented triad regression case identifying harmonic-minor borrowing and updated the Fm7 expected source metadata. **Not executed**.
+- This does not claim all church modes, every chromatic relationship or phrase-level modal analysis.
+
 ### 2026-12-16 — Phase 1 progression-aware resolution context
 
 - Added `analyzeHarmonicProgression`, which enriches each chord's bounded harmonic classification with an immediate next-chord target-root check.

@@ -6,6 +6,13 @@ import {
   type ChordEvent,
 } from "@musicians/song-model";
 import {
+  exportSongbook,
+  previewBackup,
+  restoreSongbook,
+  type BackupPreview,
+  type SongBackup,
+} from "@musicians/songbook/backup";
+import {
   findSong,
   removeSong,
   saveSong,
@@ -137,6 +144,8 @@ export class SongbookApp {
     localStorage.getItem("mn-theme") === "light" ? "light" : "dark";
   private isNewSong = false;
   private loadSequence = 0;
+  private backupCandidate: SongBackup | null = null;
+  private backupPreview: BackupPreview | null = null;
 
   constructor(
     private readonly repository: SongRepository,
@@ -156,7 +165,14 @@ export class SongbookApp {
       }
       if (this.view === "editor") this.syncEditorDraft();
     });
-    this.root.addEventListener("change", () => {
+    this.root.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.role === "backup-file") {
+        const file = target.files?.[0];
+        if (file) void this.readBackupFile(file);
+        target.value = "";
+        return;
+      }
       if (this.view === "editor") this.syncEditorDraft();
     });
     this.root.dataset.theme = this.theme;
@@ -215,12 +231,59 @@ export class SongbookApp {
       <main class="library-main">
         <div class="page-kicker">YOUR MUSIC, IN ONE PLACE</div>
         <div class="library-heading"><div><h1>Your songbook<span class="accent-period">.</span></h1><p class="page-intro">Keep the chords, lyrics and details exactly how your band plays them.</p></div><button class="primary-button" type="button" data-action="new"><span>＋</span> New song</button></div>
-        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input data-role="search" type="search" value="${escapeHtml(this.query)}" placeholder="Search songs or artists…" aria-label="Search songs or artists"><kbd>/</kbd></label><span class="result-count">${count} ${count === 1 ? "song" : "songs"}</span></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input data-role="search" type="search" value="${escapeHtml(this.query)}" placeholder="Search songs or artists…" aria-label="Search songs or artists"><kbd>/</kbd></label><div class="library-tools"><span class="result-count">${count} ${count === 1 ? "song" : "songs"}</span><button class="secondary-button compact-button" type="button" data-action="export-backup">Export backup</button><button class="secondary-button compact-button" type="button" data-action="import-backup">Import backup</button><input hidden type="file" accept="application/json,.json" data-role="backup-file" aria-label="Choose a Musician's Notebook backup"></div></div>
         ${this.message ? `<p class="notice" role="status">${escapeHtml(this.message)}</p>` : ""}
+        ${this.renderBackupPreview()}
         ${count ? `<div class="song-grid">${this.songs.map(songCard).join("")}</div>` : `<section class="empty-state"><div class="empty-icon">♫</div><h2>${this.query ? "No matches this time." : "Your first song starts here."}</h2><p>${this.query ? "Try another title or artist name." : "Add a song, map its sections, and place chord symbols right above the lyric line."}</p>${this.query ? "" : '<button class="primary-button" type="button" data-action="new">Create your first song</button>'}</section>`}
       </main>
       <footer class="footer"><span>Musician's Notebook</span><span>Private by design · Local-first</span></footer>
     </div>`;
+  }
+
+  private renderBackupPreview(): string {
+    if (!this.backupPreview) return "";
+    const preview = this.backupPreview;
+    if (!preview.valid) {
+      return `<section class="backup-preview" role="alert"><div><strong>Backup could not be read.</strong><p>${preview.issues.map((issue) => escapeHtml(issue.message)).join("<br>")}</p></div><button class="text-button" type="button" data-action="cancel-import">Dismiss</button></section>`;
+    }
+    return `<section class="backup-preview"><div class="backup-preview-heading"><div><strong>Backup ready to restore</strong><p>${preview.total} songs · ${preview.newSongs} new · ${preview.conflicts.length} ID conflicts</p></div><button class="text-button" type="button" data-action="cancel-import">Cancel</button></div>${preview.conflicts.length ? `<div class="backup-conflicts"><strong>Existing songs with matching IDs</strong>${preview.conflicts.slice(0, 8).map((conflict) => `<div><span>${escapeHtml(conflict.title)}</span><small>${conflict.identical ? "Identical copy" : "Different saved version"} · ${escapeHtml(conflict.id)}</small></div>`).join("")}${preview.conflicts.length > 8 ? `<small>And ${preview.conflicts.length - 8} more…</small>` : ""}</div>` : ""}<div class="backup-actions"><button class="secondary-button" type="button" data-action="restore-keep">Add new · Keep existing</button><button class="primary-button" type="button" data-action="restore-replace">Replace conflicts</button></div><small>Restore is validated first and committed as one all-or-nothing library transaction.</small></section>`;
+  }
+
+  private async readBackupFile(file: File): Promise<void> {
+    try {
+      if (file.size > 50 * 1024 * 1024) throw new Error("Backup files must be 50 MB or smaller.");
+      const parsed: unknown = JSON.parse(await file.text());
+      const current = await exportSongbook(this.repository);
+      const preview = previewBackup(parsed, current.songs);
+      this.backupPreview = preview;
+      this.backupCandidate = preview.valid ? parsed as SongBackup : null;
+      this.message = preview.valid ? "" : "The selected file is not a valid Musician's Notebook backup.";
+    } catch (error) {
+      this.backupCandidate = null;
+      this.backupPreview = { valid: false, total: 0, newSongs: 0, conflicts: [], issues: [{ index: -1, message: error instanceof Error ? error.message : "Could not read this backup file." }] };
+      this.message = "Backup import failed. Your library has not been changed.";
+    }
+    this.render();
+  }
+
+  private async applyBackup(strategy: "keep-existing" | "replace-existing"): Promise<void> {
+    if (!this.backupCandidate || !this.backupPreview?.valid) return;
+    this.busy = true;
+    this.message = "Restoring your songbook…";
+    this.render();
+    try {
+      const result = await restoreSongbook(this.repository, this.backupCandidate, strategy);
+      this.message = `Backup restored: ${result.restored} songs processed. Existing conflicts were ${strategy === "keep-existing" ? "kept" : "replaced"}.`;
+      this.backupCandidate = null;
+      this.backupPreview = null;
+      this.query = "";
+      await this.loadSongs();
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : "Restore failed; your existing library was preserved.";
+    } finally {
+      this.busy = false;
+      this.render();
+    }
   }
 
   private renderEditor(): void {

@@ -233,3 +233,10 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Validation covers stable unique IDs, key/meter/tempo/capo metadata, Unicode code-point lyric anchors, chord provenance/review state, inferred-only confidence and millisecond timing.
 - Six test cases are committed but not executed. Do not claim this package compiles or passes tests until the pinned workspace toolchain runs.
 - Next: review/finalize migration policy, add repository interfaces, then implement SQLite and IndexedDB adapters against shared contract tests.
+
+### Phase 2 repository boundary — 2026-12-16
+
+- `packages/songbook` now defines the asynchronous `SongRepository` port and validation-first `saveSong`, `findSong` and `removeSong` use cases.
+- It depends on `@musicians/song-model` via `workspace:*`; the song-model package exports its built ESM/types entrypoint.
+- Test source covers valid save, invalid input without writes, lookup and removal; it has not been executed.
+- Next: build the shared repository contract suite, then implement SQLite and IndexedDB adapters against it. Do not implement adapter-specific behavior in the shared package.

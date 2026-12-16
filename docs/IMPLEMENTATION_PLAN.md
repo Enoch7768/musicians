@@ -16,7 +16,7 @@ Tasks:
 7. Verify desktop and PWA shells can build before feature work.
 8. Record actual commands, tool versions and baseline results.
 
-Exit gate: clean install, typecheck, lint, unit test and build succeed on a documented Windows environment and CI.
+Exit gate: clean install, typecheck, format check, unit test and build succeed on a documented Windows environment and CI.
 
 ## Phase 1 — Canonical music theory engine
 

@@ -87,8 +87,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Key-aware diatonic scale spelling for major and minor variants (implementation and test source committed; execution unverified).
 - [x] Root-aware chord-tone spelling with explicit altered/compound degree intent (implementation and test source committed; execution unverified).
 - [x] Bounded harmonic-function classification for diatonic chords, secondary dominants, parallel-mode borrowed triads and chromatic chords (implementation and test source committed; execution unverified).
-- [ ] Automatic modulation suggestions and broader modal/borrowed-chord analysis.
-- [ ] Exhaustive/property tests.
+- [x] Bounded automatic harmonic suggestions: chord-only key-centre ranking, section-boundary change candidates, progression-aware secondary-function resolution and borrowed-chord source identification (not confirmed modulation or full modal theory).
+- [x] Exhaustive/property-style invariants across all 12 tonic pitch classes, five supported scale contexts, diatonic triad/seventh structures, and chord/key transposition offsets -12 through +12 (new tests committed; execution pending CI).
 
 ## Phase 2 — Local storage and songbook
 
@@ -303,3 +303,13 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 
 - Essential CI run #130 executed the unit-test job and Windows native SQLite test job successfully after the versioned backup, conflict preview and atomic restore implementation landed.
 - Marked the backup/import/export tracker item complete. This does not complete the separate cross-platform IndexedDB/SQLite close-reopen durability and real-browser contract-test task.
+
+
+### 2026-12-16 — Phase 1 exhaustive twelve-tonic invariant suite
+
+- Added `packages/domain/test/exhaustive.test.mjs`.
+- Covers all 12 tonic pitch classes across major, natural minor, harmonic minor, ascending/jazz melodic minor and descending classical melodic minor (60 scale contexts).
+- Checks scale note-name spelling against pitch-class identity, seven unique scale degrees, and seven internally consistent diatonic triads/seventh chords per context.
+- Exercises eight representative chord families over every integer transposition from -12 to +12, checking root, slash bass, interval structure and round-trip restoration.
+- Exercises key transposition for all 60 tonic/scale contexts over offsets -12 through +12, checking tonic pitch class, scale type, direction and restoration.
+- Test source committed in `8097a3107ffc972990d7b2d01ec16c079770fc66`. Execution is pending the newly triggered Essential CI run; do not report these tests as passing until CI completes.

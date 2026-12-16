@@ -106,6 +106,12 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Evidence log
 
+### 2026-12-16 — Phase 1 borrowed seventh chords and notation markers
+
+- Extended parallel-mode borrowing detection to recognize matching seventh-chord shapes as well as triads. Added Fm7 and Abmaj7 borrowed-chord cases in C major.
+- Roman and Nashville notation now preserve minor7, minor-major7, half-diminished7 and diminished7 markers rather than collapsing them to triad labels.
+- Added regression test source for minor7, half-diminished7, diminished7 and minor-major7 notation. **Not executed**.
+
 ### 2026-12-16 — Phase 1 chord grammar ambiguity checks
 
 - Parser now rejects duplicate modifier tokens and altered tensions that collide enharmonically in the pitch-class interval representation while claiming distinct compound degrees.

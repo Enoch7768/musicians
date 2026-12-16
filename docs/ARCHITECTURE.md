@@ -70,15 +70,15 @@ The UI decision is recorded in D-013: framework-free TypeScript + DOM, with nati
 
 ## 5. Persistence ports
 
-Define repository interfaces before implementing adapters:
-- SongRepository
+The initial SongRepository interface and adapters are now present. Keep repository interfaces separate from application code:
+- SongRepository (initial SQLite and IndexedDB adapters implemented; runtime verification pending)
 - SetlistRepository
 - PreferencesRepository
 - MediaRepository
 - BackupRepository
 - JobRepository (persist resumable job metadata, not secrets)
 
-SQLite and IndexedDB adapters must conform to the same behavioral contract. Use migrations and schema versions. Transactions must protect related song/section/chord updates.
+SQLite and IndexedDB adapters must conform to the same behavioral contract. The initial SQLite schema uses checksum-tracked migrations and normalized ordered child tables while retaining the canonical song JSON aggregate. IndexedDB stores one canonical aggregate per record for atomic replacement. Use independent record and storage schema versions. Transactions must protect related song/section/chord updates.
 
 ## 6. Local data layout
 

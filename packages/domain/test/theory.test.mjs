@@ -84,8 +84,11 @@ test("extended chord symbols derive explicit seventh and extension tones", () =>
   assert.deepEqual(chordPitchClasses(parseChord("Cmaj9")), [0, 2, 4, 7, 11]);
   assert.deepEqual(chordPitchClasses(parseChord("Cm11")), [0, 2, 3, 5, 7, 10]);
   assert.deepEqual(chordPitchClasses(parseChord("C6")), [0, 4, 7, 9]);
+  assert.equal(parseChord("C9").quality, "dominant7");
+  assert.equal(parseChord("Cmaj9").quality, "major7");
   assert.equal(parseChord("Cm9").quality, "minor7");
   assert.equal(parseChord("Cø7").quality, "halfDiminished7");
+  assert.equal(parseChord("Cdim7").quality, "diminished7");
 });
 
 test("altered, added and omitted tones are represented without losing the chord root", () => {

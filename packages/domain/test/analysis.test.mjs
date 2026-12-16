@@ -16,6 +16,7 @@ test('Roman numeral analysis respects major-key quality and degree', () => {
 
 test('Roman analysis marks chromatic roots instead of forcing diatonic labels', () => {
   assert.equal(analyzeRomanNumeral('Eb', 'C'), '♭III');
+  assert.equal(analyzeRomanNumeral('D#', 'C'), '♯II');
   assert.equal(analyzeRomanNumeral('F#7', 'C'), '♯IV7');
 });
 

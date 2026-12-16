@@ -207,3 +207,8 @@ The bounded harmonic analyser recognizes diminished-family triads, half-diminish
 ### Expanded modal interchange source collections
 
 Borrowed-chord detection now checks tertian triad and seventh-chord matches against every other supported scale collection at the same tonic: major, natural minor, harmonic minor and melodic minor (ascending/jazz and classical descending contexts). A borrowed result exposes `borrowedFrom` and `borrowedDirection` so the UI can identify the source collection. The selected scale is excluded, and exact current-key diatonic and secondary-function matches retain precedence. This is a bounded collection match, not a complete catalogue of church modes, chromatic-mediant relationships or phrase-level modal analysis.
+
+
+### Chord-only key-centre suggestions
+
+`suggestKeyCenters(chordSymbols)` ranks up to five major/natural-minor key-centre hypotheses across all twelve tonic pitch classes. Its bounded score combines exact diatonic triad/seventh matches, tonic-chord occurrences, and adjacent dominant-to-tonic root/quality patterns; roots outside the candidate scale are penalized. The result includes per-candidate evidence counts, a coarse low/medium/high confidence label, and an explicit warning that melody, bass emphasis, phrase endings and arrangement must be checked. This is not automatic key detection or modulation detection: it does not model note durations, melody, bass lines, phrase boundaries, section changes or the full harmonic vocabulary. Short and ambiguous progressions should remain low-confidence.

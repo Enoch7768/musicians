@@ -1,36 +1,19 @@
 import "./styles.css";
+import { SongbookApp } from "./app.js";
 import { openSongLibrary } from "./storage.js";
 
-const connectionStatus =
-  document.querySelector<HTMLElement>("#connection-status");
-let localLibraryStatus = "opening";
-
-function updateConnectionStatus(): void {
-  if (!connectionStatus) return;
-  const network = navigator.onLine ? "Online" : "Offline";
-  connectionStatus.textContent =
-    localLibraryStatus === "ready"
-      ? `${network} · local song library ready`
-      : localLibraryStatus === "error"
-        ? `${network} · local library unavailable`
-        : `${network} · opening local library…`;
-}
-
-window.addEventListener("online", updateConnectionStatus);
-window.addEventListener("offline", updateConnectionStatus);
-updateConnectionStatus();
+const root = document.querySelector<HTMLElement>("#app");
+if (!root) throw new Error("The application root is missing.");
 
 const isTauriDesktop = "__TAURI_INTERNALS__" in window;
 
+root.innerHTML = `<main class="boot-screen"><span class="brand-mark">♪</span><p>Opening your music workspace…</p></main>`;
+
 void openSongLibrary(isTauriDesktop)
-  .then(() => {
-    localLibraryStatus = "ready";
-    updateConnectionStatus();
-  })
+  .then((repository) => new SongbookApp(repository, root))
   .catch((error: unknown) => {
-    localLibraryStatus = "error";
     console.error("Local song library could not be opened", error);
-    updateConnectionStatus();
+    root.innerHTML = `<main class="boot-screen boot-error"><span class="brand-mark">!</span><h1>Your library couldn't open</h1><p>${error instanceof Error ? error.message : "The local database is unavailable."}</p><button class="primary-button" type="button" onclick="location.reload()">Try again</button></main>`;
   });
 
 if ("serviceWorker" in navigator && import.meta.env.PROD && !isTauriDesktop) {

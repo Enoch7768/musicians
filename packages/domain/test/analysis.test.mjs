@@ -110,6 +110,10 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(analyzeRomanNumeral("Am7", "C"), "vi7");
   assert.equal(analyzeRomanNumeral("Bm7b5", "C"), "viiø7");
   assert.equal(analyzeNashvilleNumber("Am7", "C"), "6m7");
+  assert.equal(analyzeRomanNumeral("AmMaj7", "C"), "viMaj7");
+  assert.equal(analyzeRomanNumeral("Bdim7", "C"), "vii°7");
+  assert.equal(analyzeRomanNumeral("Bm7b5", "C"), "viiø7");
+  assert.equal(analyzeNashvilleNumber("Bm7b5", "C"), "7ø7");
   assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");
   assert.equal(analyzeHarmonicFunction("F#dim", "C").classification, "chromatic");
 });

@@ -762,9 +762,10 @@ fn delete_song_connection(connection: &mut Connection, id: &str) -> Result<bool,
             .map_err(|error| error.to_string())?;
         statement
             .query_map([], |row| row.get(0))
-            .map_err(|error| error.to_string())?
-            .collect::<Result<_, _>>()
-            .map_err(|error| error.to_string())?
+            .map_err(|error| error.to_string())?;
+        let records = rows.collect::<Result<Vec<String>, _>>()
+            .map_err(|error| error.to_string())?;
+        records
     };
     for json in setlist_json {
         let mut setlist: Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;
@@ -791,9 +792,10 @@ fn delete_song_connection(connection: &mut Connection, id: &str) -> Result<bool,
             .map_err(|error| error.to_string())?;
         statement
             .query_map([], |row| row.get(0))
-            .map_err(|error| error.to_string())?
-            .collect::<Result<_, _>>()
-            .map_err(|error| error.to_string())?
+            .map_err(|error| error.to_string())?;
+        let records = rows.collect::<Result<Vec<String>, _>>()
+            .map_err(|error| error.to_string())?;
+        records
     };
     for json in collection_json {
         let mut collection: Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;

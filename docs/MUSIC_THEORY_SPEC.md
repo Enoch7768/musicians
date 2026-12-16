@@ -212,3 +212,8 @@ Borrowed-chord detection now checks tertian triad and seventh-chord matches agai
 ### Chord-only key-centre suggestions
 
 `suggestKeyCenters(chordSymbols)` ranks up to five major/natural-minor key-centre hypotheses across all twelve tonic pitch classes. Its bounded score combines exact diatonic triad/seventh matches, tonic-chord occurrences, and adjacent dominant-to-tonic root/quality patterns; roots outside the candidate scale are penalized. The result includes per-candidate evidence counts, a coarse low/medium/high confidence label, and an explicit warning that melody, bass emphasis, phrase endings and arrangement must be checked. This is not automatic key detection or modulation detection: it does not model note durations, melody, bass lines, phrase boundaries, section changes or the full harmonic vocabulary. Short and ambiguous progressions should remain low-confidence.
+
+
+### Section-aware key-centre comparison
+
+`analyzeSectionKeyCenters(sections)` accepts ordered sections with unique IDs and chord-symbol arrays, and returns each section's chord-only key-centre ranking plus an interpretation for every adjacent boundary. It distinguishes stable leading hypotheses, sustained-change candidates (the destination remains the leading hypothesis in the next section), temporary-tonicization candidates (the source hypothesis returns in the following section), unconfirmed final-section changes, ambiguous transitions and low-evidence transitions. It does not claim confirmed modulation and does not yet analyse melody, bass-line duration, rhythmic emphasis, phrase boundaries or explicit user-confirmed key metadata. Each section needs enough harmonic evidence; low-confidence sections prevent strong boundary interpretations.

@@ -189,3 +189,8 @@ The analyser now recognizes diminished-family chords a semitone below a non-toni
 ### Latest theory increment — progression-aware resolution context
 
 `analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` now adds an immediate next-chord check for secondary dominant and secondary leading-tone candidates. It marks the candidate resolved only when the next chord root equals the target scale degree; otherwise it reports not resolved or no following chord. This deliberately does not infer modulation or evaluate voice-leading. Regression test source is committed but not executed.
+
+
+### Latest theory increment — expanded modal interchange
+
+Borrowed-chord matching now searches other supported scale collections at the same tonic (major, natural minor, harmonic minor, melodic minor ascending/jazz and descending). The result identifies `borrowedFrom` and `borrowedDirection`. Current-scale matches and secondary dominant/leading-tone candidates keep precedence. Tests include E♭ augmented as a harmonic-minor-derived chord in C major. Tests remain unexecuted. This is not a complete church-mode or phrase-level analysis engine.

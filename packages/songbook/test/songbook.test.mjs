@@ -64,6 +64,21 @@ function memoryRepository() {
     async count() {
       return songs.size;
     },
+    async replaceAll(values) {
+      const validated = values.map((song) => {
+        const result = validateSong(song);
+        if (!result.valid) throw new TypeError("Invalid song aggregate.");
+        return structuredClone(result.value);
+      });
+      const ids = new Set(validated.map((song) => song.id));
+      if (ids.size !== validated.length) throw new TypeError("Duplicate song IDs.");
+      if (failSave) {
+        failSave = false;
+        throw new Error("Injected write failure");
+      }
+      songs.clear();
+      for (const song of validated) songs.set(song.id, song);
+    },
     failNextSave() {
       failSave = true;
     },

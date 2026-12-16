@@ -148,3 +148,16 @@ From the repository root, after installing the pinned Node.js and pnpm versions:
 - `pnpm desktop:build` builds the Tauri Windows wrapper after the PWA build.
 
 Run `tools/verify-phase0.ps1` from a Windows PowerShell environment where the MSVC compiler is available (for example, Developer PowerShell for Visual Studio). It checks the pinned toolchain and Windows prerequisites, generates the pnpm lockfile through a real install, then runs the verification commands. Do not mark a check complete based on source presence alone; record the exact command output and commit the generated lockfile.
+
+
+## Expanded exhaustive music-theory invariants
+
+The domain suite now includes `packages/domain/test/exhaustive.test.mjs`:
+
+- 12 tonic pitch classes × 5 supported scale contexts.
+- Scale spelling must parse back to the exact generated pitch classes; every scale has seven unique degrees.
+- Every supported scale context yields seven diatonic triads and seven diatonic seventh chords with roots matching the scale degrees and strictly increasing interval arrays.
+- Eight representative chord structures are transposed through every integer offset from -12 to +12; root, slash bass, chord intervals and reverse-transposition invariants are checked.
+- Key contexts are transposed through every offset from -12 to +12 for all tonic/scale contexts; tonic pitch class, scale type, melodic-minor direction and reverse transposition are checked.
+
+These tests run as part of `pnpm test` through the domain package's `node --test test/*.test.mjs` script. Their current status is **committed, awaiting CI execution** until a successful workflow result is recorded.

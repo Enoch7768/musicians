@@ -19,7 +19,7 @@
     "@musicians/song-model": "workspace:*"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "pnpm --filter @musicians/song-model build && tsc -p tsconfig.json",
     "typecheck": "pnpm --filter @musicians/song-model build && tsc -p tsconfig.json --noEmit",
     "test": "pnpm build && node --test test/*.test.mjs"
   },

@@ -106,6 +106,11 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Evidence log
 
+### 2026-12-16 — Phase 1 transposition regression coverage
+
+- Added deterministic round-trip coverage across every semitone offset from -12 through +12 for slash-chord transposition and for major/natural-minor/harmonic-minor/melodic-minor key contexts.
+- This adds property-style test cases, but they are **not executed**. The broader exhaustive/property-test task remains open until tests run and more invariants are covered.
+
 ### 2026-12-16 — Phase 1 harmonic classification correction
 
 - Corrected classification precedence: exact diatonic triad/seventh matches are checked before secondary-dominant patterns. This prevents G7 in C major from being mislabeled V7/V while preserving D7 as V7/V and A7 as V7/ii.

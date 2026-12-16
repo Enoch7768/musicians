@@ -1,5 +1,5 @@
 import { formatPitchClass, parseNote, type PitchClass, type SpellingPreference } from "./pitch.js";
-import { getScale, type ScaleType, type MelodicMinorDirection } from "./scales.js";
+import { getScale, getDiatonicTriads, type ScaleType, type MelodicMinorDirection } from "./scales.js";
 import { parseChord, type Chord, type ChordQuality } from "./chords.js";
 
 export type MinorNashvilleConvention = "majorReferential" | "minorTonic";
@@ -143,4 +143,87 @@ export function transposeChord(
     : formatPitchClass(((original.bassPitchClass + semitones) % 12 + 12) % 12, preference);
   const symbol = root + original.suffix + (bass ? "/" + bass : "");
   return { symbol, chord: parseChord(symbol) };
+}
+
+
+export type HarmonicClassification = "diatonic" | "secondaryDominant" | "borrowed" | "chromatic";
+
+export interface HarmonicFunctionAnalysis {
+  readonly romanNumeral: string;
+  readonly classification: HarmonicClassification;
+  readonly targetDegree?: number;
+  readonly explanation: string;
+}
+
+const ROMAN_BY_DEGREE = ["I", "II", "III", "IV", "V", "VI", "VII"] as const;
+
+function triadQualityForChord(quality: ChordQuality): "major" | "minor" | "diminished" | "augmented" | undefined {
+  if (quality === "major" || quality === "major7" || quality === "dominant7") return "major";
+  if (quality === "minor" || quality === "minor7" || quality === "minorMajor7") return "minor";
+  if (quality === "diminished" || quality === "halfDiminished7" || quality === "diminished7") return "diminished";
+  if (quality === "augmented") return "augmented";
+  return undefined;
+}
+
+/**
+ * Classify a chord against one explicit key context. Secondary-dominant
+ * detection is deliberately rule-based; it does not claim full functional
+ * analysis for ambiguous or altered harmony.
+ */
+export function analyzeHarmonicFunction(
+  chordSymbol: string,
+  tonic: string,
+  scaleType: ScaleType = "major",
+  direction: MelodicMinorDirection = "ascending",
+): HarmonicFunctionAnalysis {
+  const chord = parseChord(chordSymbol);
+  const romanNumeral = analyzeRomanNumeral(chordSymbol, tonic, scaleType, direction);
+  const currentScale = getScale(tonic, scaleType, direction);
+  const chordTriadQuality = triadQualityForChord(chord.quality);
+  const currentTriads = getDiatonicTriads(tonic, scaleType, direction);
+  const matchingCurrent = currentTriads.find((triad) =>
+    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
+  if (matchingCurrent) {
+    return {
+      romanNumeral,
+      classification: "diatonic",
+      explanation: "The chord root and triad quality match the selected scale.",
+    };
+  }
+
+  // A dominant-quality chord whose root is a fifth above a non-tonic scale
+  // degree is a conventional secondary dominant candidate.
+  if (chord.quality === "dominant7" || chord.quality === "major") {
+    const targetPitchClass = ((chord.rootPitchClass + 5) % 12) as PitchClass;
+    const targetDegree = currentScale.notes.findIndex((note) => note === targetPitchClass);
+    if (targetDegree > 0) {
+      return {
+        romanNumeral: `V${chord.quality === "dominant7" ? "7" : ""}/${ROMAN_BY_DEGREE[targetDegree]}`,
+        classification: "secondaryDominant",
+        targetDegree: targetDegree + 1,
+        explanation: `The chord is a perfect fifth above scale degree ${targetDegree + 1}.`,
+      };
+    }
+  }
+
+  // Compare with the parallel natural-major/minor collection. This catches
+  // common modal interchange without claiming every chromatic chord is borrowed.
+  const parallelType: ScaleType = scaleType === "major" ? "naturalMinor" : "major";
+  const parallelTriads = getDiatonicTriads(tonic, parallelType);
+  const matchingParallel = parallelTriads.find((triad) =>
+    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
+  if (matchingParallel) {
+    return {
+      romanNumeral,
+      classification: "borrowed",
+      targetDegree: matchingParallel.degree,
+      explanation: `The chord matches degree ${matchingParallel.degree} of the parallel ${parallelType === "major" ? "major" : "minor"} collection.`,
+    };
+  }
+
+  return {
+    romanNumeral,
+    classification: "chromatic",
+    explanation: "The chord does not match the selected or parallel major/minor triad collections, and no supported secondary-dominant pattern was found.",
+  };
 }

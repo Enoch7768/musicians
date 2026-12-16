@@ -113,7 +113,9 @@ export function parseChord(input: string): Chord {
     else {
       // A numbered extension implies a seventh unless it is explicitly addX.
       if (quality === "major" || quality === "minor" || quality === "sus2" || quality === "sus4") intervals.add(10);
-      if (extension >= 9) intervals.add(EXTENSION_INTERVALS[extension]!);
+      // Compound extensions stack: 13 implies 9, 11 and 13;
+      // 11 implies 9 and 11. Keep each interval explicit.
+      if (extension >= 9) intervals.add(2);
       if (extension >= 11) intervals.add(5);
       if (extension >= 13) intervals.add(9);
     }

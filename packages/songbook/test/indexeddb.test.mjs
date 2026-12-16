@@ -38,3 +38,27 @@ test("IndexedDB refuses invalid direct writes without replacing saved data", asy
   const saved = await repository.getById("stable");
   if (saved?.title !== "Saved title") throw new Error("Invalid write changed the saved aggregate.");
 });
+
+test("IndexedDB data survives closing and reopening the same database", async () => {
+  const factory = new IDBFactory();
+  const name = "songbook-reopen-durability";
+  const first = await IndexedDbSongRepository.open({ factory, name });
+  const song = makeSong("durable-song", "Durable");
+  await first.save(song);
+  first.close();
+
+  const reopened = await IndexedDbSongRepository.open({ factory, name });
+  assert.deepEqual(await reopened.getById(song.id), song);
+  assert.equal(await reopened.count(), 1);
+  reopened.close();
+});
+
+test("IndexedDB version changes close older repository connections", async () => {
+  const factory = new IDBFactory();
+  const name = "songbook-version-change";
+  const older = await IndexedDbSongRepository.open({ factory, name, version: 1 });
+  const newer = await IndexedDbSongRepository.open({ factory, name, version: 2 });
+  assert.equal(await newer.count(), 0);
+  await assert.rejects(older.count());
+  newer.close();
+});

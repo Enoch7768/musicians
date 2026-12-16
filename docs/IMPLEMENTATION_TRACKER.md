@@ -1,3 +1,10 @@
+### 2026-12-16 — Phase 1 progression-aware resolution context
+
+- Added `analyzeHarmonicProgression`, which enriches each chord's bounded harmonic classification with an immediate next-chord target-root check.
+- Secondary dominant/leading-tone candidates report `resolved`, `notResolved` or `noFollowingChord`; other chords report `notApplicable`.
+- Added regression cases for D7→G, D7→Am, F#dim7→G, a final unresolved candidate and ordinary G7→C. **Not executed**.
+- This is not full voice-leading or phrase-level modulation analysis.
+
 # Implementation Tracker
 
 **Current status:** Phase 0 remains open; Phase 1 music-theory implementation has started.  

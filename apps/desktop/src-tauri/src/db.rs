@@ -217,7 +217,7 @@ pub fn list_songs(
     let query = query.unwrap_or_default().trim().to_lowercase();
     let limit = limit.unwrap_or(50).clamp(1, 100) as usize;
     let offset = match cursor {
-        Some(value) => decode_song_cursor(&value, &query)?
+        Some(value) => decode_song_cursor(&value, &query)?,
         None => 0,
     };
     let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;

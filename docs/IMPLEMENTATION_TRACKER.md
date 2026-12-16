@@ -47,11 +47,14 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Add a domain package smoke-test source file.
 - [x] Record Phase 0 audit, decisions and Windows prerequisites.
 - [ ] Run pnpm install and commit pnpm-lock.yaml.
-- [ ] Execute typecheck, build, tests and format check; fix failures.\n- [ ] Generate and commit pnpm-lock.yaml from a real pnpm install.
+- [ ] Execute typecheck, build, tests and format check; fix failures.
+- [ ] Generate and commit pnpm-lock.yaml from a real pnpm install.
 - [ ] Verify Rust/MSVC/WebView2 prerequisites on target Windows machine.
 - [x] Select and document framework-free TypeScript + DOM UI approach with Vite bundling.
-- [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.\n- [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
-- [x] Scaffold shared PWA shell, manifest and restricted offline service worker.\n- [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.28.0.
+- [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.
+- [ ] Build and verify Tauri desktop shell on Windows with Rust/MSVC/WebView2.
+- [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
+- [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.28.0.
 - [ ] Add minimal essential CI after lockfile and local commands are verified.
 - [ ] Record reproducible Windows setup/build evidence.
 

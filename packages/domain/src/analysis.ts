@@ -158,6 +158,8 @@ export interface HarmonicFunctionAnalysis {
   readonly romanNumeral: string;
   readonly classification: HarmonicClassification;
   readonly targetDegree?: number;
+  readonly borrowedFrom?: ScaleType;
+  readonly borrowedDirection?: MelodicMinorDirection;
   readonly explanation: string;
 }
 
@@ -234,30 +236,45 @@ export function analyzeHarmonicFunction(
     }
   }
 
-  // Compare with the parallel natural-major/minor collection. This catches
-  // common modal interchange without claiming every chromatic chord is borrowed.
-  const parallelType: ScaleType = scaleType === "major" ? "naturalMinor" : "major";
-  const parallelTriads = getDiatonicTriads(tonic, parallelType);
-  const parallelSevenths = getDiatonicSeventhChords(tonic, parallelType);
-  const matchingParallelTriad = parallelTriads.find((triad) =>
-    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  const matchingParallelSeventh = parallelSevenths.find((seventh) =>
-    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
-  const borrowedDegree = matchingParallelSeventh?.degree ?? matchingParallelTriad?.degree;
-  if (borrowedDegree !== undefined) {
-    const chordLevel = matchingParallelSeventh ? "seventh-chord" : "triad";
-    return {
-      romanNumeral,
-      classification: "borrowed",
-      targetDegree: borrowedDegree,
-      explanation: `The chord matches the ${chordLevel} on degree ${borrowedDegree} of the parallel ${parallelType === "major" ? "major" : "minor"} collection.`,
-    };
+  // Search the other supported scale collections for a matching tertian
+  // chord. This extends borrowing beyond the parallel natural major/minor
+  // pair while keeping the source collection explicit.
+  const candidateContexts: ReadonlyArray<{ type: ScaleType; direction: MelodicMinorDirection }> = [
+    { type: "major", direction: "ascending" },
+    { type: "naturalMinor", direction: "ascending" },
+    { type: "harmonicMinor", direction: "ascending" },
+    { type: "melodicMinor", direction: "ascending" },
+    { type: "melodicMinor", direction: "descending" },
+  ].filter((context) => context.type !== scaleType
+    || (context.type === "melodicMinor" && context.direction !== direction));
+  for (const context of candidateContexts) {
+    const candidateTriads = getDiatonicTriads(tonic, context.type, context.direction);
+    const candidateSevenths = getDiatonicSeventhChords(tonic, context.type, context.direction);
+    const matchingTriad = candidateTriads.find((triad) =>
+      triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
+    const matchingSeventh = candidateSevenths.find((seventh) =>
+      seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+    const borrowedDegree = matchingSeventh?.degree ?? matchingTriad?.degree;
+    if (borrowedDegree !== undefined) {
+      const chordLevel = matchingSeventh ? "seventh-chord" : "triad";
+      const sourceName = context.type === "melodicMinor"
+        ? `${context.type} (${context.direction})`
+        : context.type;
+      return {
+        romanNumeral,
+        classification: "borrowed",
+        targetDegree: borrowedDegree,
+        borrowedFrom: context.type,
+        borrowedDirection: context.direction,
+        explanation: `The chord matches the ${chordLevel} on degree ${borrowedDegree} of the parallel ${sourceName} collection.`,
+      };
+    }
   }
 
   return {
     romanNumeral,
     classification: "chromatic",
-    explanation: "The chord does not match the selected or parallel major/minor triad collections, and no supported secondary-dominant pattern was found.",
+    explanation: "The chord does not match the selected or any other supported major/minor scale collection, and no supported secondary-function pattern was found.",
   };
 }
 

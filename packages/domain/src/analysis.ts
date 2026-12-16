@@ -278,7 +278,7 @@ export function analyzeHarmonicFunction(
   return {
     romanNumeral,
     classification: "chromatic",
-    explanation: "The chord does not match the selected or any other supported major/minor scale collection, and no supported secondary-function pattern was found.",
+    explanation: "The chord does not match the selected or any other supported scale collection, and no supported secondary-function pattern was found.",
   };
 }
 

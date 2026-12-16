@@ -46,9 +46,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Add minimal framework-independent `@musicians/domain` package.
 - [x] Add a domain package smoke-test source file.
 - [x] Record Phase 0 audit, decisions and Windows prerequisites.
-- [ ] Run pnpm install and commit pnpm-lock.yaml.
-- [ ] Execute typecheck, build, tests and format check; fix failures.
 - [ ] Generate and commit pnpm-lock.yaml from a real pnpm install.
+- [ ] Execute typecheck, build, tests and format check; fix failures.
 - [ ] Verify Rust/MSVC/WebView2 prerequisites on target Windows machine.
 - [x] Select and document framework-free TypeScript + DOM UI approach with Vite bundling.
 - [x] Scaffold Tauri 2.13.1 Windows desktop shell with minimal default capabilities.

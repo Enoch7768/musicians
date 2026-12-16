@@ -102,7 +102,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract source and native SQLite tests exist; latest Windows execution was cancelled before completion).
 - [ ] Add setlists, collections, tags and favorites.
 - [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
-- [ ] Backup/import/export with conflict preview and all-or-nothing restore (implementation and tests are committed; latest test run pending).
+- [x] Backup/import/export with conflict preview and all-or-nothing restore (implementation, validation/preview/restore tests and native SQLite rollback tests passed Essential CI run #130).
 - [ ] Cross-platform data portability and migration tests.
 
 ## Phase 3 — Song editor
@@ -298,3 +298,9 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - This run includes the songbook backup/restore increment and its tests. It supersedes earlier notes that the backup tests and Windows build were still pending.
 - Current `main` subsequently received the lockfile bootstrap commit `f3a59d10d5675007668c3d4decdc140aa9e5f5df` (`[skip ci]`); the tested application code is unchanged by that lockfile-only commit.
 - Phase 0 is 19/21. The only remaining checks are the maintainer's actual Windows-machine prerequisite verification and recording the exact local PowerShell verification output. Hosted Windows CI is not a substitute for that local-machine evidence.
+
+
+### 2026-12-16 — Phase 2 backup/restore verification confirmation
+
+- Essential CI run #130 executed the unit-test job and Windows native SQLite test job successfully after the versioned backup, conflict preview and atomic restore implementation landed.
+- Marked the backup/import/export tracker item complete. This does not complete the separate cross-platform IndexedDB/SQLite close-reopen durability and real-browser contract-test task.

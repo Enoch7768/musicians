@@ -95,6 +95,17 @@ export function registerSongRepositoryContract(
     assert.deepEqual(await repository.getById(song.id), song);
   });
 
+  test("contract: replaceAll atomically replaces the library and rejects invalid snapshots", async () => {
+    const repository = await createRepository();
+    await repository.save(makeSong("existing", "Existing"));
+    await repository.replaceAll([makeSong("replacement", "Replacement")]);
+    assert.equal(await repository.getById("existing"), null);
+    assert.equal((await repository.getById("replacement")).title, "Replacement");
+    await assert.rejects(repository.replaceAll([makeSong("invalid", "")]));
+    assert.equal(await repository.count(), 1);
+    assert.equal((await repository.getById("replacement")).title, "Replacement");
+  });
+
   test("contract: failed aggregate writes leave the previous value intact", async () => {
     const repository = await createRepository();
     const original = makeSong("song-atomic", "Original");

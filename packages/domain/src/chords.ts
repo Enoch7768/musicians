@@ -27,7 +27,7 @@ const QUALITY_PREFIXES: ReadonlyArray<readonly [string, ChordQuality]> = [
   ["mMaj7", "minorMajor7"], ["m(maj7)", "minorMajor7"], ["ø", "halfDiminished7"],
   ["dim", "diminished"], ["°", "diminished"], ["aug", "augmented"], ["+", "augmented"],
   ["sus2", "sus2"], ["sus4", "sus4"], ["sus", "sus4"], ["5", "power"],
-  ["maj", "major"], ["M", "major"], ["m", "minor"], ["min", "minor"], ["-", "minor"],
+  ["maj", "major"], ["M", "major"], ["min", "minor"], ["m", "minor"], ["-", "minor"],
 ];
 
 const EXTENSION_INTERVALS: Readonly<Record<number, number>> = {

@@ -102,12 +102,22 @@ test("invalid backup is rejected before storage changes", async () => {
   assert.equal((await repository.getById("safe")).title, "Keep safe");
 });
 
-test("backup validation rejects duplicate IDs and unsupported versions", () => {
+test("backup validation rejects unsupported versions before inspecting song records", () => {
   const duplicate = makeSong("dup", "One");
   const result = validateBackup({
     format: "musicians-notebook-backup", version: 99, songSchemaVersion: 1,
     exportedAt: "2026-12-16T12:00:00.000Z", songs: [duplicate, duplicate],
   });
   assert.equal(result.backup, null);
-  assert.ok(result.issues.length >= 2);
+  assert.match(result.issues[0].message, /unsupported backup format version/i);
+});
+
+test("backup validation rejects duplicate song IDs within a supported backup", () => {
+  const duplicate = makeSong("dup", "One");
+  const result = validateBackup({
+    format: "musicians-notebook-backup", version: 1, songSchemaVersion: 1,
+    exportedAt: "2026-12-16T12:00:00.000Z", songs: [duplicate, duplicate],
+  });
+  assert.equal(result.backup, null);
+  assert.ok(result.issues.some((issue) => /duplicate song id/i.test(issue.message)));
 });

@@ -24,10 +24,14 @@ class TauriSongRepository implements SongRepository {
   save(song: Song): Promise<void> {
     const validation = validateSong(song);
     if (!validation.valid) {
-      return Promise.reject(new TypeError(
-        "Refusing to persist an invalid song aggregate: " +
-          validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "),
-      ));
+      return Promise.reject(
+        new TypeError(
+          "Refusing to persist an invalid song aggregate: " +
+            validation.issues
+              .map((issue) => issue.path + " (" + issue.code + ")")
+              .join(", "),
+        ),
+      );
     }
     return invoke("save_song", { song: validation.value });
   }

@@ -18,3 +18,5 @@ The project is currently at the documentation-first foundation stage. No applica
 - Expanded borrowed triad/seventh matching to alternate supported scale collections, including harmonic minor and melodic minor; results expose the source scale and direction.
 
 - Added chord-only key-centre suggestions across all twelve major and natural-minor keys, with evidence counts, confidence and explicit limits.
+
+- Added section-aware key-centre comparison to distinguish stable sections, sustained-change candidates, temporary tonicization candidates and ambiguous/insufficient evidence.

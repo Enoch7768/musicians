@@ -161,3 +161,8 @@ Added scale-derived seventh-chord generation. The implementation stacks thirds f
 ### Phase 1 implementation update — extended chord grammar
 
 The parser now handles a practical, explicitly bounded subset of common extended and altered chord symbols, retaining root/bass distinction and suffix serialization. Added interval-level tests for compound extensions, alterations, add/omit modifiers and malformed symbols. These tests remain unexecuted. The full grammar and spelling-aware chord-tone model remain open.
+
+
+### Phase 1 implementation update — key context
+
+Added deterministic key/progression transposition and explicit section-level key-change tracking. The implementation preserves mode and melodic-minor direction, applies a shared spelling preference to key/chords, and validates unique section identifiers. It reports declared key changes only; automatic harmonic modulation detection and diatonic spelling are still open. Test source is committed but unexecuted.

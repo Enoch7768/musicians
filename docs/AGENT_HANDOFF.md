@@ -94,10 +94,10 @@ A new agent should be able to resume from these files without asking the user to
 ## 8. Current handoff state — 2026-12-16
 
 - Current branch: `main`.
-- Current verified HEAD when this handoff was recorded: `0ec0b8e69e1e1b411d9cad03ce303c6a7c4e4f34`.
+- Current verified HEAD when this handoff was recorded: `bf9790a5b3227ac7aba7bb3cee00818273f597bc`.
 - Phase 0 audit: `docs/PHASE_0_AUDIT.md`.
 - Workspace skeleton exists: root package/workspace manifests, strict TypeScript config and minimal `@musicians/domain`.
 - Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 are pinned.
 - No pnpm lockfile, desktop shell, PWA shell or CI workflow exists yet.
-- No install, typecheck, build, test or format command has been run in the current work session.
+- No install, typecheck, build, test or format command has been run in the current work session. The container could not resolve github.com for a local clone, so this environment cannot produce the lockfile.
 - Continue with a real pnpm install and lockfile generation, then execute every root command and fix any failures before selecting/scaffolding platform shells.

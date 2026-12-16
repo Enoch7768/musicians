@@ -90,12 +90,14 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
     classification: "diatonic",
     explanation: "The chord root and seventh-chord quality match the selected scale.",
   });
+  assert.equal(analyzeHarmonicFunction("G", "C").classification, "diatonic");
   assert.deepEqual(analyzeHarmonicFunction("D7", "C"), {
     romanNumeral: "V7/V",
     classification: "secondaryDominant",
     targetDegree: 5,
     explanation: "The chord is a perfect fifth above scale degree 5.",
   });
+  assert.equal(analyzeHarmonicFunction("A7", "C").romanNumeral, "V7/II");
   assert.equal(analyzeHarmonicFunction("C7", "C").classification, "chromatic");
   assert.equal(analyzeHarmonicFunction("Fm", "C").classification, "borrowed");
   assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");

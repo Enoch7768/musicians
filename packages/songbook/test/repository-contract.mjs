@@ -209,7 +209,10 @@ export function registerOrganizationRepositoryContract(
       }),
     );
     await assert.rejects(
-      repository.saveCollection({ ...collection, songIds: ["duplicate", "duplicate"] }),
+      repository.saveCollection({
+        ...collection,
+        songIds: ["duplicate", "duplicate"],
+      }),
     );
     assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
     assert.deepEqual(await repository.getCollection(collection.id), collection);
@@ -229,17 +232,25 @@ export function registerOrganizationRepositoryContract(
     assert.equal(await repository.getSetlist(oldSetlist.id), null);
     assert.equal(await repository.getCollection(oldCollection.id), null);
     assert.deepEqual(await repository.listSetlists(), [replacementSetlist]);
-    assert.deepEqual(await repository.listCollections(), [replacementCollection]);
+    assert.deepEqual(await repository.listCollections(), [
+      replacementCollection,
+    ]);
 
     await assert.rejects(
       repository.replaceAllSetlists([replacementSetlist, replacementSetlist]),
     );
     await assert.rejects(
-      repository.replaceAllCollections([replacementCollection, replacementCollection]),
+      repository.replaceAllCollections([
+        replacementCollection,
+        replacementCollection,
+      ]),
     );
     await assert.rejects(
       repository.replaceAllSetlists([
-        { ...replacementSetlist, entries: [{ id: "bad", songId: "x", order: -1 }] },
+        {
+          ...replacementSetlist,
+          entries: [{ id: "bad", songId: "x", order: -1 }],
+        },
       ]),
     );
     await assert.rejects(
@@ -248,6 +259,8 @@ export function registerOrganizationRepositoryContract(
       ]),
     );
     assert.deepEqual(await repository.listSetlists(), [replacementSetlist]);
-    assert.deepEqual(await repository.listCollections(), [replacementCollection]);
+    assert.deepEqual(await repository.listCollections(), [
+      replacementCollection,
+    ]);
   });
 }

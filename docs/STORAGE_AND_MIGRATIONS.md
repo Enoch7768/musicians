@@ -1,6 +1,6 @@
 # Storage and Migration Strategy
 
-**Status:** Architecture decision for Phase 2 implementation. This document defines the first persistence contract; it does not claim either adapter is implemented.
+**Status:** Initial SQLite and IndexedDB adapters are implemented in source and wired into their respective app runtimes. Build, migration, browser-runtime and Windows execution evidence is still pending.
 
 ## 1. Ownership and boundaries
 
@@ -8,7 +8,7 @@
 - Persistence adapters must store canonical values without embedding UI state or provider credentials.
 - Desktop uses SQLite under the operating system's application-data directory.
 - The PWA uses IndexedDB under a versioned database name.
-- Both adapters implement the same repository contracts and pass the same behavioral test suite.
+- Both adapters implement the same `SongRepository` port. A reusable contract suite currently targets the memory adapter and IndexedDB test implementation; native SQLite runtime coverage remains pending.
 - No network account or cloud service is required to create, edit, or retrieve songs.
 
 ## 2. Versioning policy
@@ -40,13 +40,13 @@ Storage-only changes must not require rewriting portable song documents unless t
 - Use unique constraints for stable IDs and indexes for common lookup/sort paths.
 - Never store absolute user file paths as trusted media references; use app-managed relative storage keys.
 
-The initial relational layout should cover songs, sections, lyric lines, chord events, source records, setlists and setlist entries. Preserve explicit ordering columns. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
+The initial SQLite migration currently creates songs, sections, lyric lines, chord events and source records with explicit ordering columns and foreign-key cascades. Setlists and setlist entries are not implemented yet. The root song row also retains the complete canonical JSON aggregate so reads preserve optional fields. Chord anchor offsets are Unicode code-point offsets into the exact stored line text.
 
 ## 4. IndexedDB strategy
 
-- Use a stable database name and increment the IndexedDB database version only when object-store/index layout changes.
+- The initial adapter uses the stable `musicians-notebook-pwa` database name and version 1, with a `songs` object store and title/updatedAt indexes. Increment the version only when object-store/index layout changes.
 - Perform object-store/index creation or alteration in `onupgradeneeded`; keep upgrades deterministic and short.
-- Store related song records in a transaction that spans the required stores.
+- Each canonical song aggregate is stored as one structured-clone record with a single atomic `put`; this avoids partial child-record writes in the browser adapter.
 - Keep canonical song schema validation at the repository boundary.
 - Handle blocked upgrades and version-change events without silently deleting user data.
 - Never call `deleteDatabase` as an automatic recovery strategy.
@@ -62,14 +62,14 @@ The shared contract should expose asynchronous operations:
 
 A successful `save` is atomic for the complete song aggregate. A failed save must leave the prior aggregate readable. Implement optimistic concurrency only when a concrete multi-tab or multi-window conflict policy is agreed; do not silently use last-write-wins for conflicting edits.
 
-The contract suite must test:
+The reusable Node contract suite currently covers:
 - Create, read, update and delete.
 - Duplicate IDs and validation failures.
 - Stable section/line/chord ordering.
 - Atomic failure behavior.
 - Unicode chord anchors and preservation of source metadata.
 - Empty library and pagination behavior.
-- Close/reopen durability for SQLite and reload durability for IndexedDB.
+- IndexedDB close/reopen durability and native SQLite close/reopen durability are not yet exercised by automated adapter tests.
 
 ## 6. Backup and restore boundary
 
@@ -101,8 +101,8 @@ Never overwrite an existing song silently. The first release should offer skip, 
 ## 8. Phase 2 implementation order
 
 1. Finalize canonical song schema and validation in `@musicians/song-model`.
-2. Implement shared `SongRepository` contract and contract fixtures.
-3. Implement SQLite adapter and migration runner.
-4. Implement IndexedDB adapter and upgrade handling.
-5. Run the same contract suite against both adapters.
+2. Implement shared `SongRepository` contract and reusable contract fixtures (source committed; execution pending).
+3. Implement the Tauri SQLite adapter and checksum-verified initial migration (source committed; Windows build/runtime pending).
+4. Implement the IndexedDB adapter and upgrade handling (source and fake-indexeddb contract tests committed; execution pending).
+5. Run the same contract suite against native SQLite and browser IndexedDB.
 6. Implement versioned export/import after repository transactions are stable.

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { saveSong, findSong, removeSong } from "../dist/index.js";
+import { validateSong } from "@musicians/song-model";
 import { registerSongRepositoryContract } from "./repository-contract.mjs";
 
 const makeSong = (id = "song-1", title = "Example", artists = []) => ({
@@ -27,7 +28,9 @@ function memoryRepository() {
     },
     async save(song) {
       if (failSave) { failSave = false; throw new Error("Injected write failure"); }
-      songs.set(song.id, structuredClone(song));
+      const validation = validateSong(song);
+      if (!validation.valid) throw new TypeError("Invalid song aggregate.");
+      songs.set(song.id, structuredClone(validation.value));
     },
     async delete(id) { return songs.delete(id); },
     async count() { return songs.size; },

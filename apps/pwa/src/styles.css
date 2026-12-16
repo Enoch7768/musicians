@@ -1082,3 +1082,22 @@ h1 {
   flex: 0 0 auto;
   font-size: 11px;
 }
+
+.organization-card ol li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.organization-card ol li > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.setlist-entry-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+}
+.setlist-entry-actions .text-button { margin-left: 0; }
+.setlist-entry-actions .text-button:disabled { opacity: 0.35; cursor: not-allowed; }

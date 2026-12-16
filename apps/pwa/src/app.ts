@@ -266,11 +266,11 @@ export class SongbookApp {
       .map(
         (item) =>
           `<article class="organization-card"><div><strong>${escapeHtml(item.title)}</strong><small>${item.entries.length} songs</small><ol>${item.entries
-            .map((entry) => {
+            .map((entry, index) => {
               const song = this.songs.find(
                 (value) => value.id === entry.songId,
               );
-              return `<li>${escapeHtml(song?.title ?? "Missing song reference")} <button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></li>`;
+              return `<li><span>${escapeHtml(song?.title ?? "Missing song reference")}</span><span class="setlist-entry-actions"><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="up" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song up" ${index === 0 ? "disabled" : ""}>↑</button><button type="button" class="text-button" data-action="move-setlist-entry" data-direction="down" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}" aria-label="Move song down" ${index === item.entries.length - 1 ? "disabled" : ""}>↓</button><button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></span></li>`;
             })
             .join(
               "",
@@ -756,6 +756,25 @@ export class SongbookApp {
       });
       await this.loadOrganization();
       this.message = "Song added to collection.";
+      this.render();
+      return;
+    }
+    if (action === "move-setlist-entry") {
+      const setlist = this.setlists.find((item) => item.id === button.dataset.setlistId);
+      const entryIndex = setlist?.entries.findIndex((entry) => entry.id === button.dataset.entryId) ?? -1;
+      const direction = button.dataset.direction;
+      if (!setlist || entryIndex < 0 || (direction !== "up" && direction !== "down")) return;
+      const targetIndex = entryIndex + (direction === "up" ? -1 : 1);
+      if (targetIndex < 0 || targetIndex >= setlist.entries.length) return;
+      const entries = [...setlist.entries];
+      [entries[entryIndex], entries[targetIndex]] = [entries[targetIndex], entries[entryIndex]];
+      await this.repository.saveSetlist({
+        ...setlist,
+        entries: entries.map((entry, order) => ({ ...entry, order })),
+        updatedAt: new Date().toISOString(),
+      });
+      await this.loadOrganization();
+      this.message = "Setlist order updated.";
       this.render();
       return;
     }

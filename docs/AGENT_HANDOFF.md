@@ -313,3 +313,5 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 ### Latest UI follow-up
 
 - Collection membership is now individually removable from the PWA organization panel. The action updates only the collection's song ID list and never deletes the canonical song. CI must be checked for the commit containing this UI change.
+
+- Setlist entries can now be reordered from the PWA list using adjacent move-up/move-down controls. Reordering preserves stable entry IDs and referenced song records. CI pending for this follow-up commit.

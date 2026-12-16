@@ -61,3 +61,5 @@ The project is currently at the documentation-first foundation stage. No applica
 - Added canonical, validated setlist and collection records, durable SQLite/IndexedDB persistence, native commands, PWA management UI and portable backup format v2. Version-1 song-only backups remain importable. Full restore replaces songs, setlists and collections in one adapter transaction.
 
 - Added individual song removal from collections in the PWA organization panel; canonical song records remain untouched.
+
+- Added adjacent move-up/move-down controls to reorder songs within setlists while preserving stable entry IDs and normalizing order values.

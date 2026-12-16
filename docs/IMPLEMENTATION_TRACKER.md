@@ -106,6 +106,12 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Evidence log
 
+### 2026-12-16 — Phase 1 secondary leading-tone analysis
+
+- Added `secondaryLeadingTone` classification for diminished triads, half-diminished sevenths and fully diminished sevenths a semitone below a non-tonic scale degree.
+- Outputs `vii°/target`, `viiø7/target` or `vii°7/target` and target degree. Exact diatonic matches take precedence; the selected key's ordinary vii° remains diatonic.
+- Added F#dim, F#dim7 and F#m7b5 in C-major regression cases, plus a diatonic Bdim check. **Not executed**.
+
 ### 2026-12-16 — Phase 1 borrowed seventh chords and notation markers
 
 - Extended parallel-mode borrowing detection to recognize matching seventh-chord shapes as well as triads. Added Fm7 and Abmaj7 borrowed-chord cases in C major.

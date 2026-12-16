@@ -2,6 +2,8 @@
 
 ### Added
 
+- Added exhaustive music-theory invariants across all 12 tonic pitch classes, five supported scale contexts, diatonic chord structures and chromatic transposition round trips.
+
 - Local songbook library interface for creating, searching, editing and deleting songs.
 - Structured song sections, lyric lines and editable chord anchors.
 - Versioned JSON songbook backup export and validated import.

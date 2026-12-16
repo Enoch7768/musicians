@@ -179,3 +179,8 @@ The chord parser rejects duplicate modifier tokens and enharmonically colliding 
 ### Latest theory increment — borrowed seventh chords and notation quality
 
 Parallel-mode borrowing now recognizes seventh-chord matches, not only triads (for example Fm7 and Abmaj7 in C major). Roman and Nashville labels retain the distinction between minor seventh, minor-major seventh, half-diminished seventh and diminished seventh. Regression test sources have been added; execution remains pending.
+
+
+### Latest theory increment — secondary leading-tone chords
+
+The analyser now recognizes diminished-family chords a semitone below a non-tonic scale degree as secondary leading-tone candidates. It distinguishes diminished triad, half-diminished seventh and fully diminished seventh labels, and keeps exact diatonic leading-tone chords classified as diatonic. Regression test source is committed but not executed. This is a chord-level candidate, not proof of resolution; richer progression context is still required.

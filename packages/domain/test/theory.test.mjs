@@ -5,6 +5,7 @@ import {
   formatPitchClass,
   getScale,
   parseChord,
+  spellChordTones,
   parseNote,
   transposeNote,
   transposePitchClass,
@@ -120,4 +121,15 @@ test("scale spellings follow diatonic letter order and key signatures", () => {
   assert.deepEqual(getScale("A", "harmonicMinor").noteNames, ["A", "B", "C", "D", "E", "F", "G#"]);
   assert.deepEqual(getScale("A", "melodicMinor").noteNames, ["A", "B", "C", "D", "E", "F#", "G#"]);
   assert.deepEqual(getScale("A", "melodicMinor", "descending").noteNames, ["A", "B", "C", "D", "E", "F", "G"]);
+});
+
+
+test("chord tones retain diatonic and altered interval spelling", () => {
+  assert.deepEqual(spellChordTones("F#").map((tone) => tone.note), ["F#", "A#", "C#"]);
+  assert.deepEqual(spellChordTones("Bb7").map((tone) => tone.note), ["Bb", "D", "F", "Ab"]);
+  assert.deepEqual(spellChordTones("C7b9#11").map((tone) => tone.note), ["C", "Db", "E", "F#", "G", "Bb"]);
+  assert.deepEqual(spellChordTones("C7#9").find((tone) => tone.interval === 3), {
+    interval: 3, pitchClass: 3, note: "D#", degree: "#9",
+  });
+  assert.deepEqual(spellChordTones("C13").map((tone) => tone.note), ["C", "D", "E", "F", "G", "A", "Bb"]);
 });

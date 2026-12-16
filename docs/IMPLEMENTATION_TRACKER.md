@@ -304,7 +304,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Essential CI run #130 executed the unit-test job and Windows native SQLite test job successfully after the versioned backup, conflict preview and atomic restore implementation landed.
 - Marked the backup/import/export tracker item complete. This does not complete the separate cross-platform IndexedDB/SQLite close-reopen durability and real-browser contract-test task.
 
-
 ### 2026-12-16 — Phase 1 exhaustive twelve-tonic invariant suite
 
 - Added `packages/domain/test/exhaustive.test.mjs`.

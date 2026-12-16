@@ -11,8 +11,18 @@ import {
 } from "../dist/index.js";
 
 const TONICS = [
-  "C", "C#", "D", "Eb", "E", "F",
-  "F#", "G", "Ab", "A", "Bb", "B",
+  "C",
+  "C#",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
 ];
 const SCALE_CONTEXTS = [
   ["major", "ascending"],
@@ -26,8 +36,16 @@ test("all supported scale contexts are complete and correctly spelled in all twe
   for (const tonic of TONICS) {
     for (const [scaleType, direction] of SCALE_CONTEXTS) {
       const scale = getScale(tonic, scaleType, direction);
-      assert.equal(scale.notes.length, 7, `${tonic} ${scaleType} has seven notes`);
-      assert.equal(new Set(scale.notes).size, 7, `${tonic} ${scaleType} has seven unique pitch classes`);
+      assert.equal(
+        scale.notes.length,
+        7,
+        `${tonic} ${scaleType} has seven notes`,
+      );
+      assert.equal(
+        new Set(scale.notes).size,
+        7,
+        `${tonic} ${scaleType} has seven unique pitch classes`,
+      );
       assert.equal(scale.noteNames.length, 7);
       assert.deepEqual(
         scale.noteNames.map((note) => parseNote(note).pitchClass),
@@ -57,8 +75,16 @@ test("every supported tonic and scale context produces seven internally consiste
         assert.equal(sevenths[degree].intervals[0], 0);
         assert.equal(triads[degree].intervals.length, 3);
         assert.equal(sevenths[degree].intervals.length, 4);
-        assert.ok(triads[degree].intervals.every((value, i, all) => i === 0 || value > all[i - 1]));
-        assert.ok(sevenths[degree].intervals.every((value, i, all) => i === 0 || value > all[i - 1]));
+        assert.ok(
+          triads[degree].intervals.every(
+            (value, i, all) => i === 0 || value > all[i - 1],
+          ),
+        );
+        assert.ok(
+          sevenths[degree].intervals.every(
+            (value, i, all) => i === 0 || value > all[i - 1],
+          ),
+        );
       }
     }
   }
@@ -113,12 +139,22 @@ test("key transposition preserves scale context across all tonics and semitone o
       const original = { tonic, scaleType, direction };
       for (let semitones = -12; semitones <= 12; semitones += 1) {
         const shifted = transposeKey(original, semitones);
-        const shiftedScale = getScale(shifted.tonic, shifted.scaleType, shifted.direction);
-        assert.equal(shiftedScale.tonicPitchClass, (parseNote(tonic).pitchClass + semitones + 120) % 12);
+        const shiftedScale = getScale(
+          shifted.tonic,
+          shifted.scaleType,
+          shifted.direction,
+        );
+        assert.equal(
+          shiftedScale.tonicPitchClass,
+          (parseNote(tonic).pitchClass + semitones + 120) % 12,
+        );
         assert.equal(shifted.scaleType, scaleType);
         assert.equal(shifted.direction, direction);
         const restored = transposeKey(shifted, -semitones);
-        assert.equal(parseNote(restored.tonic).pitchClass, parseNote(tonic).pitchClass);
+        assert.equal(
+          parseNote(restored.tonic).pitchClass,
+          parseNote(tonic).pitchClass,
+        );
         assert.equal(restored.scaleType, scaleType);
         assert.equal(restored.direction, direction);
       }

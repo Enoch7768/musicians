@@ -149,7 +149,6 @@ From the repository root, after installing the pinned Node.js and pnpm versions:
 
 Run `tools/verify-phase0.ps1` from a Windows PowerShell environment where the MSVC compiler is available (for example, Developer PowerShell for Visual Studio). It checks the pinned toolchain and Windows prerequisites, generates the pnpm lockfile through a real install, then runs the verification commands. Do not mark a check complete based on source presence alone; record the exact command output and commit the generated lockfile.
 
-
 ## Expanded exhaustive music-theory invariants
 
 The domain suite now includes `packages/domain/test/exhaustive.test.mjs`:

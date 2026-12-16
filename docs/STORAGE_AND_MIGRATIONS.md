@@ -1,6 +1,6 @@
 # Storage and Migration Strategy
 
-**Status:** Initial SQLite and IndexedDB adapters are implemented in source and wired into their respective app runtimes. Build, migration, browser-runtime and Windows execution evidence is still pending.
+**Status:** Initial SQLite and IndexedDB adapters are implemented. The PWA songbook UI and versioned JSON backup export/import preview are implemented. Whole-library restore is staged and committed atomically by each adapter. Automated execution and Windows/browser runtime verification remain pending.
 
 ## 1. Ownership and boundaries
 
@@ -61,8 +61,9 @@ The shared contract should expose asynchronous operations:
 - `save(song)` (create or replace one complete validated aggregate)
 - `delete(id)`
 - `count()`
+- `replaceAll(songs)` (validate the entire target snapshot, then atomically replace the library)
 
-A successful `save` is atomic for the complete song aggregate. A failed save must leave the prior aggregate readable. Implement optimistic concurrency only when a concrete multi-tab or multi-window conflict policy is agreed; do not silently use last-write-wins for conflicting edits.
+A successful `save` is atomic for the complete song aggregate. A failed save must leave the prior aggregate readable. `replaceAll` must validate every record and reject duplicate IDs before changing anything; a failure must roll back the complete library replacement. Implement optimistic concurrency only when a concrete multi-tab or multi-window conflict policy is agreed; do not silently use last-write-wins for conflicting edits.
 
 The reusable Node contract suite currently covers:
 
@@ -72,28 +73,23 @@ The reusable Node contract suite currently covers:
 - Atomic failure behavior.
 - Unicode chord anchors and preservation of source metadata.
 - Empty library and pagination behavior.
-- IndexedDB close/reopen durability and native SQLite close/reopen durability are not yet exercised by automated adapter tests.
+- Atomic full-library replacement and invalid-snapshot preservation.
+- IndexedDB close/reopen durability and native SQLite migration/CRUD/rollback tests are implemented in source; current Windows CI execution is pending.
 
 ## 6. Backup and restore boundary
 
-Backup is not a raw database dump. It is a versioned interchange document containing:
+The first backup implementation is a portable, versioned JSON document containing the format identifier, backup version, song schema version, export timestamp and canonical songs. Setlists, preferences and media payloads are future extensions; they are not silently claimed to be included.
 
-- Format identifier, format version, app version and creation timestamp.
-- Canonical songs and setlists.
-- Optional user preferences.
-- Optional media entries referenced by safe relative paths, with declared byte lengths and SHA-256 checksums.
+Implemented in the songbook backup module and the PWA library screen:
 
-Before import changes the library:
+- Export walks every repository page, not just the visible/search-filtered page.
+- Import checks format and schema versions, validates every song, rejects duplicate song IDs and enforces a 100,000-song / 50 MB UI safety limit.
+- Preview reports new songs and matching-ID conflicts, including whether the records are identical.
+- Restore offers keep-existing or replace-existing conflict handling.
+- The complete target snapshot is sent to one replaceAll repository operation. IndexedDB clears and rewrites within one read-write transaction; SQLite deletes and rewrites inside one immediate transaction. Any write error aborts the transaction.
+- The importer does not execute archive paths or unpack media. ZIP/media backup support is not part of this first JSON format.
 
-1. Enforce archive and uncompressed-size limits.
-2. Reject absolute paths, traversal segments, symlinks and duplicate archive paths.
-3. Validate manifest and supported format/schema versions.
-4. Verify media sizes and checksums.
-5. Validate every song and setlist.
-6. Show the user counts and conflicts.
-7. Apply the import as an all-or-nothing operation or leave the existing library unchanged.
-
-Never overwrite an existing song silently. The first release should offer skip, keep-both-with-new-ID, or explicit replace after preview.
+Before import changes the library, validate the complete document and show counts/conflicts. Never overwrite an existing song silently. The current UI defaults to preserving existing matching IDs unless the user explicitly selects replace conflicts.
 
 ## 7. Data-loss protections
 
@@ -109,5 +105,6 @@ Never overwrite an existing song silently. The first release should offer skip, 
 2. Implement shared `SongRepository` contract and reusable contract fixtures (source committed; execution pending).
 3. Implement the Tauri SQLite adapter and checksum-verified initial migration (source committed; Windows build/runtime pending).
 4. Implement the IndexedDB adapter and upgrade handling (source and fake-indexeddb contract tests committed; execution pending).
-5. Run the same contract suite against native SQLite and browser IndexedDB.
-6. Implement versioned export/import after repository transactions are stable.
+5. Run the same contract suite against native SQLite and real browser IndexedDB, including close/reopen durability.
+6. Execute backup validation, conflict preview and rollback tests on both adapters.
+7. Extend portable backup to setlists and preferences only after those models are implemented.

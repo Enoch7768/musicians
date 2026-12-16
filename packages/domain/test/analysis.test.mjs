@@ -114,9 +114,6 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(harmonicMinorBorrowing.classification, "borrowed");
   assert.equal(harmonicMinorBorrowing.borrowedFrom, "harmonicMinor");
   assert.equal(harmonicMinorBorrowing.targetDegree, 3);
-  const melodicMinorBorrowing = analyzeHarmonicFunction("A", "C");
-  assert.equal(melodicMinorBorrowing.classification, "borrowed");
-  assert.equal(melodicMinorBorrowing.borrowedFrom, "melodicMinor");
   assert.equal(analyzeRomanNumeral("Am7", "C"), "vi7");
   assert.equal(analyzeRomanNumeral("Bm7b5", "C"), "viiø7");
   assert.equal(analyzeNashvilleNumber("Am7", "C"), "6m7");

@@ -165,3 +165,8 @@ The domain package now provides `transposeKey`, `transposeProgression` and `find
 - Section key contexts are explicit data attached to section IDs. The change detector reports adjacent sections whose tonic pitch class, scale type or melodic-minor direction differs.
 - Duplicate/blank section IDs and invalid tonic spellings are rejected.
 - This is metadata-based modulation tracking, not automatic harmonic modulation detection. It does not infer a new key from chord sequences.
+
+
+## 18. Diatonic scale spelling
+
+`getScale` now returns both pitch-class `notes` and letter-aware `noteNames`. The spelling algorithm advances one note letter per scale degree from the written tonic, then computes the accidental required to reach the target pitch. This preserves diatonic spelling in keys such as C♯ major (E♯ and B♯) and G♭ major (C♭), and correctly spells the raised seventh in harmonic minor and raised sixth/seventh in melodic minor. It permits up to double accidentals and fails explicitly when a spelling would exceed that bound. Pitch-class data remains unchanged for algorithms that need enharmonic equivalence.

@@ -16,7 +16,7 @@ Tasks:
 7. Verify desktop and PWA shells can build before feature work.
 8. Record actual commands, tool versions and baseline results.
 
-Exit gate: clean install, typecheck, format check, unit test and build succeed on a documented Windows environment and CI.
+Exit gate: committed lockfile; clean install, typecheck, format check, unit tests, PWA build and Tauri Windows build succeed on a documented Windows environment; essential CI reproduces the same checks.
 
 ## Phase 1 — Canonical music theory engine
 
@@ -176,3 +176,10 @@ Scale results now include key-aware note names in addition to pitch classes. The
 ### Phase 1 implementation update — chord spelling and harmonic function
 
 Added spellChordTones to preserve written root spelling and interval intent for altered and compound chord tones. Added analyzeHarmonicFunction for bounded deterministic classification of diatonic harmony, secondary dominants, parallel-mode borrowed triads and chromatic chords. It is intentionally not a complete functional-harmony or modulation engine. Test source is committed but unexecuted.
+
+
+### Phase 0 application-shell update — 2026-12-16
+
+Selected framework-free TypeScript + DOM with Vite 8.4.4, a small explicit PWA service worker, and Tauri 2.13.1 for the Windows wrapper. Both shells now have source/configuration scaffolds and root development/build commands. The service worker intentionally excludes audio uploads and provider traffic.
+
+The shell scaffolds are committed but not built. The current execution environment has Node 22.16.0 (the project requires 26.15.0), no pnpm, no Rust toolchain, and cannot resolve registry.npmjs.org. Therefore it cannot generate a trustworthy lockfile or run project commands. Run tools/verify-phase0.ps1 on the target Windows machine, commit pnpm-lock.yaml, then add minimal CI and close the exit gate. Phase 0 remains open.

@@ -1,0 +1,80 @@
+name: Essential CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Typecheck, tests, PWA build and formatting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+          run_install: false
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [[ -f pnpm-lock.yaml ]]; then
+            pnpm install --frozen-lockfile
+          else
+            echo "::warning::pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
+            pnpm install --no-frozen-lockfile
+          fi
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
+      - name: Build PWA and domain packages
+        run: pnpm build
+      - name: Check formatting
+        run: pnpm format:check
+
+  windows-desktop:
+    name: Windows Tauri build
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+          run_install: false
+      - name: Install Rust MSVC toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          if (Test-Path pnpm-lock.yaml) {
+            pnpm install --frozen-lockfile
+          } else {
+            Write-Warning "pnpm-lock.yaml is not committed yet; using a temporary non-frozen install."
+            pnpm install --no-frozen-lockfile
+          }
+      - name: Build Windows desktop application
+        run: pnpm desktop:build

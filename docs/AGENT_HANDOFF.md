@@ -122,3 +122,12 @@ A new agent should be able to resume from these files without asking the user to
 - The generator derives four-note tertian stacks from the selected scale and classifies seven supported interval shapes.
 - `packages/domain/test/domain.test.mjs` contains expected quality sequences for all seven degrees in major, natural minor, harmonic minor and melodic minor.
 - Tests remain unexecuted; do not claim a pass.
+
+
+### Phase 1 latest — extended chord parser
+
+- `packages/domain/src/chords.ts` now parses common 6/7/9/11/13 extensions, maj/min/dominant variants, diminished/half-diminished sevenths, b5/#5/b9/#9/#11/b13 alterations, add2/add4/add9/add11/add13, omit3/omit5/no3/no5, sus extensions and slash bass.
+- `Chord` now exposes extension, alteration, added-interval and omitted-interval metadata alongside pitch-class intervals.
+- Original suffix remains available for transposition serialization.
+- Tests were added to `packages/domain/test/theory.test.mjs`; **not executed**.
+- Treat this as a practical subset, not a complete chord grammar. Check ambiguous symbols and enharmonic spelling before expanding further.

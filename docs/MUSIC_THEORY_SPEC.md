@@ -182,3 +182,8 @@ The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API clas
 ### Harmonic classification precedence correction
 
 The analyzer first checks exact diatonic triad and seventh-chord matches. Only chords that fail that check are considered secondary-dominant candidates. This prevents a diatonic dominant seventh such as G7 in C major from being mislabeled as V7/V. Regression cases include G7 (diatonic), D7 (V7/V), and A7 (V7/ii). Test execution remains pending.
+
+
+### Chord grammar ambiguity checks
+
+The bounded parser rejects repeated modifier tokens and enharmonically colliding alterations that would collapse to one pitch-class interval while claiming different compound degrees (for example b5 with #11, or #5 with b13). This avoids silently losing one intended spelling in the interval-set representation. These checks do not attempt to validate every theoretically possible chord spelling.

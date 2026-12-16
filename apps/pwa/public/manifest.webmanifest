@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Musician's Notebook",
+  "short_name": "Musician's Notebook",
+  "description": "A local-first notebook for songs, chords, keys and practice tools.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111713",
+  "theme_color": "#111713",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -199,3 +199,8 @@ Borrowed-chord matching now searches other supported scale collections at the sa
 ### Latest theory increment — chord-only key-centre suggestions
 
 The domain API now exports `suggestKeyCenters(chordSymbols)`. It ranks up to five hypotheses from the 24 major/natural-minor keys using exact diatonic triad/seventh matches, tonic-quality occurrences, adjacent dominant-to-tonic patterns and out-of-collection penalties. Results include evidence counts, low/medium/high confidence and a warning that melody, bass emphasis, phrase endings and arrangement need review. It is not a key detector and does not detect modulation; no melody, bass-duration or phrase-boundary evidence is available yet. Tests for C major, A minor, cadence evidence, empty input and short progressions are authored but unexecuted. Phase 0 install/build/test gates remain open.
+
+
+### Latest theory increment — section-aware key-centre comparison
+
+New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section contains a unique `sectionId` and chord symbols. The result returns per-section `suggestKeyCenters` hypotheses and adjacent boundary interpretations: `stable`, `sustainedChangeCandidate`, `temporaryTonicizationCandidate`, `possibleChangeNeedsConfirmation`, `ambiguous`, or `insufficientEvidence`. A sustained-change candidate requires the destination to lead in the current and following section; a temporary-tonicization candidate requires the source hypothesis to return in the following section. This remains chord-only and does not confirm modulation. Tests are authored but unexecuted. Next, validate scoring edge cases and add confidence/relative-key safeguards before using these suggestions in UI.

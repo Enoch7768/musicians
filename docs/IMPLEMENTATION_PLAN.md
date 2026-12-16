@@ -156,3 +156,8 @@ Added the first deterministic APIs for Roman numerals, Nashville number analysis
 ### Phase 1 implementation update — diatonic seventh chords
 
 Added scale-derived seventh-chord generation. The implementation stacks thirds from each selected scale and classifies the resulting interval signature, including the less-common augmented-major seventh and minor-major seventh families. Test source now checks all seven degrees in major, natural minor, harmonic minor and melodic minor. Tests remain unexecuted.
+
+
+### Phase 1 implementation update — extended chord grammar
+
+The parser now handles a practical, explicitly bounded subset of common extended and altered chord symbols, retaining root/bass distinction and suffix serialization. Added interval-level tests for compound extensions, alterations, add/omit modifiers and malformed symbols. These tests remain unexecuted. The full grammar and spelling-aware chord-tone model remain open.

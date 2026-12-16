@@ -127,21 +127,19 @@ fn insert_record(
     Ok(())
 }
 
-#[tauri::command]
-pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
+fn save_song_connection(connection: &mut Connection, song: &Value) -> Result<(), String> {
     if song.get("schemaVersion").and_then(Value::as_i64) != Some(1) {
         return Err("Unsupported song schema version.".into());
     }
-    let id = required_string(&song, "id")?;
-    let title = required_string(&song, "title")?;
+    let id = required_string(song, "id")?;
+    let title = required_string(song, "title")?;
     let artists = song.get("artists").and_then(Value::as_array).ok_or("Song artists must be an array.")?;
     let sections = song.get("sections").and_then(Value::as_array).ok_or("Song sections must be an array.")?;
     let sources = song.get("sources").and_then(Value::as_array).ok_or("Song sources must be an array.")?;
     let artists_json = serde_json::to_string(artists).map_err(|error| error.to_string())?;
-    let updated_at = required_string(&song, "updatedAt")?;
-    let song_json = encode(&song)?;
+    let updated_at = required_string(song, "updatedAt")?;
+    let song_json = encode(song)?;
 
-    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
     transaction.execute(
         "INSERT INTO songs (id, title, artists_json, song_json, updated_at)
@@ -172,6 +170,12 @@ pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song:
         insert_record(&transaction, "song_sources", source_id, "song_id", id, source_index, source)?;
     }
     transaction.commit().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    save_song_connection(&mut connection, &song)
 }
 
 #[tauri::command]

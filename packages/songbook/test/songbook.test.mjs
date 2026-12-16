@@ -1,14 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { saveSong, findSong, removeSong } from "../dist/index.js";
+import { registerSongRepositoryContract } from "./repository-contract.mjs";
 
-const makeSong = () => ({
-  schemaVersion: 1,
-  id: "song-1",
-  title: "Example",
-  artists: [],
-  sections: [],
-  sources: [],
+const makeSong = (id = "song-1", title = "Example", artists = []) => ({
+  schemaVersion: 1, id, title, artists, sections: [], sources: [],
   verification: "unreviewed",
   createdAt: "2026-12-16T10:00:00.000Z",
   updatedAt: "2026-12-16T10:00:00.000Z"
@@ -16,21 +12,36 @@ const makeSong = () => ({
 
 function memoryRepository() {
   const songs = new Map();
+  let failSave = false;
   return {
-    songs,
-    async getById(id) { return songs.get(id) ?? null; },
-    async list() { return { items: [...songs.values()] }; },
-    async save(song) { songs.set(song.id, structuredClone(song)); },
+    async getById(id) { const value = songs.get(id); return value ? structuredClone(value) : null; },
+    async list(options = {}) {
+      const query = (options.query ?? "").trim().toLocaleLowerCase();
+      const matching = [...songs.values()]
+        .filter((song) => !query || [song.title, ...song.artists].some((value) => value.toLocaleLowerCase().includes(query)))
+        .sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+      const limit = Math.min(100, Math.max(1, options.limit ?? 50));
+      const offset = options.cursor ? Number(options.cursor) : 0;
+      const items = matching.slice(offset, offset + limit).map((song) => structuredClone(song));
+      return { items, ...(offset + limit < matching.length ? { nextCursor: String(offset + limit) } : {}) };
+    },
+    async save(song) {
+      if (failSave) { failSave = false; throw new Error("Injected write failure"); }
+      songs.set(song.id, structuredClone(song));
+    },
     async delete(id) { return songs.delete(id); },
-    async count() { return songs.size; }
+    async count() { return songs.size; },
+    failNextSave() { failSave = true; }
   };
 }
+
+registerSongRepositoryContract(test, memoryRepository, makeSong);
 
 test("saveSong validates before writing the aggregate", async () => {
   const repository = memoryRepository();
   const result = await saveSong(repository, makeSong());
   assert.equal(result.saved, true);
-  assert.equal(repository.songs.size, 1);
+  assert.equal(await repository.count(), 1);
 });
 
 test("saveSong rejects invalid data without touching storage", async () => {
@@ -39,7 +50,7 @@ test("saveSong rejects invalid data without touching storage", async () => {
   invalid.title = "";
   const result = await saveSong(repository, invalid);
   assert.equal(result.saved, false);
-  assert.equal(repository.songs.size, 0);
+  assert.equal(await repository.count(), 0);
 });
 
 test("findSong and removeSong delegate by stable song ID", async () => {

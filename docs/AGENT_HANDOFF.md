@@ -225,7 +225,9 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Test source covers valid save, invalid input without writes, lookup and removal; it has not been executed.
 - Next: build the shared repository contract suite, then implement SQLite and IndexedDB adapters against it. Do not implement adapter-specific behavior in the shared package.
 
-## 10. Latest implementation handoff — local persistence (2026-12-16)
+## 10. Historical implementation handoff — local persistence (2026-12-16)
+
+> Historical snapshot only. Its workflow IDs, lockfile status, phase percentage and next steps are superseded by Section 11 below.
 
 - Phase 2 now has an initial `IndexedDbSongRepository` in `packages/songbook/src/indexeddb.ts`, exported as `@musicians/songbook/indexeddb`.
 - Browser storage uses database `musicians-notebook-pwa`, version 1, with a `songs` store. Song aggregates are atomically replaced as one structured-clone record. List cursors are opaque and bound to the normalized query.
@@ -238,3 +240,17 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - The pnpm lockfile remains uncommitted. The CI workflow currently generates it in the runner and has a formatting/lockfile commit step after quality checks; confirm that workflow step and commit actually execute before claiming a lockfile exists.
 - Phase 0 remains open at 14/21 checks. No green full CI, successful Windows Tauri build, local Node 26 install, or Windows setup evidence is yet confirmed.
 - Next steps: inspect the latest CI logs; fix type/build/test/Rust errors one at a time; commit the generated lockfile; add native SQLite migration/reopen tests; then implement songbook UI CRUD and setlists. Keep export/import after storage durability is tested.
+
+## 11. Current implementation handoff — songbook UI and backup/restore (2026-12-16)
+
+- Repository: Enoch7768/musicians; branch: main. Always fetch the current branch head before the next write.
+- The root pnpm lockfile is now committed. Node 26.15.0 and pnpm 12.29.0 remain pinned.
+- Phase 0 tracker is 17/21 (81%). Ubuntu CI passed typecheck, unit tests, PWA build and formatting on commit 7c0c0db. A completed Windows Tauri build and overall green workflow are not yet verified.
+- The latest Windows job was cancelled while running native SQLite tests because newer commits superseded its workflow. Do not mark native SQLite or Tauri as passed.
+- PWA songbook UI supports create, search, edit and delete, with song metadata, sections, lyric lines and chord character anchors. Dark/light themes remain.
+- New module packages/songbook/src/backup.ts exports a versioned JSON backup, validates imported songs and duplicate IDs, previews new songs and matching-ID conflicts, and restores with keep-existing or replace-existing behavior.
+- Backup import/export controls and conflict preview are in apps/pwa/src/app.ts. The UI limits a selected backup to 50 MB. The format currently includes songs only, not setlists, preferences or media.
+- SongRepository now requires replaceAll(songs). IndexedDB performs clear+put in one read-write transaction. Tauri exposes replace_all_songs; SQLite performs delete+insert operations inside one immediate transaction, so any error rolls the restore back.
+- New tests: packages/songbook/test/backup.test.mjs; reusable repository contract now tests replaceAll; native db.rs tests verify SQLite replacement and rollback. These latest changes have not yet been executed by CI.
+- Latest commit at the time this section was written will be recorded after the docs commit; current Actions run must be checked again.
+- Next actions: let the newest CI run complete; fix any type, test, Rust or formatting failures; then test PWA in a real browser and Tauri on Windows. After that add setlists/collections/tags/favorites and cross-platform backup portability tests.

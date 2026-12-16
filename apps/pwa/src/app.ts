@@ -99,7 +99,8 @@ export class SongbookApp {
   private query = "";
   private message = "";
   private busy = false;
-  private theme: "dark" | "light" = (localStorage.getItem("mn-theme") as "dark" | "light") || "dark";
+  private theme: "dark" | "light" = localStorage.getItem("mn-theme") === "light" ? "light" : "dark";
+  private isNewSong = false;
 
   constructor(private readonly repository: SongRepository, private readonly root: HTMLElement) {
     this.root.addEventListener("click", (event) => void this.onClick(event));
@@ -108,7 +109,7 @@ export class SongbookApp {
       const target = event.target;
       if (target instanceof HTMLInputElement && target.dataset.role === "search") {
         this.query = target.value;
-        void this.loadSongs();
+        void this.loadSongs(true);
       }
     });
     this.root.addEventListener("change", (event) => {
@@ -121,11 +122,20 @@ export class SongbookApp {
     void this.loadSongs();
   }
 
-  private async loadSongs(): Promise<void> {
+  private async loadSongs(preserveSearchFocus = false): Promise<void> {
     try {
       const page = await this.repository.list({ query: this.query, limit: 100 });
       this.songs = page.items;
-      if (this.view === "library") this.render();
+      if (this.view === "library") {
+        const search = preserveSearchFocus ? this.root.querySelector<HTMLInputElement>('[data-role="search"]') : null;
+        const selection = search?.selectionStart ?? null;
+        this.render();
+        if (search && this.query) {
+          const replacement = this.root.querySelector<HTMLInputElement>('[data-role="search"]');
+          replacement?.focus();
+          if (selection !== null) replacement?.setSelectionRange(selection, selection);
+        }
+      }
     } catch (error) {
       this.message = error instanceof Error ? error.message : "Could not load your songbook.";
       this.render();
@@ -160,7 +170,7 @@ export class SongbookApp {
 
   private renderEditor(): void {
     const song = this.editing!;
-    const isNew = !this.songs.some(item => item.id === song.id);
+    const isNew = this.isNewSong;
     this.root.innerHTML = `<div class="app-frame">
       <header class="topbar editor-topbar"><a class="brand" href="./" data-action="home"><span class="brand-mark">♪</span><span>Musician's Notebook</span></a><div class="topbar-actions"><span class="save-hint">Changes stay on this device</span><button class="theme-toggle" type="button" data-action="theme" aria-label="Switch colour theme">${this.theme === "dark" ? "☼" : "☾"}</button></div></header>
       <main class="editor-main">
@@ -208,6 +218,7 @@ export class SongbookApp {
     }
     if (action === "new") {
       this.editing = blankSong();
+      this.isNewSong = true;
       this.message = "";
       this.view = "editor";
       this.render();
@@ -229,6 +240,7 @@ export class SongbookApp {
         return;
       }
       this.editing = song;
+      this.isNewSong = false;
       this.view = "editor";
       this.message = "";
       this.render();
@@ -315,23 +327,24 @@ export class SongbookApp {
       verification: value("verification") as Song["verification"],
       updatedAt,
     };
-    const result = await saveSong(this.repository, song);
+    this.busy = true;
+    this.render();
+    const result = await saveSong(this.repository, song).catch((error: unknown) => {
+      this.message = error instanceof Error ? error.message : "The song could not be saved.";
+      return null;
+    });
+    this.busy = false;
+    if (!result) { this.render(); return; }
     if (!result.saved) {
       this.message = result.validation.issues.map(issue => `${issue.path}: ${issue.message}`).join(" ");
       this.render();
       return;
     }
-    this.busy = true;
     this.editing = result.song;
+    this.isNewSong = false;
     this.view = "library";
     this.message = "";
-    try {
-      await this.loadSongs();
-    } catch (error) {
-      this.message = error instanceof Error ? error.message : "Song saved, but the library could not refresh.";
-    } finally {
-      this.busy = false;
-    }
+    await this.loadSongs();
     this.render();
   }
 }

@@ -11,3 +11,4 @@ The project is currently at the documentation-first foundation stage. No applica
 - Added the initial pnpm/TypeScript workspace skeleton and Phase 0 repository/toolchain audit. No application feature release is included.
 
 - Extended borrowed-chord analysis to parallel-mode seventh chords and corrected Roman/Nashville quality markers for seventh-chord types.
+- Added bounded secondary leading-tone chord classification for diminished triads and diminished-family seventh chords, with regression cases.

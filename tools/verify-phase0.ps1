@@ -16,7 +16,7 @@ function Require-Version([string]$Name, [string]$Expected, [string]$Actual) {
 Write-Host "== Musician's Notebook Phase 0 verification ==" -ForegroundColor Cyan
 
 Require-Command "node" "Install Node.js 26.15.0."
-Require-Command "pnpm" "Install Corepack 0.37.0, then run 'corepack enable pnpm' and 'corepack install'."
+Require-Command "pnpm" "Run 'npm install --global pnpm@12.29.0'."
 Require-Command "rustc" "Install Rust using rustup with the MSVC host toolchain."
 Require-Command "cargo" "Install Rust using rustup."
 Require-Command "rustup" "Install rustup and the stable MSVC toolchain."
@@ -74,4 +74,4 @@ pnpm format:check
 Write-Host "Building Windows desktop shell..." -ForegroundColor Cyan
 pnpm desktop:build
 
-Write-Host "Phase 0 commands completed. Review and commit pnpm-lock.yaml, then attach this output to the implementation handoff." -ForegroundColor Green
+Write-Host "Phase 0 commands completed. Commit pnpm-lock.yaml and retain this output as Phase 0 verification evidence." -ForegroundColor Green

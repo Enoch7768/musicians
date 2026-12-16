@@ -169,3 +169,8 @@ The diatonic triad/seventh check now runs before secondary-dominant detection. T
 ### Test coverage update
 
 The analysis test suite now includes deterministic transposition round-trip checks for all integer offsets from -12 through +12. It checks chord root, slash bass and interval shape restoration, plus key tonic, scale type and melodic-minor direction. These are test sources only; execution remains unverified.
+
+
+### Latest parser hardening
+
+The chord parser rejects duplicate modifier tokens and enharmonically colliding alterations whose distinct compound-degree labels would collapse to one pitch-class interval (such as b5/#11 and #5/b13). Regression test source is committed but not executed.

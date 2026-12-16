@@ -1,0 +1,133 @@
+# Implementation Plan
+
+This is the authoritative build sequence. Do not skip foundational gates or mark work complete without code and test evidence.
+
+## Phase 0 — Repository and engineering foundation
+
+**Goal:** Establish a reproducible, secure, testable workspace before product implementation.
+
+Tasks:
+1. Confirm default branch, repository permissions, Node/package manager, Tauri prerequisites, Rust toolchain and Windows build target.
+2. Select and pin compatible stable versions; commit lockfiles.
+3. Create monorepo workspace and package boundaries from ARCHITECTURE.md.
+4. Configure TypeScript strict mode, formatting, linting and minimal CI.
+5. Add a small test runner and a smoke test.
+6. Configure safe environment examples and secret scanning.
+7. Verify desktop and PWA shells can build before feature work.
+8. Record actual commands, tool versions and baseline results.
+
+Exit gate: clean install, typecheck, lint, unit test and build succeed on a documented Windows environment and CI.
+
+## Phase 1 — Canonical music theory engine
+
+**Goal:** Correct deterministic theory before UI or AI.
+
+Tasks:
+1. Pitch class, enharmonic spelling and interval primitives.
+2. Major and natural/harmonic/melodic minor scales.
+3. Diatonic triads and seventh chords.
+4. Extended, altered, suspended, diminished, augmented and slash chords.
+5. Chord parsing/serialization with explicit unsupported-symbol errors.
+6. Nashville notation with configurable minor-key convention.
+7. Roman numeral analysis with quality and alteration.
+8. Fixed Do and movable Do solfege with selectable minor conventions.
+9. Chromatic transposition and spelling preferences.
+10. Modulation and section-level key context.
+11. Property-based and exhaustive tests for every tonic.
+
+Exit gate: every supported conversion is deterministic, round-trips preserve structure, and no unresolved critical theory defects.
+
+## Phase 2 — Local data and songbook
+
+Tasks:
+1. Finalize schema and migration strategy.
+2. Implement SQLite and IndexedDB repository adapters.
+3. Shared repository contract tests.
+4. Song CRUD, search, tags, favorites and collections.
+5. Sections, lyric lines, chord events and arrangement metadata.
+6. Versioned import/export with archive safety.
+7. Cross-platform interchange tests.
+
+Exit gate: create/edit/close/reopen/export/import a song without data loss on both targets.
+
+## Phase 3 — Song editor and notation views
+
+Tasks:
+1. Build song editor with structured sections and lines.
+2. Place chords at character/token anchors.
+3. Render chord names and selected number systems.
+4. Key and notation selectors, per-song and global preferences.
+5. Capo/tuning/tempo/meter metadata.
+6. Accessible keyboard-first editing and undo/redo.
+7. Print/export-friendly lead sheet if scope allows.
+
+Exit gate: edit chord placement, change key/system, save, reopen and confirm canonical data is unchanged.
+
+## Phase 4 — Song discovery and chart import
+
+Tasks:
+1. Select compliant search providers and document terms.
+2. Implement provider adapter and normalized result model.
+3. Search title, artist, album and lyric phrase where provider permits.
+4. Distinguish recordings, covers, live arrangements and versions.
+5. Display provenance, retrieval date and licensing/usage notes.
+6. Import chart data with review and mapping.
+7. Preserve source and user edits separately.
+
+Exit gate: imported content has traceable provenance, no prohibited scraping, and user confirms before saving.
+
+## Phase 5 — Audio analysis and transcription
+
+Tasks:
+1. Audio file validation, decode, waveform and metadata.
+2. Local pitch/onset/tempo feature extraction.
+3. Chord hypothesis engine with confidence and alternatives.
+4. Groq provider adapter and secure per-platform credential handling.
+5. Rate-limit-aware queue, retry, cancellation and cache.
+6. Speech transcription and word timestamps.
+7. Align words to audio; align chord hypotheses independently.
+8. Review UI for uncertain words/chords and manual correction.
+9. Preserve provenance and original audio.
+
+Exit gate: representative audio corpus is evaluated; limitations and metrics are published; uncertain results are visibly marked; provider failure does not break local workflows.
+
+## Phase 6 — Tuner, metronome and performance
+
+Tasks:
+1. Microphone permission and audio input lifecycle.
+2. Pitch detector validated for guitar and bass frequency ranges.
+3. String profiles and custom tunings.
+4. Frequency, target note, cents deviation and stability display.
+5. Metronome audio clock, BPM, meter, accents and subdivisions.
+6. Tap tempo and count-in.
+7. Playback-follow and synchronized lyric/chord highlight.
+8. Setlists and per-song performance settings.
+
+Exit gate: tuner validated against reference signals and physical instruments; metronome drift measured over long runs on target devices.
+
+## Phase 7 — Polish, accessibility and release
+
+Tasks:
+1. Finalize distinctive dark/light design system.
+2. Responsive desktop/tablet/mobile layouts.
+3. Keyboard navigation, screen-reader labels and contrast audit.
+4. Reduced motion and performance optimization.
+5. Offline and storage-eviction behavior tests.
+6. Security review and dependency audit.
+7. Backup/restore and upgrade migration rehearsal.
+8. Windows installer/signing decision and PWA install documentation.
+9. Release notes, known limitations and support docs.
+
+Exit gate: release checklist in TESTING.md passes; no critical/high security findings; known limitations disclosed.
+
+## Dependency rules
+
+- Phase 1 must precede production song editor and notation UI.
+- Phase 2 schema must precede import/export and full editor persistence.
+- Phase 4 provider selection must precede live song-search integration.
+- Phase 5 must not block Phase 6 tuner/metronome; these are independent local tools.
+- UI polish may proceed incrementally but must not replace domain correctness.
+
+## Change control
+
+If an agent proposes a change to confirmed product decisions, it must document the reason and ask for approval before implementing it. Update DECISIONS.md and related specs when a decision is approved.

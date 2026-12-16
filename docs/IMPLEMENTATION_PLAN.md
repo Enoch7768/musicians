@@ -147,3 +147,7 @@ Still outstanding: a real dependency install and committed lockfile; execution o
 ### Phase 1 implementation update — diatonic triads
 
 A deterministic triad builder now stacks thirds from the selected scale, so natural, harmonic and melodic minor qualities are derived from their actual interval content. Seventh chords, advanced chord syntax, notation conversions and full spelling rules remain to be implemented. Tests have been authored but not executed.
+
+### Phase 1 implementation update — notation and chord transposition
+
+Added the first deterministic APIs for Roman numerals, Nashville number analysis with selectable minor convention, fixed/movable Do solfege, and structure-preserving chord transposition (including slash bass). Tests cover representative diatonic/chromatic cases and both notation conventions, but have not been run. Full key-aware spelling, extended chord grammar and modulation are still pending.

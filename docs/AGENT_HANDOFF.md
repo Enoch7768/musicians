@@ -240,3 +240,17 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - It depends on `@musicians/song-model` via `workspace:*`; the song-model package exports its built ESM/types entrypoint.
 - Test source covers valid save, invalid input without writes, lookup and removal; it has not been executed.
 - Next: build the shared repository contract suite, then implement SQLite and IndexedDB adapters against it. Do not implement adapter-specific behavior in the shared package.
+
+## 10. Latest implementation handoff — local persistence (2026-12-16)
+
+- Phase 2 now has an initial `IndexedDbSongRepository` in `packages/songbook/src/indexeddb.ts`, exported as `@musicians/songbook/indexeddb`.
+- Browser storage uses database `musicians-notebook-pwa`, version 1, with a `songs` store. Song aggregates are atomically replaced as one structured-clone record. List cursors are opaque and bound to the normalized query.
+- `apps/pwa/src/storage.ts` selects the IndexedDB adapter in a normal browser and a Tauri invoke adapter when `__TAURI_INTERNALS__` is present.
+- Tauri desktop uses `apps/desktop/src-tauri/src/db.rs`: SQLite in OS app-data, initial SHA-256-checked migration, foreign keys, ordered child tables, full canonical JSON preservation, transactional aggregate replacement and CRUD/search/count commands.
+- `packages/songbook/test/repository-contract.mjs` defines reusable behavior tests. It is currently registered against a memory adapter and the fake-indexeddb implementation. Native SQLite contract/runtime tests are still outstanding.
+- Added `fake-indexeddb` as a songbook development dependency. No live provider, network account or cloud storage was added.
+- The first CI execution of these changes found PWA type resolution failed because the songbook package's generated exports had not been built before PWA typecheck. Fixed the PWA typecheck script to build the songbook dependency first. The fix is committed; its workflow result is not yet confirmed.
+- Current latest known workflow at the time of this handoff: run `49772059450` for commit `b78b8ed4e8fb998b699125b86091aa9d47ed942f`, queued. Check the current branch and Actions state before relying on this.
+- The pnpm lockfile remains uncommitted. The CI workflow currently generates it in the runner and has a formatting/lockfile commit step after quality checks; confirm that workflow step and commit actually execute before claiming a lockfile exists.
+- Phase 0 remains open at 14/21 checks. No green full CI, successful Windows Tauri build, local Node 26 install, or Windows setup evidence is yet confirmed.
+- Next steps: inspect the latest CI logs; fix type/build/test/Rust errors one at a time; commit the generated lockfile; add native SQLite migration/reopen tests; then implement songbook UI CRUD and setlists. Keep export/import after storage durability is tested.

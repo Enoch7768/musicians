@@ -213,6 +213,30 @@ export class IndexedDbSongRepository implements SongRepository {
     return count;
   }
 
+  async replaceAll(songs: Song[]): Promise<void> {
+    const validated = songs.map((song) => {
+      const result = validateSong(song);
+      if (!result.valid) {
+        throw new TypeError(
+          "Refusing to restore an invalid song aggregate: " +
+            result.issues.map((issue) => issue.path + " (" + issue.code + ")").join(", "),
+        );
+      }
+      return result.value;
+    });
+    const ids = new Set<string>();
+    for (const song of validated) {
+      if (ids.has(song.id)) throw new TypeError("Backup contains duplicate song IDs.");
+      ids.add(song.id);
+    }
+    const transaction = this.database.transaction(STORE, "readwrite");
+    const done = transactionResult(transaction);
+    const store = transaction.objectStore(STORE);
+    store.clear();
+    for (const song of validated) store.put(song);
+    await done;
+  }
+
   close(): void {
     this.database.close();
   }

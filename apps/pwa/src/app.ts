@@ -129,6 +129,7 @@ function songCard(song: Song): string {
       <span class="song-title">${escapeHtml(song.title)}</span><span class="song-artist">${escapeHtml(artist)}</span>
       <span class="song-meta"><span>${escapeHtml(key)}</span><span>${lineCount} lines</span><span>${chords} chords</span></span>
     </button>
+    <button class="card-favorite ${song.favorite ? "is-favorite" : ""}" type="button" data-action="favorite" data-id="${escapeHtml(song.id)}" aria-label="${song.favorite ? "Remove from" : "Add to"} favorites" aria-pressed="${Boolean(song.favorite)}">${song.favorite ? "★" : "☆"}</button>
     <button class="card-delete" type="button" data-action="delete" data-id="${escapeHtml(song.id)}" aria-label="Delete ${escapeHtml(song.title)}">×</button>
   </article>`;
 }
@@ -347,7 +348,9 @@ export class SongbookApp {
               <label class="field"><span>Time signature</span><input name="meter" maxlength="7" value="${song.meter ? `${song.meter.numerator}/${song.meter.denominator}` : ""}" placeholder="4/4"></label>
               <label class="field"><span>Capo</span><input name="capo" type="number" min="0" max="24" value="${song.capo ?? ""}" placeholder="0"></label>
               <label class="field"><span>Tuning</span><input name="tuning" maxlength="80" value="${escapeHtml(song.tuning ?? "")}" placeholder="Standard EADGBE"></label>
+              <label class="field field-wide"><span>Tags <small>Separate with commas · up to 32</small></span><input name="tags" maxlength="1320" value="${escapeHtml((song.tags ?? []).join(", "))}" placeholder="worship, acoustic, rehearsal"></label>
             </div>
+            <label class="favorite-toggle"><input type="checkbox" name="favorite" value="true" ${song.favorite ? "checked" : ""}><span>★ Keep in favorites</span></label>
             <label class="field verification-field"><span>Review status</span><select name="verification" data-role="verification"><option value="unreviewed" ${song.verification === "unreviewed" ? "selected" : ""}>Unreviewed</option><option value="needs-review" ${song.verification === "needs-review" ? "selected" : ""}>Needs review</option><option value="reviewed" ${song.verification === "reviewed" ? "selected" : ""}>Reviewed</option><option value="verified" ${song.verification === "verified" ? "selected" : ""}>Verified by musician</option></select><small>Only mark a chart verified after checking it against the arrangement.</small></label>
           </section>
           <section class="editor-panel"><div class="panel-heading"><div><span class="panel-index">02</span><h2>Arrangement</h2></div><p>Build the song section by section.</p></div>
@@ -402,6 +405,11 @@ export class SongbookApp {
     const tuning = field("tuning");
     if (tuning) this.editing.tuning = tuning;
     else delete this.editing.tuning;
+    this.editing.tags = field("tags").split(",").map((tag) => tag.trim()).filter(Boolean);
+    if (this.editing.tags.length === 0) delete this.editing.tags;
+    const favoriteInput = form.querySelector<HTMLInputElement>('[name="favorite"]');
+    if (favoriteInput?.checked) this.editing.favorite = true;
+    else delete this.editing.favorite;
     this.editing.verification = field("verification") as Song["verification"];
 
     this.editing.sections = this.editing.sections.map(
@@ -497,6 +505,21 @@ export class SongbookApp {
       this.isNewSong = false;
       this.view = "editor";
       this.message = "";
+      this.render();
+      return;
+    }
+    if (action === "favorite") {
+      const song = this.songs.find((item) => item.id === button.dataset.id);
+      if (!song) return;
+      const updated: Song = { ...song, favorite: !song.favorite, updatedAt: new Date().toISOString() };
+      try {
+        const result = await saveSong(this.repository, updated);
+        if (!result.saved) throw new Error("Favorite update failed validation.");
+        this.message = updated.favorite ? "Added to favorites." : "Removed from favorites.";
+        await this.loadSongs();
+      } catch (error) {
+        this.message = error instanceof Error ? error.message : "Could not update favorite status.";
+      }
       this.render();
       return;
     }
@@ -683,6 +706,8 @@ export class SongbookApp {
         .split(",")
         .map((item) => item.trim())
         .filter(Boolean),
+      tags: value("tags").split(",").map((tag) => tag.trim()).filter(Boolean),
+      favorite: form.get("favorite") === "true",
       sections,
       verification: value("verification") as Song["verification"],
       updatedAt,
@@ -698,6 +723,8 @@ export class SongbookApp {
     const tuning = value("tuning");
     if (tuning) song.tuning = tuning;
     else delete song.tuning;
+    if (song.tags?.length === 0) delete song.tags;
+    if (!song.favorite) delete song.favorite;
     this.editing = song;
     this.busy = true;
     this.render();

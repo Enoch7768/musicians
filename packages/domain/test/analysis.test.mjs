@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   analyzeNashvilleNumber,
+  analyzeHarmonicFunction,
   analyzeRomanNumeral,
   getSolfege,
   transposeChord,
@@ -80,4 +81,23 @@ test('section key changes are explicit, ordered and reject duplicate ids', () =>
     { sectionId: 'verse', key: { tonic: 'C', scaleType: 'major' } },
     { sectionId: 'verse', key: { tonic: 'D', scaleType: 'major' } },
   ]), /Duplicate section id/);
+});
+
+
+test("harmonic function analysis distinguishes diatonic, secondary and borrowed chords", () => {
+  assert.deepEqual(analyzeHarmonicFunction("G7", "C"), {
+    romanNumeral: "V7",
+    classification: "diatonic",
+    explanation: "The chord root and triad quality match the selected scale.",
+  });
+  assert.deepEqual(analyzeHarmonicFunction("D7", "C"), {
+    romanNumeral: "V7/V",
+    classification: "secondaryDominant",
+    targetDegree: 5,
+    explanation: "The chord is a perfect fifth above scale degree 5.",
+  });
+  assert.equal(analyzeHarmonicFunction("C7", "C").romanNumeral, "V7/IV");
+  assert.equal(analyzeHarmonicFunction("Fm", "C").classification, "borrowed");
+  assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");
+  assert.equal(analyzeHarmonicFunction("F#dim", "C").classification, "chromatic");
 });

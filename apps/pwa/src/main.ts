@@ -13,7 +13,8 @@ void openSongLibrary(isTauriDesktop)
   .then((repository) => new SongbookApp(repository, root))
   .catch((error: unknown) => {
     console.error("Local song library could not be opened", error);
-    root.innerHTML = `<main class="boot-screen boot-error"><span class="brand-mark">!</span><h1>Your library couldn't open</h1><p>${error instanceof Error ? error.message : "The local database is unavailable."}</p><button class="primary-button" type="button" onclick="location.reload()">Try again</button></main>`;
+    root.innerHTML = `<main class="boot-screen boot-error"><span class="brand-mark">!</span><h1>Your library couldn't open</h1><p>${error instanceof Error ? error.message : "The local database is unavailable."}</p><button class="primary-button" type="button">Try again</button></main>`;
+    root.querySelector("button")?.addEventListener("click", () => window.location.reload());
   });
 
 if ("serviceWorker" in navigator && import.meta.env.PROD && !isTauriDesktop) {

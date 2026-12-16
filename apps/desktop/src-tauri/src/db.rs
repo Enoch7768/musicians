@@ -45,11 +45,25 @@ CREATE TABLE song_sources (
 CREATE INDEX song_sources_order_idx ON song_sources(song_id, position);
 "#;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct SongCursor {
     version: u8,
     query: String,
     offset: usize,
+}
+
+fn decode_song_cursor(cursor: &str, query: &str) -> Result<usize, String> {
+    let state: SongCursor = serde_json::from_str(cursor)
+        .map_err(|_| "Invalid song-list cursor.".to_string())?;
+    if state.version != 1 || state.query != query || i64::try_from(state.offset).is_err() {
+        return Err("Song-list cursor does not match this query or contains an invalid offset.".into());
+    }
+    Ok(state.offset)
+}
+
+fn encode_song_cursor(query: String, offset: usize) -> Result<String, String> {
+    serde_json::to_string(&SongCursor { version: 1, query, offset })
+        .map_err(|error| error.to_string())
 }
 
 #[derive(Serialize)]
@@ -203,14 +217,7 @@ pub fn list_songs(
     let query = query.unwrap_or_default().trim().to_lowercase();
     let limit = limit.unwrap_or(50).clamp(1, 100) as usize;
     let offset = match cursor {
-        Some(value) => {
-            let state: SongCursor = serde_json::from_str(&value)
-                .map_err(|_| "Invalid song-list cursor.".to_string())?;
-            if state.version != 1 || state.query != query {
-                return Err("Song-list cursor does not match this query.".into());
-            }
-            state.offset
-        }
+        Some(value) => decode_song_cursor(&value, &query)?
         None => 0,
     };
     let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
@@ -229,11 +236,7 @@ pub fn list_songs(
     let has_more = items.len() > limit;
     if has_more { items.truncate(limit); }
     let next_cursor = if has_more {
-        Some(serde_json::to_string(&SongCursor {
-            version: 1,
-            query,
-            offset: offset.saturating_add(limit),
-        }).map_err(|error| error.to_string())?)
+        Some(encode_song_cursor(query, offset.saturating_add(limit))?)
     } else {
         None
     };
@@ -306,6 +309,16 @@ mod tests {
             _ => panic!("unexpected table"),
         };
         connection.query_row(sql, [], |row| row.get(0)).unwrap()
+    }
+
+    #[test]
+    fn song_list_cursors_are_bound_to_the_normalized_query() {
+        let cursor = encode_song_cursor("trio".into(), 25).unwrap();
+        assert_eq!(decode_song_cursor(&cursor, "trio").unwrap(), 25);
+        assert!(decode_song_cursor(&cursor, "quartet").is_err());
+        assert!(decode_song_cursor("not-json", "trio").is_err());
+        let unsupported = serde_json::json!({ "version": 2, "query": "trio", "offset": 0 });
+        assert!(decode_song_cursor(&unsupported.to_string(), "trio").is_err());
     }
 
     #[test]

@@ -69,7 +69,7 @@ Add a new numbered decision with context, options, decision, consequences, and d
 ### D-012 — Pinned JavaScript toolchain
 **Status:** Selected for initial workspace foundation  
 **Date:** 2026-12-16  
-**Decision:** Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3.  
+**Decision:** Node.js 26.15.0, Corepack 0.37.0 (installed separately because Node 25+ no longer bundles it), pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3.  
 **Reason:** These versions were checked against official release pages/package metadata on the decision date; Node 26 is Active LTS, and pnpm 12.28.0 includes a security fix documented in its release notes.  
 **Consequences:** Exact pins are committed in configuration. A generated lockfile and actual Windows verification remain mandatory before treating the environment as reproducible.
 

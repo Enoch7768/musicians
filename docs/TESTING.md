@@ -14,11 +14,10 @@
 Every pull request should run:
 1. Dependency install using committed lockfile.
 2. Formatting check.
-3. Lint.
-4. Typecheck.
-5. Unit tests for changed packages and required shared packages.
-6. Production build for PWA and desktop shell where runner prerequisites permit.
-7. Secret and dependency vulnerability checks using maintained tools.
+3. Typecheck.
+4. Unit tests for changed packages and required shared packages.
+5. Production build for PWA and desktop shell where runner prerequisites permit.
+6. Secret and dependency vulnerability checks using maintained tools.
 
 Do not add unrelated scheduled jobs, redundant matrix combinations, or live provider calls to ordinary CI.
 

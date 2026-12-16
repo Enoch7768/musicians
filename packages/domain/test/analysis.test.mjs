@@ -228,7 +228,7 @@ test("section key-centre analysis labels a one-section excursion as temporary to
     { sectionId: "final-chorus", chords: ["C", "F", "G7", "C"] },
   ]);
   assert.equal(result.boundaries[0].interpretation, "temporaryTonicizationCandidate");
-  assert.equal(result.boundaries[1].interpretation, "temporaryTonicizationCandidate");
+  assert.equal(result.boundaries[1].interpretation, "possibleChangeNeedsConfirmation");
 });
 
 test("section key-centre analysis avoids strong claims for a final unconfirmed destination", () => {

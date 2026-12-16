@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111713" />
+    <meta name="description" content="A local-first notebook for songs, chords, keys and the tools musicians use every day." />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>Musician's Notebook</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Musician's Notebook home">
+          <span class="brand-mark" aria-hidden="true">♪</span>
+          <span>Musician's Notebook</span>
+        </a>
+        <span class="local-indicator"><span aria-hidden="true"></span> Your workspace stays on this device</span>
+      </header>
+      <main class="hero">
+        <p class="eyebrow">MADE FOR THE WAY YOU MAKE MUSIC</p>
+        <h1>Your songs.<br /><span>Your sound.</span></h1>
+        <p class="intro">A calm, dependable space for your songbook, chords, keys, notation and practice tools. Built to work offline and keep your music yours.</p>
+        <div class="feature-row" aria-label="Product principles">
+          <span>LOCAL FIRST</span>
+          <span>OFFLINE READY</span>
+          <span>MUSICIAN LED</span>
+        </div>
+        <section class="workspace-card" aria-labelledby="workspace-title">
+          <div class="card-icon" aria-hidden="true">♫</div>
+          <div>
+            <h2 id="workspace-title">Your music workspace is taking shape</h2>
+            <p>The shared music-theory foundation is in place. Song storage and the editor are the next milestones.</p>
+          </div>
+          <span class="status-pill">Foundation</span>
+        </section>
+      </main>
+      <footer class="footer">
+        <span>Musician's Notebook</span>
+        <span id="connection-status" role="status" aria-live="polite">Checking offline readiness…</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

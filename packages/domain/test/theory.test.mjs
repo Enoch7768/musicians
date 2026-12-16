@@ -63,3 +63,17 @@ test("unsupported chord symbols fail loudly instead of guessing", () => {
   assert.throws(() => parseChord("C13"), /Unsupported chord quality/);
   assert.throws(() => parseChord("H7"), /Invalid chord symbol/);
 });
+
+
+test("diatonic triads derive their quality from each scale variant", async () => {
+  const { getDiatonicTriads } = await import("../dist/index.js");
+  assert.deepEqual(
+    getDiatonicTriads("C", "major").map((chord) => chord.quality),
+    ["major", "minor", "minor", "major", "major", "minor", "diminished"],
+  );
+  assert.deepEqual(
+    getDiatonicTriads("A", "naturalMinor").map((chord) => chord.quality),
+    ["minor", "diminished", "major", "minor", "minor", "major", "major"],
+  );
+  assert.equal(getDiatonicTriads("A", "harmonicMinor")[4].quality, "major");
+});

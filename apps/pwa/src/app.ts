@@ -101,6 +101,7 @@ export class SongbookApp {
   private busy = false;
   private theme: "dark" | "light" = localStorage.getItem("mn-theme") === "light" ? "light" : "dark";
   private isNewSong = false;
+  private loadSequence = 0;
 
   constructor(private readonly repository: SongRepository, private readonly root: HTMLElement) {
     this.root.addEventListener("click", (event) => void this.onClick(event));
@@ -123,14 +124,16 @@ export class SongbookApp {
   }
 
   private async loadSongs(preserveSearchFocus = false): Promise<void> {
+    const sequence = ++this.loadSequence;
     try {
       const page = await this.repository.list({ query: this.query, limit: 100 });
+      if (sequence !== this.loadSequence) return;
       this.songs = page.items;
       if (this.view === "library") {
         const search = preserveSearchFocus ? this.root.querySelector<HTMLInputElement>('[data-role="search"]') : null;
         const selection = search?.selectionStart ?? null;
         this.render();
-        if (search && this.query) {
+        if (search) {
           const replacement = this.root.querySelector<HTMLInputElement>('[data-role="search"]');
           replacement?.focus();
           if (selection !== null) replacement?.setSelectionRange(selection, selection);
@@ -327,6 +330,7 @@ export class SongbookApp {
       verification: value("verification") as Song["verification"],
       updatedAt,
     };
+    this.editing = song;
     this.busy = true;
     this.render();
     const result = await saveSong(this.repository, song).catch((error: unknown) => {

@@ -1,5 +1,5 @@
 import { validateSong, validateSetlist, validateSongCollection, type Setlist, type SongCollection, type Song, type SongId } from "@musicians/song-model";
-import type { SongListPage, SongListQuery, SongRepository } from "./index.js";
+import type { CollectionRepository, SetlistRepository, SongListPage, SongListQuery, SongRepository } from "./index.js";
 
 const DEFAULT_DATABASE = "musicians-notebook";
 const DEFAULT_VERSION = 2;
@@ -79,7 +79,7 @@ function transactionResult(transaction: IDBTransaction): Promise<void> {
  * Each song is one structured-clone aggregate in one object store, so replacement
  * is a single atomic put. Pass an IDBFactory to make database ownership testable.
  */
-export class IndexedDbSongRepository implements SongRepository {
+export class IndexedDbSongRepository implements SongRepository, SetlistRepository, CollectionRepository {
   private constructor(private readonly database: IDBDatabase) {}
 
   static async open(

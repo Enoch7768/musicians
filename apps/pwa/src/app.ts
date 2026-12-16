@@ -893,18 +893,22 @@ export class SongbookApp {
         this.render();
         return;
       }
-      const updatedEntry = {
-        ...entry,
-        ...(keyOverride ? { keyOverride } : { keyOverride: undefined }),
-        ...(meterOverride ? { meterOverride } : { meterOverride: undefined }),
-        ...(tempo !== undefined ? { tempoBpmOverride: tempo } : { tempoBpmOverride: undefined }),
-        ...(capo !== undefined ? { capoOverride: capo } : { capoOverride: undefined }),
-        ...(tuningText.trim() ? { tuningOverride: tuningText.trim() } : { tuningOverride: undefined }),
-        ...(notes.trim() ? { notes: notes.trim() } : { notes: undefined }),
-        ...(transitionNotes.trim()
-          ? { transitionNotes: transitionNotes.trim() }
-          : { transitionNotes: undefined }),
-      };
+      const updatedEntry = { ...entry };
+      if (keyOverride) updatedEntry.keyOverride = keyOverride;
+      else delete updatedEntry.keyOverride;
+      if (meterOverride) updatedEntry.meterOverride = meterOverride;
+      else delete updatedEntry.meterOverride;
+      if (tempo !== undefined) updatedEntry.tempoBpmOverride = tempo;
+      else delete updatedEntry.tempoBpmOverride;
+      if (capo !== undefined) updatedEntry.capoOverride = capo;
+      else delete updatedEntry.capoOverride;
+      if (tuningText.trim()) updatedEntry.tuningOverride = tuningText.trim();
+      else delete updatedEntry.tuningOverride;
+      if (notes.trim()) updatedEntry.notes = notes.trim();
+      else delete updatedEntry.notes;
+      if (transitionNotes.trim())
+        updatedEntry.transitionNotes = transitionNotes.trim();
+      else delete updatedEntry.transitionNotes;
       await this.repository.saveSetlist({
         ...setlist,
         entries: setlist.entries.map((item) =>

@@ -202,3 +202,8 @@ The bounded harmonic analyser recognizes diminished-family triads, half-diminish
 ### Progression-aware resolution context
 
 `analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` annotates each chord with its existing bounded harmonic classification and checks the immediately following chord. Secondary-dominant and secondary-leading-tone candidates receive `resolved`, `notResolved` or `noFollowingChord` based on whether the next chord root equals the stated target scale degree. Other chords use `notApplicable`. This is intentionally a narrow root-target check: it does not assess inversion, voice-leading, phrase-level tonicization, deceptive-resolution interpretation or prove a modulation.
+
+
+### Expanded modal interchange source collections
+
+Borrowed-chord detection now checks tertian triad and seventh-chord matches against every other supported scale collection at the same tonic: major, natural minor, harmonic minor and melodic minor (ascending/jazz and classical descending contexts). A borrowed result exposes `borrowedFrom` and `borrowedDirection` so the UI can identify the source collection. The selected scale is excluded, and exact current-key diatonic and secondary-function matches retain precedence. This is a bounded collection match, not a complete catalogue of church modes, chromatic-mediant relationships or phrase-level modal analysis.

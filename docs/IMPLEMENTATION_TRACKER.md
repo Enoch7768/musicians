@@ -1,3 +1,5 @@
+> **Phase 0 status — 14 of 21 implementation checks complete (67%).** PWA and Tauri shells, workspace setup, and essential CI source are committed. Phase 0 is not closed: the pnpm lockfile, green CI run, full command results and Windows Tauri verification remain outstanding. Do not mark the phase complete until those results are recorded.
+
 ### 2026-12-16 — Phase 1 section-aware key-centre comparison
 
 - Added `analyzeSectionKeyCenters(sections)` in `keys.ts`, combining per-section chord-only rankings with adjacent-boundary interpretations.

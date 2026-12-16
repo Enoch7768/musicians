@@ -284,7 +284,7 @@ export function analyzeHarmonicProgression(
   direction: MelodicMinorDirection = "ascending",
 ): readonly HarmonicProgressionItem[] {
   const scale = getScale(tonic, scaleType, direction);
-  return chordSymbols.map((chordSymbol, index) => {
+  return chordSymbols.map<HarmonicProgressionItem>((chordSymbol, index) => {
     const analysis = analyzeHarmonicFunction(chordSymbol, tonic, scaleType, direction);
     if (analysis.targetDegree === undefined
       || (analysis.classification !== "secondaryDominant"

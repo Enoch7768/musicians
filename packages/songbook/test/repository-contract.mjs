@@ -136,3 +136,118 @@ export function registerSongRepositoryContract(
     }
   });
 }
+
+/** Exercise setlist and collection persistence through the same adapter contract. */
+export function registerOrganizationRepositoryContract(
+  test,
+  createRepository,
+  makeSetlist,
+  makeCollection,
+) {
+  test("organization contract: setlists support ordered CRUD and repeated songs", async () => {
+    const repository = await createRepository();
+    const setlist = makeSetlist("setlist-b");
+    setlist.entries = [
+      { id: "entry-1", songId: "same-song", order: 0, capoOverride: 2 },
+      { id: "entry-2", songId: "same-song", order: 1, tempoBpmOverride: 96 },
+    ];
+    await repository.saveSetlist(setlist);
+    assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
+    assert.deepEqual(await repository.listSetlists(), [setlist]);
+
+    const revised = {
+      ...setlist,
+      title: "Sunday evening",
+      entries: [...setlist.entries].reverse().map((entry, order) => ({
+        ...entry,
+        order,
+      })),
+      updatedAt: "2026-12-16T11:00:00.000Z",
+    };
+    await repository.saveSetlist(revised);
+    assert.deepEqual(await repository.getSetlist(setlist.id), revised);
+    assert.equal(await repository.deleteSetlist(setlist.id), true);
+    assert.equal(await repository.deleteSetlist(setlist.id), false);
+    assert.equal(await repository.getSetlist(setlist.id), null);
+  });
+
+  test("organization contract: collections support CRUD and unique song membership", async () => {
+    const repository = await createRepository();
+    const collection = makeCollection("collection-b");
+    await repository.saveCollection(collection);
+    assert.deepEqual(await repository.getCollection(collection.id), collection);
+    assert.deepEqual(await repository.listCollections(), [collection]);
+
+    const revised = {
+      ...collection,
+      name: "Acoustic favourites",
+      songIds: ["song-2", "song-3"],
+      updatedAt: "2026-12-16T11:00:00.000Z",
+    };
+    await repository.saveCollection(revised);
+    assert.deepEqual(await repository.getCollection(collection.id), revised);
+    await assert.rejects(
+      repository.saveCollection({ ...revised, songIds: ["song-2", "song-2"] }),
+    );
+    assert.deepEqual(await repository.getCollection(collection.id), revised);
+    assert.equal(await repository.deleteCollection(collection.id), true);
+    assert.equal(await repository.deleteCollection(collection.id), false);
+    assert.equal(await repository.getCollection(collection.id), null);
+  });
+
+  test("organization contract: invalid setlists and collections cannot overwrite saved records", async () => {
+    const repository = await createRepository();
+    const setlist = makeSetlist("setlist-stable");
+    const collection = makeCollection("collection-stable");
+    await repository.saveSetlist(setlist);
+    await repository.saveCollection(collection);
+
+    await assert.rejects(
+      repository.saveSetlist({
+        ...setlist,
+        entries: [{ ...setlist.entries[0], order: -1 }],
+      }),
+    );
+    await assert.rejects(
+      repository.saveCollection({ ...collection, songIds: ["duplicate", "duplicate"] }),
+    );
+    assert.deepEqual(await repository.getSetlist(setlist.id), setlist);
+    assert.deepEqual(await repository.getCollection(collection.id), collection);
+  });
+
+  test("organization contract: bulk replacement validates all records before changing saved data", async () => {
+    const repository = await createRepository();
+    const oldSetlist = makeSetlist("setlist-old");
+    const oldCollection = makeCollection("collection-old");
+    await repository.saveSetlist(oldSetlist);
+    await repository.saveCollection(oldCollection);
+
+    const replacementSetlist = makeSetlist("setlist-new");
+    const replacementCollection = makeCollection("collection-new");
+    await repository.replaceAllSetlists([replacementSetlist]);
+    await repository.replaceAllCollections([replacementCollection]);
+    assert.equal(await repository.getSetlist(oldSetlist.id), null);
+    assert.equal(await repository.getCollection(oldCollection.id), null);
+    assert.deepEqual(await repository.listSetlists(), [replacementSetlist]);
+    assert.deepEqual(await repository.listCollections(), [replacementCollection]);
+
+    await assert.rejects(
+      repository.replaceAllSetlists([replacementSetlist, replacementSetlist]),
+    );
+    await assert.rejects(
+      repository.replaceAllCollections([replacementCollection, replacementCollection]),
+    );
+    await assert.rejects(
+      repository.replaceAllSetlists([
+        { ...replacementSetlist, entries: [{ id: "bad", songId: "x", order: -1 }] },
+      ]),
+    );
+    await assert.rejects(
+      repository.replaceAllCollections([
+        { ...replacementCollection, songIds: ["x", "x"] },
+      ]),
+    );
+    assert.deepEqual(await repository.listSetlists(), [replacementSetlist]);
+    assert.deepEqual(await repository.listCollections(), [replacementCollection]);
+  });
+}

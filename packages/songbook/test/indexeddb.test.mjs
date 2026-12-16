@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
 import { IndexedDbSongRepository } from "../dist/indexeddb.js";
-import { registerSongRepositoryContract } from "./repository-contract.mjs";
+import {
+  registerSongRepositoryContract,
+  registerOrganizationRepositoryContract,
+} from "./repository-contract.mjs";
 
 const makeSong = (id = "song-1", title = "Example", artists = []) => ({
   schemaVersion: 1,
@@ -26,6 +29,34 @@ async function createRepository() {
 }
 
 registerSongRepositoryContract(test, createRepository, makeSong);
+
+const makeSetlist = (id = "setlist-1") => ({
+  schemaVersion: 1,
+  id,
+  title: "Sunday service",
+  entries: [
+    { id: "entry-1", songId: "song-1", order: 0, capoOverride: 2 },
+    { id: "entry-2", songId: "song-2", order: 1, tempoBpmOverride: 96 },
+  ],
+  createdAt: "2026-12-16T10:00:00.000Z",
+  updatedAt: "2026-12-16T10:00:00.000Z",
+});
+
+const makeCollection = (id = "collection-1") => ({
+  schemaVersion: 1,
+  id,
+  name: "Acoustic set",
+  songIds: ["song-1", "song-2"],
+  createdAt: "2026-12-16T10:00:00.000Z",
+  updatedAt: "2026-12-16T10:00:00.000Z",
+});
+
+registerOrganizationRepositoryContract(
+  test,
+  createRepository,
+  makeSetlist,
+  makeCollection,
+);
 
 test("IndexedDB rejects cursors from a different search", async () => {
   const repository = await createRepository();
@@ -80,27 +111,6 @@ test("IndexedDB version changes close older repository connections", async () =>
   assert.equal(await newer.count(), 0);
   await assert.rejects(older.count());
   newer.close();
-});
-
-const makeSetlist = (id = "setlist-1") => ({
-  schemaVersion: 1,
-  id,
-  title: "Sunday service",
-  entries: [
-    { id: "entry-1", songId: "song-1", order: 0, capoOverride: 2 },
-    { id: "entry-2", songId: "song-2", order: 1, tempoBpmOverride: 96 },
-  ],
-  createdAt: "2026-12-16T10:00:00.000Z",
-  updatedAt: "2026-12-16T10:00:00.000Z",
-});
-
-const makeCollection = (id = "collection-1") => ({
-  schemaVersion: 1,
-  id,
-  name: "Acoustic set",
-  songIds: ["song-1", "song-2"],
-  createdAt: "2026-12-16T10:00:00.000Z",
-  updatedAt: "2026-12-16T10:00:00.000Z",
 });
 
 test("IndexedDB persists setlists and collections across close/reopen", async () => {

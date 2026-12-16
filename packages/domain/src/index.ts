@@ -1,2 +1,6 @@
-/** Stable package identity; music-theory functionality is implemented in Phase 1. */
+/** Framework-independent domain package public API. */
 export const PROJECT_NAME = "Musician's Notebook";
+
+export * from "./pitch.js";
+export * from "./scales.js";
+export * from "./chords.js";

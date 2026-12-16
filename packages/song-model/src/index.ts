@@ -113,6 +113,146 @@ export type SongValidationResult =
   | { valid: true; value: Song; issues: [] }
   | { valid: false; issues: ValidationIssue[] };
 
+
+export const SETLIST_SCHEMA_VERSION = 1 as const;
+export const COLLECTION_SCHEMA_VERSION = 1 as const;
+
+export interface SetlistEntry {
+  id: string;
+  songId: SongId;
+  order: number;
+  keyOverride?: MusicalKey;
+  meterOverride?: Meter;
+  tempoBpmOverride?: number;
+  capoOverride?: number;
+  tuningOverride?: string;
+  notes?: string;
+  transitionNotes?: string;
+}
+
+export interface Setlist {
+  schemaVersion: typeof SETLIST_SCHEMA_VERSION;
+  id: string;
+  title: string;
+  description?: string;
+  entries: SetlistEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SongCollection {
+  schemaVersion: typeof COLLECTION_SCHEMA_VERSION;
+  id: string;
+  name: string;
+  description?: string;
+  songIds: SongId[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type RecordValidationResult<T> =
+  | { valid: true; value: T; issues: [] }
+  | { valid: false; issues: ValidationIssue[] };
+
+function validateOptionalText(
+  value: unknown,
+  path: string,
+  maximum: number,
+  issues: ValidationIssue[],
+): void {
+  if (value !== undefined && (typeof value !== "string" || value.length > maximum)) {
+    issues.push({
+      path,
+      code: "invalid_text",
+      message: "Text must be a string of at most " + maximum + " characters.",
+    });
+  }
+}
+
+/** Validate a performance-specific ordered setlist independently of song records. */
+export function validateSetlist(input: unknown): RecordValidationResult<Setlist> {
+  const issues: ValidationIssue[] = [];
+  if (!isRecord(input))
+    return { valid: false, issues: [{ path: "$", code: "invalid_setlist", message: "Setlist must be an object." }] };
+  if (input.schemaVersion !== SETLIST_SCHEMA_VERSION)
+    issues.push({ path: "$.schemaVersion", code: "unsupported_schema", message: "Unsupported setlist schema version." });
+  if (!isNonEmpty(input.id))
+    issues.push({ path: "$.id", code: "required", message: "Setlist ID is required." });
+  if (!isNonEmpty(input.title) || input.title.length > 160)
+    issues.push({ path: "$.title", code: "invalid_title", message: "Setlist title must contain 1 to 160 characters." });
+  validateOptionalText(input.description, "$.description", 2000, issues);
+  if (!isIsoDate(input.createdAt))
+    issues.push({ path: "$.createdAt", code: "invalid_timestamp", message: "createdAt must be an ISO timestamp." });
+  if (!isIsoDate(input.updatedAt))
+    issues.push({ path: "$.updatedAt", code: "invalid_timestamp", message: "updatedAt must be an ISO timestamp." });
+  if (!Array.isArray(input.entries) || input.entries.length > 500) {
+    issues.push({ path: "$.entries", code: "invalid_entries", message: "Setlist entries must be an array containing at most 500 items." });
+  } else {
+    const ids = new Set<string>();
+    const orders = new Set<number>();
+    input.entries.forEach((entry, index) => {
+      const path = "$.entries[" + index + "]";
+      if (!isRecord(entry)) {
+        issues.push({ path, code: "invalid_entry", message: "Setlist entry must be an object." });
+        return;
+      }
+      if (!isNonEmpty(entry.id))
+        issues.push({ path: path + ".id", code: "required", message: "Entry ID is required." });
+      else if (ids.has(entry.id))
+        issues.push({ path: path + ".id", code: "duplicate_id", message: "Setlist entry IDs must be unique." });
+      else ids.add(entry.id);
+      if (!isNonEmpty(entry.songId))
+        issues.push({ path: path + ".songId", code: "required", message: "Entry songId is required." });
+      if (!Number.isInteger(entry.order) || Number(entry.order) < 0)
+        issues.push({ path: path + ".order", code: "invalid_order", message: "Entry order must be a non-negative integer." });
+      else if (orders.has(Number(entry.order)))
+        issues.push({ path: path + ".order", code: "duplicate_order", message: "Setlist entry order values must be unique." });
+      else orders.add(Number(entry.order));
+      if (entry.keyOverride !== undefined) validateKey(entry.keyOverride, path + ".keyOverride", issues);
+      if (entry.meterOverride !== undefined) validateMeter(entry.meterOverride, path + ".meterOverride", issues);
+      if (entry.tempoBpmOverride !== undefined && (typeof entry.tempoBpmOverride !== "number" || !Number.isFinite(entry.tempoBpmOverride) || entry.tempoBpmOverride <= 0 || entry.tempoBpmOverride > 1000))
+        issues.push({ path: path + ".tempoBpmOverride", code: "invalid_tempo", message: "Tempo override must be between 0 and 1000 BPM." });
+      if (entry.capoOverride !== undefined && (!Number.isInteger(entry.capoOverride) || Number(entry.capoOverride) < 0 || Number(entry.capoOverride) > 24))
+        issues.push({ path: path + ".capoOverride", code: "invalid_capo", message: "Capo override must be an integer from 0 to 24." });
+      validateOptionalText(entry.tuningOverride, path + ".tuningOverride", 80, issues);
+      validateOptionalText(entry.notes, path + ".notes", 4000, issues);
+      validateOptionalText(entry.transitionNotes, path + ".transitionNotes", 2000, issues);
+    });
+  }
+  return issues.length ? { valid: false, issues } : { valid: true, value: input as unknown as Setlist, issues: [] };
+}
+
+/** Validate a static collection of song IDs; song content remains in the song repository. */
+export function validateSongCollection(input: unknown): RecordValidationResult<SongCollection> {
+  const issues: ValidationIssue[] = [];
+  if (!isRecord(input))
+    return { valid: false, issues: [{ path: "$", code: "invalid_collection", message: "Collection must be an object." }] };
+  if (input.schemaVersion !== COLLECTION_SCHEMA_VERSION)
+    issues.push({ path: "$.schemaVersion", code: "unsupported_schema", message: "Unsupported collection schema version." });
+  if (!isNonEmpty(input.id))
+    issues.push({ path: "$.id", code: "required", message: "Collection ID is required." });
+  if (!isNonEmpty(input.name) || input.name.length > 120)
+    issues.push({ path: "$.name", code: "invalid_name", message: "Collection name must contain 1 to 120 characters." });
+  validateOptionalText(input.description, "$.description", 2000, issues);
+  if (!isIsoDate(input.createdAt))
+    issues.push({ path: "$.createdAt", code: "invalid_timestamp", message: "createdAt must be an ISO timestamp." });
+  if (!isIsoDate(input.updatedAt))
+    issues.push({ path: "$.updatedAt", code: "invalid_timestamp", message: "updatedAt must be an ISO timestamp." });
+  if (!Array.isArray(input.songIds) || input.songIds.length > 10000) {
+    issues.push({ path: "$.songIds", code: "invalid_song_ids", message: "Collection songIds must be an array containing at most 10,000 IDs." });
+  } else {
+    const ids = new Set<string>();
+    input.songIds.forEach((songId, index) => {
+      if (!isNonEmpty(songId))
+        issues.push({ path: "$.songIds[" + index + "]", code: "invalid_song_id", message: "Song ID must be a non-empty string." });
+      else if (ids.has(songId))
+        issues.push({ path: "$.songIds[" + index + "]", code: "duplicate_song_id", message: "A song may appear only once in a collection." });
+      else ids.add(songId);
+    });
+  }
+  return issues.length ? { valid: false, issues } : { valid: true, value: input as unknown as SongCollection, issues: [] };
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isNonEmpty = (value: unknown): value is string =>

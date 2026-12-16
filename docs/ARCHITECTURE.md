@@ -145,13 +145,14 @@ No analytics by default. Diagnostics must be local and opt-in for export. Logs m
 - Backup round trips preserve canonical data and relationships.
 
 
-## 13. Phase 0 workspace bootstrap (2026-12-16)
+## 13. Phase 0 workspace and application shells (2026-12-16)
 
-The initial repository bootstrap now contains:
-- Root pnpm workspace with `apps/*` and `packages/*`.
-- Node.js 26.15.0 and pnpm 12.28.0 pins.
-- TypeScript 7.0.2 strict base configuration.
-- Prettier 3.10.3 as the initial formatter.
-- A minimal `@musicians/domain` package with no UI or platform dependencies.
+The repository now contains:
+- Root pnpm workspace with apps/* and packages/*.
+- Node.js 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3 pins.
+- A framework-free TypeScript + DOM PWA surface bundled by Vite 8.4.4.
+- PWA manifest and a narrow service worker cache policy.
+- A Tauri 2.13.1 Windows desktop wrapper that loads the same PWA build, with only default core window permissions.
+- A framework-independent @musicians/domain package.
 
-This is a workspace skeleton, not a finished application architecture. The PWA framework, Tauri shell, storage adapters and audio stack remain unselected/unimplemented until Phase 0 gates are met. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
+These are initial application shells, not finished product features. SQLite, IndexedDB, audio processing, credential storage and installer bundling remain later work. The pnpm lockfile and actual install/build/Windows verification remain mandatory before Phase 0 can close. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).

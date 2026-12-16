@@ -17,7 +17,17 @@ fn main() {
             db::get_song,
             db::list_songs,
             db::delete_song,
-            db::count_songs
+            db::count_songs,
+            db::save_setlist,
+            db::get_setlist,
+            db::list_setlists,
+            db::delete_setlist,
+            db::replace_all_setlists,
+            db::save_collection,
+            db::get_collection,
+            db::list_collections,
+            db::delete_collection,
+            db::replace_all_collections
         ])
         .run(tauri::generate_context!())
         .expect("failed to run Musician's Notebook");

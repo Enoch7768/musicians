@@ -49,7 +49,7 @@ When documents conflict, accepted decisions in DECISIONS.md and confirmed requir
 
 ## 4. Engineering rules
 
-- Start with Phase 0; do not jump straight to UI.
+- Follow the Phase 0 verification gates; the initial PWA and Tauri shells are scaffolded, but do not claim Phase 0 complete until the lockfile, commands, Windows build and CI are verified.
 - Inspect repository and git history before assuming files or commands.
 - Verify current official provider/tool documentation when implementing integrations.
 - Pin dependencies and commit lockfiles.
@@ -204,3 +204,13 @@ The domain API now exports `suggestKeyCenters(chordSymbols)`. It ranks up to fiv
 ### Latest theory increment — section-aware key-centre comparison
 
 New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section contains a unique `sectionId` and chord symbols. The result returns per-section `suggestKeyCenters` hypotheses and adjacent boundary interpretations: `stable`, `sustainedChangeCandidate`, `temporaryTonicizationCandidate`, `possibleChangeNeedsConfirmation`, `ambiguous`, or `insufficientEvidence`. A sustained-change candidate requires the destination to lead in the current and following section; a temporary-tonicization candidate requires the source hypothesis to return in the following section. This remains chord-only and does not confirm modulation. Tests are authored but unexecuted. Next, validate scoring edge cases and add confidence/relative-key safeguards before using these suggestions in UI.
+
+
+### Phase 0 shell handoff — 2026-12-16
+
+- Accepted UI decision: framework-free TypeScript + DOM, Vite 8.4.4; see D-013.
+- Accepted PWA cache boundary: app shell/static same-origin GETs only; no audio/provider traffic; see D-014.
+- Accepted desktop shell: Tauri 2.13.1 with only default core permissions; see D-015.
+- Root commands: pnpm desktop:dev, pnpm desktop:build.
+- Verification script: tools/verify-phase0.ps1.
+- Do not mark shell build, Windows prerequisites, pnpm lockfile, CI or Phase 0 exit gate complete until actual Windows command output is available.

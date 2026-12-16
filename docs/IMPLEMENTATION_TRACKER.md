@@ -33,10 +33,11 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Initial chord model/parser for common triads, suspended, power and common seventh qualities, including slash-bass distinction (execution unverified).
 - [x] Diatonic triads generated from each scale context (seventh-chord generation remains pending; execution unverified).
 - [ ] Extended/altered/suspended/slash chords.
-- [ ] Nashville conventions.
-- [ ] Roman numeral analysis.
-- [ ] Fixed/movable solfege.
-- [ ] Transposition and modulation.
+- [x] Nashville number analysis with major-referential and minor-tonic conventions (implementation committed; execution unverified).
+- [x] Roman numeral analysis with chromatic degree spelling and chord-quality markers (implementation committed; execution unverified).
+- [x] Fixed-Do and movable-Do solfege with La-based and Do-based minor options (implementation committed; execution unverified).
+- [x] Chord transposition preserving quality and moving slash bass with root (implementation committed; execution unverified).
+- [ ] Key transposition, modulation and section-level key context.
 - [ ] Exhaustive/property tests.
 
 ## Phase 2 — Local storage and songbook
@@ -100,6 +101,13 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 notation and transposition increment
+
+- Added `analysis.ts` with Roman numeral analysis, Nashville numbers (explicit major-referential/minor-tonic convention), fixed/movable Do solfege, and chord transposition.
+- Roman analysis preserves enharmonic spelling for chromatic degrees (for example D♯ and E♭ can display as different scale-degree alterations).
+- Chord transposition moves slash bass and root by the same semitone interval while retaining the parsed suffix/quality.
+- Added focused test source for diatonic/chromatic Roman analysis, both Nashville conventions, solfege conventions, slash-chord transposition and invalid offsets. **Not executed**; no pass claim is made.
 
 ### 2026-12-16 — Phase 1 music-theory foundation
 

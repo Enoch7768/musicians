@@ -1099,5 +1099,10 @@ h1 {
   align-items: center;
   gap: 5px;
 }
-.setlist-entry-actions .text-button { margin-left: 0; }
-.setlist-entry-actions .text-button:disabled { opacity: 0.35; cursor: not-allowed; }
+.setlist-entry-actions .text-button {
+  margin-left: 0;
+}
+.setlist-entry-actions .text-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

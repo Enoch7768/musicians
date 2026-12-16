@@ -760,10 +760,20 @@ export class SongbookApp {
       return;
     }
     if (action === "move-setlist-entry") {
-      const setlist = this.setlists.find((item) => item.id === button.dataset.setlistId);
-      const entryIndex = setlist?.entries.findIndex((entry) => entry.id === button.dataset.entryId) ?? -1;
+      const setlist = this.setlists.find(
+        (item) => item.id === button.dataset.setlistId,
+      );
+      const entryIndex =
+        setlist?.entries.findIndex(
+          (entry) => entry.id === button.dataset.entryId,
+        ) ?? -1;
       const direction = button.dataset.direction;
-      if (!setlist || entryIndex < 0 || (direction !== "up" && direction !== "down")) return;
+      if (
+        !setlist ||
+        entryIndex < 0 ||
+        (direction !== "up" && direction !== "down")
+      )
+        return;
       const targetIndex = entryIndex + (direction === "up" ? -1 : 1);
       if (targetIndex < 0 || targetIndex >= setlist.entries.length) return;
       const entries = [...setlist.entries];

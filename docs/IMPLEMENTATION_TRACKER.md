@@ -366,7 +366,6 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Commit `1834d45505833154b0453b0b91a72711d15a1bdb` passed both required jobs: Ubuntu typecheck, unit tests, PWA build and formatting; Windows native SQLite tests and Tauri desktop build.
 - This is CI evidence, not a substitute for interactive browser testing on a real browser or running the packaged app on a user's Windows machine.
 
-
 ### Setlist ordering UI follow-up
 
 - Added move-up/move-down controls for individual setlist entries. Reordering swaps adjacent entries, normalizes zero-based order values and updates the setlist timestamp. First/last boundary controls are disabled. CI pending for this follow-up commit.

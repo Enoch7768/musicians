@@ -252,6 +252,19 @@ fn validate_song_value(song: &Value) -> Result<(), String> {
     if let Some(capo) = object.get("capo") {
         if capo.as_u64().is_none_or(|value| value > 24) { return Err("capo must be an integer from 0 to 24.".into()); }
     }
+    if object.get("favorite").is_some_and(|value| !value.is_boolean()) {
+        return Err("Song favorite must be a boolean.".into());
+    }
+    if let Some(tags) = object.get("tags") {
+        let values = tags.as_array().ok_or("Song tags must be an array.")?;
+        if values.len() > 32 { return Err("Song tags cannot contain more than 32 entries.".into()); }
+        let mut normalized = std::collections::HashSet::new();
+        for tag in values {
+            let value = tag.as_str().filter(|value| !value.trim().is_empty() && value.chars().count() <= 40)
+                .ok_or("Song tags must be non-empty names of at most 40 characters.")?;
+            if !normalized.insert(value.trim().to_lowercase()) { return Err("Song tags must be unique.".into()); }
+        }
+    }
     let verification = ["unreviewed", "needs-review", "reviewed", "verified"];
     if !object.get("verification").and_then(Value::as_str).is_some_and(|v| verification.contains(&v)) {
         return Err("Song verification state is invalid.".into());
@@ -558,6 +571,25 @@ mod tests {
         let mut song = sample_song();
         song["createdAt"] = json!("2026-02-30T10:00:00.000Z");
         assert!(validate_song_value(&song).unwrap_err().contains("ISO timestamp"));
+    }
+
+    #[test]
+    fn native_boundary_validates_favorites_and_tags() {
+        let mut song = sample_song();
+        song["favorite"] = json!(true);
+        song["tags"] = json!(["worship", "acoustic"]);
+        validate_song_value(&song).unwrap();
+
+        song["favorite"] = json!("yes");
+        assert!(validate_song_value(&song).unwrap_err().contains("favorite"));
+
+        let mut song = sample_song();
+        song["tags"] = json!(["Worship", " worship "]);
+        assert!(validate_song_value(&song).unwrap_err().contains("unique"));
+
+        let mut song = sample_song();
+        song["tags"] = json!(["x".repeat(41)]);
+        assert!(validate_song_value(&song).unwrap_err().contains("40 characters"));
     }
 
     #[test]

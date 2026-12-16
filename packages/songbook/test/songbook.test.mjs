@@ -71,7 +71,8 @@ function memoryRepository() {
         return structuredClone(result.value);
       });
       const ids = new Set(validated.map((song) => song.id));
-      if (ids.size !== validated.length) throw new TypeError("Duplicate song IDs.");
+      if (ids.size !== validated.length)
+        throw new TypeError("Duplicate song IDs.");
       if (failSave) {
         failSave = false;
         throw new Error("Injected write failure");

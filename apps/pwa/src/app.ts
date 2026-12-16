@@ -167,7 +167,10 @@ export class SongbookApp {
     });
     this.root.addEventListener("change", (event) => {
       const target = event.target;
-      if (target instanceof HTMLInputElement && target.dataset.role === "backup-file") {
+      if (
+        target instanceof HTMLInputElement &&
+        target.dataset.role === "backup-file"
+      ) {
         const file = target.files?.[0];
         if (file) void this.readBackupFile(file);
         target.value = "";
@@ -246,40 +249,78 @@ export class SongbookApp {
     if (!preview.valid) {
       return `<section class="backup-preview" role="alert"><div><strong>Backup could not be read.</strong><p>${preview.issues.map((issue) => escapeHtml(issue.message)).join("<br>")}</p></div><button class="text-button" type="button" data-action="cancel-import">Dismiss</button></section>`;
     }
-    return `<section class="backup-preview"><div class="backup-preview-heading"><div><strong>Backup ready to restore</strong><p>${preview.total} songs · ${preview.newSongs} new · ${preview.conflicts.length} ID conflicts</p></div><button class="text-button" type="button" data-action="cancel-import">Cancel</button></div>${preview.conflicts.length ? `<div class="backup-conflicts"><strong>Existing songs with matching IDs</strong>${preview.conflicts.slice(0, 8).map((conflict) => `<div><span>${escapeHtml(conflict.title)}</span><small>${conflict.identical ? "Identical copy" : "Different saved version"} · ${escapeHtml(conflict.id)}</small></div>`).join("")}${preview.conflicts.length > 8 ? `<small>And ${preview.conflicts.length - 8} more…</small>` : ""}</div>` : ""}<div class="backup-actions"><button class="secondary-button" type="button" data-action="restore-keep">Add new · Keep existing</button><button class="primary-button" type="button" data-action="restore-replace">Replace conflicts</button></div><small>Restore is validated first and committed as one all-or-nothing library transaction.</small></section>`;
+    return `<section class="backup-preview"><div class="backup-preview-heading"><div><strong>Backup ready to restore</strong><p>${preview.total} songs · ${preview.newSongs} new · ${preview.conflicts.length} ID conflicts</p></div><button class="text-button" type="button" data-action="cancel-import">Cancel</button></div>${
+      preview.conflicts.length
+        ? `<div class="backup-conflicts"><strong>Existing songs with matching IDs</strong>${preview.conflicts
+            .slice(0, 8)
+            .map(
+              (conflict) =>
+                `<div><span>${escapeHtml(conflict.title)}</span><small>${conflict.identical ? "Identical copy" : "Different saved version"} · ${escapeHtml(conflict.id)}</small></div>`,
+            )
+            .join(
+              "",
+            )}${preview.conflicts.length > 8 ? `<small>And ${preview.conflicts.length - 8} more…</small>` : ""}</div>`
+        : ""
+    }<div class="backup-actions"><button class="secondary-button" type="button" data-action="restore-keep">Add new · Keep existing</button><button class="primary-button" type="button" data-action="restore-replace">Replace conflicts</button></div><small>Restore is validated first and committed as one all-or-nothing library transaction.</small></section>`;
   }
 
   private async readBackupFile(file: File): Promise<void> {
     try {
-      if (file.size > 50 * 1024 * 1024) throw new Error("Backup files must be 50 MB or smaller.");
+      if (file.size > 50 * 1024 * 1024)
+        throw new Error("Backup files must be 50 MB or smaller.");
       const parsed: unknown = JSON.parse(await file.text());
       const current = await exportSongbook(this.repository);
       const preview = previewBackup(parsed, current.songs);
       this.backupPreview = preview;
-      this.backupCandidate = preview.valid ? parsed as SongBackup : null;
-      this.message = preview.valid ? "" : "The selected file is not a valid Musician's Notebook backup.";
+      this.backupCandidate = preview.valid ? (parsed as SongBackup) : null;
+      this.message = preview.valid
+        ? ""
+        : "The selected file is not a valid Musician's Notebook backup.";
     } catch (error) {
       this.backupCandidate = null;
-      this.backupPreview = { valid: false, total: 0, newSongs: 0, conflicts: [], issues: [{ index: -1, message: error instanceof Error ? error.message : "Could not read this backup file." }] };
+      this.backupPreview = {
+        valid: false,
+        total: 0,
+        newSongs: 0,
+        conflicts: [],
+        issues: [
+          {
+            index: -1,
+            message:
+              error instanceof Error
+                ? error.message
+                : "Could not read this backup file.",
+          },
+        ],
+      };
       this.message = "Backup import failed. Your library has not been changed.";
     }
     this.render();
   }
 
-  private async applyBackup(strategy: "keep-existing" | "replace-existing"): Promise<void> {
+  private async applyBackup(
+    strategy: "keep-existing" | "replace-existing",
+  ): Promise<void> {
     if (!this.backupCandidate || !this.backupPreview?.valid) return;
     this.busy = true;
     this.message = "Restoring your songbook…";
     this.render();
     try {
-      const result = await restoreSongbook(this.repository, this.backupCandidate, strategy);
+      const result = await restoreSongbook(
+        this.repository,
+        this.backupCandidate,
+        strategy,
+      );
       this.message = `Backup restored: ${result.restored} songs processed. Existing conflicts were ${strategy === "keep-existing" ? "kept" : "replaced"}.`;
       this.backupCandidate = null;
       this.backupPreview = null;
       this.query = "";
       await this.loadSongs();
     } catch (error) {
-      this.message = error instanceof Error ? error.message : "Restore failed; your existing library was preserved.";
+      this.message =
+        error instanceof Error
+          ? error.message
+          : "Restore failed; your existing library was preserved.";
     } finally {
       this.busy = false;
       this.render();
@@ -477,7 +518,9 @@ export class SongbookApp {
     if (action === "export-backup") {
       try {
         const backup = await exportSongbook(this.repository);
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify(backup, null, 2)], {
+          type: "application/json",
+        });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
@@ -486,13 +529,18 @@ export class SongbookApp {
         URL.revokeObjectURL(url);
         this.message = `Backup exported with ${backup.songs.length} songs.`;
       } catch (error) {
-        this.message = error instanceof Error ? error.message : "Could not export your songbook.";
+        this.message =
+          error instanceof Error
+            ? error.message
+            : "Could not export your songbook.";
       }
       this.render();
       return;
     }
     if (action === "import-backup") {
-      this.root.querySelector<HTMLInputElement>('[data-role="backup-file"]')?.click();
+      this.root
+        .querySelector<HTMLInputElement>('[data-role="backup-file"]')
+        ?.click();
       return;
     }
     if (action === "cancel-import") {

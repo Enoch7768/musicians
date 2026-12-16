@@ -219,14 +219,17 @@ export class IndexedDbSongRepository implements SongRepository {
       if (!result.valid) {
         throw new TypeError(
           "Refusing to restore an invalid song aggregate: " +
-            result.issues.map((issue) => issue.path + " (" + issue.code + ")").join(", "),
+            result.issues
+              .map((issue) => issue.path + " (" + issue.code + ")")
+              .join(", "),
         );
       }
       return result.value;
     });
     const ids = new Set<string>();
     for (const song of validated) {
-      if (ids.has(song.id)) throw new TypeError("Backup contains duplicate song IDs.");
+      if (ids.has(song.id))
+        throw new TypeError("Backup contains duplicate song IDs.");
       ids.add(song.id);
     }
     const transaction = this.database.transaction(STORE, "readwrite");

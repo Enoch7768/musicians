@@ -124,7 +124,7 @@ The first implementation increment is intentionally smaller than the full specif
 
 Not yet implemented: spelling-aware diatonic note names, intervals as named objects, seventh/extended/altered chord families beyond the initial parser set, key-aware respelling, modulation, and section-level key changes. The test files exist but have not been executed; see the implementation tracker.
 
-The initial diatonic triad generator now stacks scale thirds and classifies the resulting interval shape for the selected scale context. It does not yet generate seventh chords or guarantee key-aware enharmonic spelling of chord roots.
+The diatonic triad and seventh-chord generators now stack thirds from the selected seven-note scale. Seventh-chord shapes are classified across major, natural minor, harmonic minor and melodic minor, including augmented-major seventh and minor-major seventh qualities. These generators currently return pitch-class roots with default sharp display; full key-aware diatonic spelling remains outstanding.
 
 ## 14. Implemented notation and transposition subset (2026-12-16)
 
@@ -133,3 +133,8 @@ The initial diatonic triad generator now stacks scale thirds and classifies the 
 - Solfege supports fixed Do, movable Do, a La-based relative-minor option, and a Do-based minor option. The current fixed-Do chromatic syllables follow one English-style sharp syllable mapping; alternate national/language conventions remain future work.
 - Chord transposition moves the root and optional slash bass by the same integer semitone offset and preserves the supported suffix/quality. It returns both the rendered symbol and reparsed structured chord.
 - The notation tests have been authored but not executed. These APIs are an initial deterministic subset, not a complete analysis engine. Key-aware spelling, full chord extensions/alterations, key transposition and modulation remain outstanding.
+
+
+## 15. Diatonic seventh-chord generation
+
+`getDiatonicSeventhChords(tonic, scaleType, direction?)` stacks the root, third, fifth and seventh from the selected scale. It classifies the interval signature rather than assuming a major-key pattern. Supported classifications are major seventh, minor seventh, dominant seventh, half-diminished seventh, diminished seventh, minor-major seventh and augmented-major seventh. Unsupported shapes fail explicitly. Coverage has been authored for all seven degrees in each supported scale context; execution remains pending.

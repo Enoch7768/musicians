@@ -174,3 +174,8 @@ The analysis test suite now includes deterministic transposition round-trip chec
 ### Latest parser hardening
 
 The chord parser rejects duplicate modifier tokens and enharmonically colliding alterations whose distinct compound-degree labels would collapse to one pitch-class interval (such as b5/#11 and #5/b13). Regression test source is committed but not executed.
+
+
+### Latest theory increment — borrowed seventh chords and notation quality
+
+Parallel-mode borrowing now recognizes seventh-chord matches, not only triads (for example Fm7 and Abmaj7 in C major). Roman and Nashville labels retain the distinction between minor seventh, minor-major seventh, half-diminished seventh and diminished seventh. Regression test sources have been added; execution remains pending.

@@ -138,3 +138,19 @@ The diatonic triad and seventh-chord generators now stack thirds from the select
 ## 15. Diatonic seventh-chord generation
 
 `getDiatonicSeventhChords(tonic, scaleType, direction?)` stacks the root, third, fifth and seventh from the selected scale. It classifies the interval signature rather than assuming a major-key pattern. Supported classifications are major seventh, minor seventh, dominant seventh, half-diminished seventh, diminished seventh, minor-major seventh and augmented-major seventh. Unsupported shapes fail explicitly. Coverage has been authored for all seven degrees in each supported scale context; execution remains pending.
+
+
+## 16. Extended and altered chord grammar
+
+The parser now accepts a bounded subset of common chord extensions and modifiers:
+
+- Numbered extensions: 6, 7, 9, 11 and 13 (with implied seventh/ninth/eleventh tones for compound extensions).
+- Major/minor extension families: maj7/maj9, m7/m9/m11 and dominant 7/9/11/13.
+- Diminished and half-diminished seventh symbols.
+- Alterations: b5, #5, b9, #9, #11 and b13.
+- Added tones: add2, add4, add9, add11 and add13.
+- Omissions: omit3, omit5, no3 and no5.
+- Suspended extensions such as 7sus4.
+- Slash bass remains separate from the root and is included in the structured result.
+
+This is an explicit subset, not a complete universal chord-symbol grammar. Unsupported or malformed tokens throw an error. The parser preserves the original suffix for round-trip display; interval content is represented as pitch-class offsets. Enharmonic/key-aware spelling of every chord tone remains future work. Tests are authored but have not been executed.

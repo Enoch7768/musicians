@@ -131,3 +131,10 @@ Exit gate: release checklist in TESTING.md passes; no critical/high security fin
 ## Change control
 
 If an agent proposes a change to confirmed product decisions, it must document the reason and ask for approval before implementing it. Update DECISIONS.md and related specs when a decision is approved.
+
+
+## Phase 0 execution update — 2026-12-16
+
+Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
+
+Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; UI framework selection; desktop and PWA shells; minimal CI. Phase 0 remains open.

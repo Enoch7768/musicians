@@ -149,3 +149,13 @@ A new agent should be able to resume from these files without asking the user to
 - Accidentals are bounded to double sharps/flats; impossible requests fail explicitly.
 - Fixed chord-quality prefix precedence for `min` versus `m`, and updated the old C13 rejection test to assert the now-supported chord instead.
 - Test source has not been executed. Continue with key-aware chord tone spelling, theory edge cases and automatic modulation suggestions.
+
+
+### Phase 1 latest — chord spelling and harmonic-function analysis
+
+- spellChordTones(chordSymbol) returns interval, pitch class, written note and degree label. It retains #9 as a raised ninth (for example D# above C), not an enharmonic flat third.
+- Compound extensions retain their implied 9th/11th/13th identities.
+- analyzeHarmonicFunction classifies exact supported matches as diatonic, secondary dominant, parallel-major/minor borrowed triad or chromatic.
+- Secondary-dominant detection requires a major/dominant-seventh chord a fifth above a non-tonic scale degree. Diatonic seventh matches are checked; tonic dominant-sevenths are not mislabelled as secondary dominants.
+- Test source covers chord spelling, V/V, borrowed iv/bVII and chromatic chords. Tests remain unexecuted.
+- Continue by auditing chord-parser edge cases and building richer modulation suggestions only after a tested key-estimation approach is defined.

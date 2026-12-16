@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Proposed architecture. Validate versions and platform constraints before implementation; record changes in [DECISIONS.md](DECISIONS.md).
+**Status:** Initial platform architecture selected and scaffolded. Detailed persistence, audio and credential adapters remain subject to their implementation-phase validation.
 
 ## 1. Architecture goals
 
@@ -39,7 +39,7 @@ docs/
   ...
 ```
 
-The exact UI framework and package manager are implementation choices to validate at Phase 0. Keep domain packages framework-independent and avoid circular dependencies.
+The UI decision is recorded in D-013: framework-free TypeScript + DOM, with native Web Components when reusable encapsulation is useful. Vite 8.4.4 builds the PWA surface; Tauri 2.13.1 wraps the same static output. Keep domain packages framework-independent and avoid circular dependencies.
 
 ## 3. Dependency direction
 

@@ -100,7 +100,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
 - [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
 - [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract and native SQLite test sources exist; current native-boundary validation increment awaits CI).
-- [ ] Add setlists, collections, tags and favorites.
+- [ ] Add setlists and collections (favorites and song tags now have canonical model/UI support; setlist/collection persistence and management remain open).
 - [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
 - [x] Backup/import/export with conflict preview and all-or-nothing restore (implementation, validation/preview/restore tests and native SQLite rollback tests passed Essential CI run #130).
 - [ ] Cross-platform data portability and migration tests.
@@ -320,3 +320,13 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - The validation runs before opening the write transaction, and all persistence remains transactional. Optional key/meter/tempo/capo semantic validation still needs parity with the TypeScript validator; do not treat this as complete validator parity.
 - Code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c` and follow-up `b27a259b35299527d52d327c1ed1c3a216973d24`.
 - CI run #143 was queued for the follow-up commit at the time of this update; no pass is claimed until the workflow reports success.
+
+
+### 2026-12-16 — Phase 2 favorites and tags
+
+- Added optional `favorite` and `tags` fields to the canonical song model. Tags are limited to 32 unique names, at most 40 Unicode code points each; duplicate detection ignores case and surrounding whitespace.
+- Added runtime validation tests for valid values, invalid favorite types, duplicate tags and tag-count limits.
+- Added PWA editor controls for tags/favorites, favorite toggle on song cards, and visible tag chips. Values are part of the canonical song aggregate, so IndexedDB, SQLite JSON snapshots and existing song backup/restore preserve them without a physical schema migration.
+- Added matching native SQLite boundary validation and Rust regression tests. Cross-adapter validation and UI runtime tests still require CI/browser execution.
+- This increment does not implement setlists or collections; those remain open.
+- Source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.

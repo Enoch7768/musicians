@@ -47,3 +47,8 @@ The project is currently at the documentation-first foundation stage. No applica
 ### Fixed
 
 - Added native SQLite command-boundary validation for required song aggregate structure, nested record IDs, chord provenance/verification, Unicode chord-anchor bounds, inferred confidence and timing values. Optional key/meter/tempo/capo validation parity remains pending. CI verification pending.
+
+
+### Added
+
+- Added song favorites and tags to the canonical model, PWA editing/cards, and native SQLite validation. Tags are bounded and deduplicated; both fields are preserved by aggregate storage and song backup/restore.

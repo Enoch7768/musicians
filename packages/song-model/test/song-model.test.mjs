@@ -88,7 +88,7 @@ test("does not accept timestamps without an ISO date-time prefix", () => {
 
 
 test("validates optional favorites and normalized tags", () => {
-  const song = makeSong();
+  const song = validSong();
   song.favorite = true;
   song.tags = ["worship", "Acoustic"];
   assert.equal(validateSong(song).valid, true);

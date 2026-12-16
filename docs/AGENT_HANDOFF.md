@@ -271,3 +271,13 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - This is not yet full parity: optional key, meter, tempo and capo semantic validation still needs to match `@musicians/song-model`.
 - Latest code commits: `72908af0cde69d77af67673cd3a57cf65dd5374c`, then `b27a259b35299527d52d327c1ed1c3a216973d24`.
 - CI for the latest follow-up was queued as run #143 when this handoff was written. Check the latest Actions run before claiming success.
+
+
+## 2026-12-16 — Favorites and tags increment
+
+- Canonical `Song` now supports optional `favorite?: boolean` and `tags?: string[]`.
+- Validation limits tags to 32 unique, non-empty labels of at most 40 Unicode code points; duplicates are case/whitespace insensitive. Native Rust validation mirrors the type, count, length and duplicate rules.
+- PWA editor can set tags/favorite status; song cards show tags and offer a favorite toggle. Because these fields live in the song aggregate, current IndexedDB/SQLite JSON storage and song-only backups preserve them without changing physical storage schema.
+- Tests added for model and native validation; current CI must be checked before marking passed. UI still needs real browser verification.
+- Setlists and collections are not implemented yet. Keep them as separate local entities rather than stuffing them into song records.
+- Relevant source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.

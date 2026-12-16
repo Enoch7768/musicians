@@ -363,6 +363,26 @@ h1 {
   color: var(--subtle);
   font-size: 10px;
 }
+.card-favorite {
+  position: absolute;
+  top: 15px;
+  right: 17px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 18px;
+}
+.card-favorite.is-favorite { color: var(--accent); border-color: var(--accent); }
+.card-favorite:hover { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.song-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.song-tags span { padding: 4px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 9px; }
+.favorite-toggle { display: inline-flex; align-items: center; gap: 9px; margin-top: 20px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.favorite-toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
 .card-delete {
   position: absolute;
   top: 62px;

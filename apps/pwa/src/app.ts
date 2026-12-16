@@ -128,6 +128,7 @@ function songCard(song: Song): string {
       <span class="song-card-top"><span class="song-glyph">♫</span><span class="verification ${song.verification}">${song.verification.replace("-", " ")}</span></span>
       <span class="song-title">${escapeHtml(song.title)}</span><span class="song-artist">${escapeHtml(artist)}</span>
       <span class="song-meta"><span>${escapeHtml(key)}</span><span>${lineCount} lines</span><span>${chords} chords</span></span>
+      ${song.tags?.length ? `<span class="song-tags">${song.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join("")}</span>` : ""}
     </button>
     <button class="card-favorite ${song.favorite ? "is-favorite" : ""}" type="button" data-action="favorite" data-id="${escapeHtml(song.id)}" aria-label="${song.favorite ? "Remove from" : "Add to"} favorites" aria-pressed="${Boolean(song.favorite)}">${song.favorite ? "★" : "☆"}</button>
     <button class="card-delete" type="button" data-action="delete" data-id="${escapeHtml(song.id)}" aria-label="Delete ${escapeHtml(song.title)}">×</button>

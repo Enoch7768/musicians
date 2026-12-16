@@ -106,6 +106,11 @@ A task is complete only when the relevant code/configuration exists and required
 
 ## Evidence log
 
+### 2026-12-16 — Phase 1 harmonic classification correction
+
+- Corrected classification precedence: exact diatonic triad/seventh matches are checked before secondary-dominant patterns. This prevents G7 in C major from being mislabeled V7/V while preserving D7 as V7/V and A7 as V7/ii.
+- Added regression test source for a diatonic G triad and V7/ii. **Not executed**.
+
 ### 2026-12-16 — Phase 1 chord spelling and harmonic-function increment
 
 - Added spellChordTones, which spells chord tones from the written root and interval intent, preserving compound alterations such as b9, #9, #11 and b13. Implied extensions in 11th/13th chords retain their compound degree identity.

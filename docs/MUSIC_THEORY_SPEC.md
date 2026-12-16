@@ -110,3 +110,16 @@ Tests must cover:
 - Chromatic transposition through all 12 semitones.
 - Modulation and mixed-scale passages.
 - Invalid and ambiguous chord input.
+
+
+## 13. Implemented domain subset (2026-12-16)
+
+The first implementation increment is intentionally smaller than the full specification:
+- Pitch classes are integers 0–11; enharmonic note spellings are parsed into that identity.
+- Pitch-class formatting supports sharp and flat display preferences.
+- Chromatic transposition wraps modulo twelve.
+- Scale generation returns pitch classes for major, natural minor, harmonic minor and melodic minor. Classical descending melodic minor uses natural-minor intervals; ascending and jazz directions use the melodic-minor interval set.
+- The initial chord parser recognizes common triads, sus2/sus4, power chords and common seventh qualities, and keeps slash-bass pitch separate from the chord root.
+- Unsupported chord suffixes throw explicit errors rather than being guessed.
+
+Not yet implemented: spelling-aware diatonic note names, intervals as named objects, seventh/extended/altered chord families beyond the initial parser set, Nashville, Roman numerals, solfege, key-aware respelling, modulation, and chord transposition/serialization. The test files exist but have not been executed; see the implementation tracker.

@@ -821,13 +821,19 @@ export class SongbookApp {
           this.render();
           return;
         }
+        const existingScale = entry.keyOverride?.scale;
+        const scale =
+          mode === "major"
+            ? "major"
+            : existingScale && existingScale !== "major"
+              ? existingScale
+              : "natural-minor";
         keyOverride = {
           tonic: keyTonic.trim(),
           mode,
-          scale:
-            entry.keyOverride?.scale ??
-            (mode === "major" ? "major" : "natural-minor"),
-          ...(entry.keyOverride?.melodicMinorDirection
+          scale,
+          ...(scale === "melodic-minor" &&
+          entry.keyOverride?.melodicMinorDirection
             ? { melodicMinorDirection: entry.keyOverride.melodicMinorDirection }
             : {}),
         };
@@ -842,7 +848,7 @@ export class SongbookApp {
       if (meterText === null) return;
       let meterOverride: Meter | undefined;
       if (meterText.trim()) {
-        const match = /^(\\d+)\\s*\\/\\s*(\\d+)$/.exec(meterText.trim());
+        const match = /^(\d+)\s*\/\s*(\d+)$/.exec(meterText.trim());
         if (!match) {
           this.message = "Meter must use numerator/denominator format, e.g. 4/4.";
           this.render();

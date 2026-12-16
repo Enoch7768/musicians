@@ -100,3 +100,8 @@ pnpm desktop:build
 ```
 
 The PWA and Tauri shells are scaffolded but have not yet been built in a verified Node 26/Windows environment. Run [tools/verify-phase0.ps1](tools/verify-phase0.ps1) from PowerShell after installing the pinned toolchain. Phase 0 remains open until the lockfile, command results and essential CI are committed.
+
+
+## Continuous integration
+
+The essential GitHub Actions workflow checks TypeScript, unit tests, the PWA build and formatting on Ubuntu, and builds the Tauri desktop app on Windows. It uses Node 26.15.0 and pnpm 12.29.0. The first run exports a generated lockfile artifact if one is not yet committed; commit that file so later CI installs are frozen and reproducible.

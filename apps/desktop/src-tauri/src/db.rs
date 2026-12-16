@@ -744,11 +744,81 @@ pub fn list_songs(
     Ok(SongListPage { items, next_cursor })
 }
 
+fn delete_song_connection(connection: &mut Connection, id: &str) -> Result<bool, String> {
+    let transaction = connection
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(|error| error.to_string())?;
+    let changed = transaction
+        .execute("DELETE FROM songs WHERE id = ?1", [id])
+        .map_err(|error| error.to_string())?;
+    if changed == 0 {
+        transaction.commit().map_err(|error| error.to_string())?;
+        return Ok(false);
+    }
+
+    let setlist_json: Vec<String> = {
+        let mut statement = transaction
+            .prepare("SELECT record_json FROM setlists")
+            .map_err(|error| error.to_string())?;
+        statement
+            .query_map([], |row| row.get(0))
+            .map_err(|error| error.to_string())?
+            .collect::<Result<_, _>>()
+            .map_err(|error| error.to_string())?
+    };
+    for json in setlist_json {
+        let mut setlist: Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;
+        let entries = setlist
+            .get_mut("entries")
+            .and_then(Value::as_array_mut)
+            .ok_or("Stored setlist entries are invalid.")?;
+        let before = entries.len();
+        entries.retain(|entry| entry.get("songId").and_then(Value::as_str) != Some(id));
+        if entries.len() != before {
+            for (order, entry) in entries.iter_mut().enumerate() {
+                entry["order"] = Value::from(order as u64);
+            }
+            let encoded = encode(&setlist)?;
+            transaction
+                .execute("UPDATE setlists SET record_json = ?1 WHERE id = ?2", params![encoded, required_string(&setlist, "id")?])
+                .map_err(|error| error.to_string())?;
+        }
+    }
+
+    let collection_json: Vec<String> = {
+        let mut statement = transaction
+            .prepare("SELECT record_json FROM collections")
+            .map_err(|error| error.to_string())?;
+        statement
+            .query_map([], |row| row.get(0))
+            .map_err(|error| error.to_string())?
+            .collect::<Result<_, _>>()
+            .map_err(|error| error.to_string())?
+    };
+    for json in collection_json {
+        let mut collection: Value = serde_json::from_str(&json).map_err(|error| error.to_string())?;
+        let song_ids = collection
+            .get_mut("songIds")
+            .and_then(Value::as_array_mut)
+            .ok_or("Stored collection song IDs are invalid.")?;
+        let before = song_ids.len();
+        song_ids.retain(|song_id| song_id.as_str() != Some(id));
+        if song_ids.len() != before {
+            let encoded = encode(&collection)?;
+            transaction
+                .execute("UPDATE collections SET record_json = ?1 WHERE id = ?2", params![encoded, required_string(&collection, "id")?])
+                .map_err(|error| error.to_string())?;
+        }
+    }
+
+    transaction.commit().map_err(|error| error.to_string())?;
+    Ok(true)
+}
+
 #[tauri::command]
 pub fn delete_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<bool, String> {
-    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
-    connection.execute("DELETE FROM songs WHERE id = ?1", [id])
-        .map(|changed| changed > 0).map_err(|error| error.to_string())
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    delete_song_connection(&mut connection, &id)
 }
 
 #[tauri::command]
@@ -1029,15 +1099,31 @@ mod tests {
     }
 
     #[test]
-    fn deleting_song_cascades_to_all_owned_records() {
+    fn deleting_song_cascades_to_owned_rows_and_cleans_organization_references_atomically() {
         let directory = tempdir().unwrap();
         let path = directory.path().join("library.sqlite3");
         let mut connection = open_database(&path).unwrap();
         save_song_connection(&mut connection, &sample_song()).unwrap();
-        connection.execute("DELETE FROM songs WHERE id = 'song-1'", []).unwrap();
+        let mut setlist = sample_setlist();
+        setlist["entries"].as_array_mut().unwrap().push(json!({
+            "id": "entry-3", "songId": "song-2", "order": 2
+        }));
+        let mut collection = sample_collection();
+        collection["songIds"] = json!(["song-1", "song-2", "song-1"]);
+        write_organization_record(&mut connection, "setlists", &setlist, validate_setlist_value).unwrap();
+        write_organization_record(&mut connection, "collections", &collection, validate_collection_value).unwrap();
+
+        assert!(delete_song_connection(&mut connection, "song-1").unwrap());
+        assert!(!delete_song_connection(&mut connection, "song-1").unwrap());
         for table in ["song_sections", "lyric_lines", "chord_events", "song_sources"] {
             assert_eq!(scalar_count(&connection, table), 0, "{table} should cascade");
         }
+        let saved_setlist = get_organization_record(&connection, "setlists", "setlist-1").unwrap().unwrap();
+        assert_eq!(saved_setlist["entries"].as_array().unwrap().len(), 1);
+        assert_eq!(saved_setlist["entries"][0]["songId"], "song-2");
+        assert_eq!(saved_setlist["entries"][0]["order"], 0);
+        let saved_collection = get_organization_record(&connection, "collections", "collection-1").unwrap().unwrap();
+        assert_eq!(saved_collection["songIds"], json!(["song-2"]));
     }
     fn sample_setlist() -> Value {
         json!({

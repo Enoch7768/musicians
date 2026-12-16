@@ -219,3 +219,47 @@ test("IndexedDB validates all notebook records before snapshot replacement", asy
   assert.deepEqual(await repository.getCollection(collection.id), collection);
   repository.close();
 });
+test("IndexedDB song deletion removes organization references atomically", async () => {
+  const repository = await createRepository();
+  const song = makeSong("song-to-delete", "Delete me");
+  const retained = makeSong("song-to-keep", "Keep me");
+  await repository.save(song);
+  await repository.save(retained);
+  const setlist = {
+    ...makeSetlist("cleanup-setlist"),
+    entries: [
+      { id: "remove-1", songId: song.id, order: 0, capoOverride: 3 },
+      { id: "keep-1", songId: retained.id, order: 1 },
+      { id: "remove-2", songId: song.id, order: 2, tempoBpmOverride: 88 },
+      { id: "keep-2", songId: retained.id, order: 3 },
+    ],
+  };
+  const collection = {
+    ...makeCollection("cleanup-collection"),
+    songIds: [song.id, retained.id],
+  };
+  await repository.saveSetlist(setlist);
+  await repository.saveCollection(collection);
+
+  assert.equal(await repository.delete(song.id), true);
+  assert.equal(await repository.delete(song.id), false);
+  assert.equal(await repository.getById(song.id), null);
+  assert.deepEqual(
+    (await repository.getSetlist(setlist.id)).entries.map((entry) => ({
+      id: entry.id,
+      songId: entry.songId,
+      order: entry.order,
+    })),
+    [
+      { id: "keep-1", songId: retained.id, order: 0 },
+      { id: "keep-2", songId: retained.id, order: 1 },
+    ],
+  );
+  assert.deepEqual(
+    (await repository.getCollection(collection.id)).songIds,
+    [retained.id],
+  );
+  assert.equal(await repository.getById(retained.id) !== null, true);
+  repository.close();
+});
+

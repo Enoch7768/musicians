@@ -243,11 +243,45 @@ export class IndexedDbSongRepository
   }
 
   async delete(id: SongId): Promise<boolean> {
-    const transaction = this.database.transaction(STORE, "readwrite");
+    const transaction = this.database.transaction(
+      [STORE, SETLIST_STORE, COLLECTION_STORE],
+      "readwrite",
+    );
     const done = transactionResult(transaction);
-    const store = transaction.objectStore(STORE);
-    const existing = await requestResult<Song | undefined>(store.get(id));
-    if (existing !== undefined) store.delete(id);
+    const songStore = transaction.objectStore(STORE);
+    const setlistStore = transaction.objectStore(SETLIST_STORE);
+    const collectionStore = transaction.objectStore(COLLECTION_STORE);
+    const songRequest = requestResult<Song | undefined>(songStore.get(id));
+    const setlistsRequest = requestResult<Setlist[]>(setlistStore.getAll());
+    const collectionsRequest = requestResult<SongCollection[]>(
+      collectionStore.getAll(),
+    );
+    const [existing, setlists, collections] = await Promise.all([
+      songRequest,
+      setlistsRequest,
+      collectionsRequest,
+    ]);
+
+    if (existing !== undefined) {
+      songStore.delete(id);
+      const updatedAt = new Date().toISOString();
+      for (const setlist of setlists) {
+        const entries = setlist.entries.filter((entry) => entry.songId !== id);
+        if (entries.length !== setlist.entries.length) {
+          setlistStore.put({
+            ...setlist,
+            entries: entries.map((entry, order) => ({ ...entry, order })),
+            updatedAt,
+          });
+        }
+      }
+      for (const collection of collections) {
+        const songIds = collection.songIds.filter((songId) => songId !== id);
+        if (songIds.length !== collection.songIds.length) {
+          collectionStore.put({ ...collection, songIds, updatedAt });
+        }
+      }
+    }
     await done;
     return existing !== undefined;
   }

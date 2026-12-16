@@ -1,0 +1,230 @@
+use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
+use serde::Serialize;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::{fs, path::Path};
+
+const MIGRATION_ID: &str = "0001_initial_song_library";
+const MIGRATION_SQL: &str = r#"
+CREATE TABLE songs (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  artists_json TEXT NOT NULL,
+  song_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX songs_title_idx ON songs(title COLLATE NOCASE);
+CREATE INDEX songs_updated_at_idx ON songs(updated_at);
+CREATE TABLE song_sections (
+  id TEXT PRIMARY KEY NOT NULL,
+  song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX song_sections_order_idx ON song_sections(song_id, position);
+CREATE TABLE lyric_lines (
+  id TEXT PRIMARY KEY NOT NULL,
+  section_id TEXT NOT NULL REFERENCES song_sections(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX lyric_lines_order_idx ON lyric_lines(section_id, position);
+CREATE TABLE chord_events (
+  id TEXT PRIMARY KEY NOT NULL,
+  line_id TEXT NOT NULL REFERENCES lyric_lines(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX chord_events_order_idx ON chord_events(line_id, position);
+CREATE TABLE song_sources (
+  id TEXT PRIMARY KEY NOT NULL,
+  song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  record_json TEXT NOT NULL
+);
+CREATE INDEX song_sources_order_idx ON song_sources(song_id, position);
+"#;
+
+#[derive(Serialize)]
+pub struct SongListPage {
+    items: Vec<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    next_cursor: Option<String>,
+}
+
+pub fn initialize(app: &tauri::AppHandle) -> Result<std::sync::Mutex<Connection>, String> {
+    use tauri::Manager;
+    let directory = app.path().app_data_dir().map_err(|error| error.to_string())?;
+    fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+    let path = directory.join("musicians-notebook.sqlite3");
+    let connection = open_database(&path)?;
+    Ok(std::sync::Mutex::new(connection))
+}
+
+fn open_database(path: &Path) -> Result<Connection, String> {
+    let connection = Connection::open(path).map_err(|error| error.to_string())?;
+    connection.pragma_update(None, "foreign_keys", "ON").map_err(|error| error.to_string())?;
+    connection.execute_batch(
+        "CREATE TABLE IF NOT EXISTS schema_migrations (
+          id TEXT PRIMARY KEY NOT NULL,
+          checksum TEXT NOT NULL,
+          applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );"
+    ).map_err(|error| error.to_string())?;
+
+    let checksum = format!("{:x}", Sha256::digest(MIGRATION_SQL.as_bytes()));
+    let applied: Option<String> = connection
+        .query_row("SELECT checksum FROM schema_migrations WHERE id = ?1", [MIGRATION_ID], |row| row.get(0))
+        .optional()
+        .map_err(|error| error.to_string())?;
+    match applied {
+        Some(existing) if existing != checksum => return Err(format!("Migration {MIGRATION_ID} checksum mismatch; refusing to alter the local library.")),
+        Some(_) => {}
+        None => {
+            let mut connection = connection;
+            let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+            transaction.execute_batch(MIGRATION_SQL).map_err(|error| error.to_string())?;
+            transaction.execute(
+                "INSERT INTO schema_migrations (id, checksum) VALUES (?1, ?2)",
+                params![MIGRATION_ID, checksum],
+            ).map_err(|error| error.to_string())?;
+            transaction.commit().map_err(|error| error.to_string())?;
+            return Ok(connection);
+        }
+    }
+    Ok(connection)
+}
+
+fn required_string<'a>(value: &'a Value, field: &str) -> Result<&'a str, String> {
+    value.get(field).and_then(Value::as_str).filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| format!("Song field '{field}' is required."))
+}
+
+fn encode(value: &Value) -> Result<String, String> {
+    serde_json::to_string(value).map_err(|error| error.to_string())
+}
+
+fn insert_record(
+    transaction: &Transaction<'_>,
+    table: &str,
+    id: &str,
+    parent_column: &str,
+    parent_id: &str,
+    position: usize,
+    record: &Value,
+) -> Result<(), String> {
+    let sql = match table {
+        "song_sections" => "INSERT INTO song_sections (id, song_id, position, record_json) VALUES (?1, ?2, ?3, ?4)",
+        "lyric_lines" => "INSERT INTO lyric_lines (id, section_id, position, record_json) VALUES (?1, ?2, ?3, ?4)",
+        "chord_events" => "INSERT INTO chord_events (id, line_id, position, record_json) VALUES (?1, ?2, ?3, ?4)",
+        "song_sources" => "INSERT INTO song_sources (id, song_id, position, record_json) VALUES (?1, ?2, ?3, ?4)",
+        _ => return Err("Unsupported song child table.".into()),
+    };
+    let _ = parent_column;
+    transaction.execute(sql, params![id, parent_id, position, encode(record)?])
+        .map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+pub fn save_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, song: Value) -> Result<(), String> {
+    if song.get("schemaVersion").and_then(Value::as_i64) != Some(1) {
+        return Err("Unsupported song schema version.".into());
+    }
+    let id = required_string(&song, "id")?;
+    let title = required_string(&song, "title")?;
+    let artists = song.get("artists").and_then(Value::as_array).ok_or("Song artists must be an array.")?;
+    let sections = song.get("sections").and_then(Value::as_array).ok_or("Song sections must be an array.")?;
+    let sources = song.get("sources").and_then(Value::as_array).ok_or("Song sources must be an array.")?;
+    let artists_json = serde_json::to_string(artists).map_err(|error| error.to_string())?;
+    let updated_at = required_string(&song, "updatedAt")?;
+    let song_json = encode(&song)?;
+
+    let mut connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate).map_err(|error| error.to_string())?;
+    transaction.execute(
+        "INSERT INTO songs (id, title, artists_json, song_json, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(id) DO UPDATE SET title=excluded.title, artists_json=excluded.artists_json,
+         song_json=excluded.song_json, updated_at=excluded.updated_at",
+        params![id, title, artists_json, song_json, updated_at],
+    ).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM song_sections WHERE song_id = ?1", [id]).map_err(|error| error.to_string())?;
+    transaction.execute("DELETE FROM song_sources WHERE song_id = ?1", [id]).map_err(|error| error.to_string())?;
+
+    for (section_index, section) in sections.iter().enumerate() {
+        let section_id = required_string(section, "id")?;
+        insert_record(&transaction, "song_sections", section_id, "song_id", id, section_index, section)?;
+        let lines = section.get("lines").and_then(Value::as_array).ok_or("Section lines must be an array.")?;
+        for (line_index, line) in lines.iter().enumerate() {
+            let line_id = required_string(line, "id")?;
+            insert_record(&transaction, "lyric_lines", line_id, "section_id", section_id, line_index, line)?;
+            let chords = line.get("chords").and_then(Value::as_array).ok_or("Line chords must be an array.")?;
+            for (chord_index, chord) in chords.iter().enumerate() {
+                let chord_id = required_string(chord, "id")?;
+                insert_record(&transaction, "chord_events", chord_id, "line_id", line_id, chord_index, chord)?;
+            }
+        }
+    }
+    for (source_index, source) in sources.iter().enumerate() {
+        let source_id = required_string(source, "id")?;
+        insert_record(&transaction, "song_sources", source_id, "song_id", id, source_index, source)?;
+    }
+    transaction.commit().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn get_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<Option<Value>, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    connection.query_row("SELECT song_json FROM songs WHERE id = ?1", [id], |row| row.get::<_, String>(0))
+        .optional().map_err(|error| error.to_string())?
+        .map(|json| serde_json::from_str(&json).map_err(|error| error.to_string())).transpose()
+}
+
+#[tauri::command]
+pub fn list_songs(
+    database: tauri::State<'_, std::sync::Mutex<Connection>>,
+    query: Option<String>,
+    limit: Option<u32>,
+    cursor: Option<String>,
+) -> Result<SongListPage, String> {
+    let query = query.unwrap_or_default().trim().to_lowercase();
+    let limit = limit.unwrap_or(50).clamp(1, 100) as usize;
+    let offset = match cursor {
+        Some(value) => value.parse::<usize>().map_err(|_| "Invalid song-list cursor.".to_string())?,
+        None => 0,
+    };
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    let mut statement = connection.prepare(
+        "SELECT song_json FROM songs
+         WHERE (?1 = '' OR instr(lower(title), ?1) > 0 OR instr(lower(artists_json), ?1) > 0)
+         ORDER BY title COLLATE NOCASE, id LIMIT ?2 OFFSET ?3"
+    ).map_err(|error| error.to_string())?;
+    let rows = statement.query_map(params![query, limit + 1, offset], |row| row.get::<_, String>(0))
+        .map_err(|error| error.to_string())?;
+    let mut items = Vec::new();
+    for row in rows {
+        let json = row.map_err(|error| error.to_string())?;
+        items.push(serde_json::from_str(&json).map_err(|error| error.to_string())?);
+    }
+    let has_more = items.len() > limit;
+    if has_more { items.truncate(limit); }
+    Ok(SongListPage {
+        items,
+        next_cursor: if has_more { Some((offset + limit).to_string()) } else { None },
+    })
+}
+
+#[tauri::command]
+pub fn delete_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, id: String) -> Result<bool, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    connection.execute("DELETE FROM songs WHERE id = ?1", [id])
+        .map(|changed| changed > 0).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn count_songs(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> Result<u64, String> {
+    let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
+    connection.query_row("SELECT COUNT(*) FROM songs", [], |row| row.get(0))
+        .map_err(|error| error.to_string())
+}

@@ -141,7 +141,7 @@ If an agent proposes a change to confirmed product decisions, it must document t
 
 ## Phase 0 execution update — 2026-12-16
 
-Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.28.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
+Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
 
 Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; UI framework selection; desktop and PWA shells; minimal CI. Phase 0 remains open.
 
@@ -185,3 +185,8 @@ Added spellChordTones to preserve written root spelling and interval intent for 
 Selected framework-free TypeScript + DOM with Vite 8.4.4, a small explicit PWA service worker, and Tauri 2.13.1 for the Windows wrapper. Both shells now have source/configuration scaffolds and root development/build commands. The service worker intentionally excludes audio uploads and provider traffic.
 
 The shell scaffolds are committed but not built. The current execution environment has Node 22.16.0 (the project requires 26.15.0), no pnpm, no Rust toolchain, and cannot resolve registry.npmjs.org. Therefore it cannot generate a trustworthy lockfile or run project commands. Run tools/verify-phase0.ps1 on the target Windows machine, commit pnpm-lock.yaml, then add minimal CI and close the exit gate. Phase 0 remains open.
+
+
+### Essential CI implementation — 2026-12-16
+
+The minimal workflow now runs quality checks on Ubuntu and a Tauri desktop build on Windows. It uses Node 26.15.0 and pnpm 12.29.0. Until the first lockfile is committed, CI resolves dependencies without frozen mode and exports the generated lockfile artifact; once committed, installs become frozen. A green workflow run and Windows developer-machine verification are still required for Phase 0 exit.

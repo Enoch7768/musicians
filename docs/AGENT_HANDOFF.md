@@ -224,5 +224,5 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - .github/workflows/ci.yml now covers Ubuntu typecheck, tests, PWA build and formatting, plus Windows Tauri build.
 - Toolchain pins: Node 26.15.0 and pnpm 12.29.0.
 - Initial CI run can create and upload pnpm-lock.yaml when absent; commit that artifact and CI will switch to frozen installs.
-- No workflow run has been observed yet; do not claim CI is green.
+- Workflow runs have been triggered, but recent runs remain pending without reported jobs; do not claim CI is green.
 - Remaining Phase 0 blockers: commit the lockfile, obtain a successful essential CI run, and verify the Windows toolchain/build with actual command output.

@@ -184,3 +184,8 @@ Parallel-mode borrowing now recognizes seventh-chord matches, not only triads (f
 ### Latest theory increment — secondary leading-tone chords
 
 The analyser now recognizes diminished-family chords a semitone below a non-tonic scale degree as secondary leading-tone candidates. It distinguishes diminished triad, half-diminished seventh and fully diminished seventh labels, and keeps exact diatonic leading-tone chords classified as diatonic. Regression test source is committed but not executed. This is a chord-level candidate, not proof of resolution; richer progression context is still required.
+
+
+### Latest theory increment — progression-aware resolution context
+
+`analyzeHarmonicProgression(chordSymbols, tonic, scaleType?, direction?)` now adds an immediate next-chord check for secondary dominant and secondary leading-tone candidates. It marks the candidate resolved only when the next chord root equals the target scale degree; otherwise it reports not resolved or no following chord. This deliberately does not infer modulation or evaluate voice-leading. Regression test source is committed but not executed.

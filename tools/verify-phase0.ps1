@@ -23,7 +23,7 @@ Require-Command "rustup" "Install rustup and the stable MSVC toolchain."
 Require-Command "cl" "Install Visual Studio Build Tools with the Desktop development with C++ workload."
 
 Require-Version "Node.js" "v26.15.0" (node --version)
-Require-Version "pnpm" "12.28.0" (pnpm --version)
+Require-Version "pnpm" "12.29.0" (pnpm --version)
 
 $rustTarget = rustup target list --installed
 if ($rustTarget -notcontains "x86_64-pc-windows-msvc") {

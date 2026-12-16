@@ -226,3 +226,10 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Initial CI run can create and upload pnpm-lock.yaml when absent; commit that artifact and CI will switch to frozen installs.
 - Workflow runs have been triggered, but recent runs remain pending without reported jobs; do not claim CI is green.
 - Remaining Phase 0 blockers: commit the lockfile, obtain a successful essential CI run, and verify the Windows toolchain/build with actual command output.
+
+### Phase 2 canonical model foundation — 2026-12-16
+
+- `packages/song-model` now defines schema-v1 canonical song records and validates untrusted song objects before persistence.
+- Validation covers stable unique IDs, key/meter/tempo/capo metadata, Unicode code-point lyric anchors, chord provenance/review state, inferred-only confidence and millisecond timing.
+- Six test cases are committed but not executed. Do not claim this package compiles or passes tests until the pinned workspace toolchain runs.
+- Next: review/finalize migration policy, add repository interfaces, then implement SQLite and IndexedDB adapters against shared contract tests.

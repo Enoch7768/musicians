@@ -1,3 +1,11 @@
+### 2026-12-16 — Phase 1 chord-only key-centre suggestions
+
+- Added `suggestKeyCenters(chordSymbols)`, ranking up to five candidates across all twelve major and natural-minor tonic contexts.
+- Score evidence includes exact diatonic triad/seventh matches, tonic-quality occurrences, adjacent dominant-to-tonic patterns and penalties for roots outside the candidate scale.
+- Results expose per-candidate evidence counts, a coarse confidence label and a warning to verify melody, bass, phrase endings and arrangement.
+- Added tests for C-major and A-minor progressions, dominant resolution, empty input and short-progression confidence. **Not executed**.
+- This is chord-only ranking, not key or modulation detection. It does not inspect melody, bass emphasis/duration, phrase segmentation or section-level key changes.
+
 ### 2026-12-16 — Phase 1 expanded modal interchange source collections
 
 - Broadened borrowed triad/seventh matching beyond parallel natural major/minor to the other supported scale collections: major, natural minor, harmonic minor and melodic minor directions.

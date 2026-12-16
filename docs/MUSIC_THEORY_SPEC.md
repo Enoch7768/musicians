@@ -176,7 +176,7 @@ The domain package now provides `transposeKey`, `transposeProgression` and `find
 
 The spellChordTones(chordSymbol) API returns each chord tone's pitch class, spelled note and interval-degree intent. It preserves the written chord root and uses compound degree names for explicit alterations and extensions (for example C7b9#11 spells Db and F#; C7#9 spells D#). Implied 9ths and 11ths in 13th/11th chords retain their compound degree spelling.
 
-The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API classifies supported cases as diatonic, secondary dominant, borrowed (parallel natural major/minor triad match), or chromatic. It recognizes a conventional secondary dominant when a major/dominant-seventh chord lies a perfect fifth above a non-tonic scale degree. It checks diatonic seventh-chord shapes before assigning other labels. A tonic dominant-seventh chord is not automatically called a secondary dominant. This is a deterministic, intentionally bounded classifier—not full functional harmony, modal interchange theory, or an automatic key estimator. Every classification retains the Roman label and a plain-language explanation.
+The analyzeHarmonicFunction(chordSymbol, tonic, scaleType?, direction?) API classifies supported cases as diatonic, secondary dominant, borrowed (parallel natural major/minor triad or seventh-chord match), or chromatic. It recognizes a conventional secondary dominant when a major/dominant-seventh chord lies a perfect fifth above a non-tonic scale degree. It checks diatonic seventh-chord shapes before assigning other labels. A tonic dominant-seventh chord is not automatically called a secondary dominant. This is a deterministic, intentionally bounded classifier—not full functional harmony, modal interchange theory, or an automatic key estimator. Every classification retains the Roman label and a plain-language explanation.
 
 
 ### Harmonic classification precedence correction
@@ -187,3 +187,8 @@ The analyzer first checks exact diatonic triad and seventh-chord matches. Only c
 ### Chord grammar ambiguity checks
 
 The bounded parser rejects repeated modifier tokens and enharmonically colliding alterations that would collapse to one pitch-class interval while claiming different compound degrees (for example b5 with #11, or #5 with b13). This avoids silently losing one intended spelling in the interval-set representation. These checks do not attempt to validate every theoretically possible chord spelling.
+
+
+### Seventh-chord notation and borrowed harmony extension
+
+Harmonic classification now checks parallel-mode seventh-chord shapes as well as triads, so examples such as Fm7 and Abmaj7 in C major can be identified as borrowed from the parallel minor collection. Roman and Nashville quality markers now retain seventh-chord distinctions: minor seventh, minor-major seventh, half-diminished seventh and diminished seventh no longer collapse to plain minor/diminished labels. This remains a bounded notation convention and should be reviewed against user-selectable style preferences in the eventual UI.

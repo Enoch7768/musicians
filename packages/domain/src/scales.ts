@@ -78,3 +78,58 @@ export function getDiatonicTriads(
     };
   });
 }
+
+
+export type SeventhChordQuality =
+  | "major7"
+  | "minor7"
+  | "dominant7"
+  | "halfDiminished7"
+  | "diminished7"
+  | "minorMajor7"
+  | "augmentedMajor7";
+
+export interface DiatonicSeventhChord {
+  readonly degree: number;
+  readonly root: string;
+  readonly rootPitchClass: PitchClass;
+  readonly quality: SeventhChordQuality;
+  readonly intervals: readonly [number, number, number, number];
+}
+
+const SEVENTH_QUALITY_BY_SHAPE: Readonly<Record<string, SeventhChordQuality>> = {
+  "4,7,11": "major7",
+  "3,7,10": "minor7",
+  "4,7,10": "dominant7",
+  "3,6,10": "halfDiminished7",
+  "3,6,9": "diminished7",
+  "3,7,11": "minorMajor7",
+  "4,8,11": "augmentedMajor7",
+};
+
+/** Build diatonic seventh chords by stacking scale thirds, not by assuming major-key formulas. */
+export function getDiatonicSeventhChords(
+  tonic: string,
+  type: ScaleType,
+  direction: MelodicMinorDirection = "ascending",
+): readonly DiatonicSeventhChord[] {
+  const scale = getScale(tonic, type, direction);
+  return scale.notes.map((rootPitchClass, index) => {
+    const third = scale.notes[(index + 2) % 7]!;
+    const fifth = scale.notes[(index + 4) % 7]!;
+    const seventh = scale.notes[(index + 6) % 7]!;
+    const thirdInterval = (third - rootPitchClass + 12) % 12;
+    const fifthInterval = (fifth - rootPitchClass + 12) % 12;
+    const seventhInterval = (seventh - rootPitchClass + 12) % 12;
+    const shape = `${thirdInterval},${fifthInterval},${seventhInterval}`;
+    const quality = SEVENTH_QUALITY_BY_SHAPE[shape];
+    if (!quality) throw new Error(`Unsupported diatonic seventh-chord shape at degree ${index + 1}: ${shape}`);
+    return {
+      degree: index + 1,
+      root: formatPitchClass(rootPitchClass),
+      rootPitchClass,
+      quality,
+      intervals: [0, thirdInterval, fifthInterval, seventhInterval],
+    };
+  });
+}

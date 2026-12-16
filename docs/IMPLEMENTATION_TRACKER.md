@@ -31,7 +31,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Pitch-class identity, enharmonic note parsing and sharp/flat pitch-class formatting (implementation committed; execution unverified).
 - [x] Major, natural minor, harmonic minor and melodic minor pitch-class scale generation (all twelve tonics covered by test source; execution unverified).
 - [x] Initial chord model/parser for common triads, suspended, power and common seventh qualities, including slash-bass distinction (execution unverified).
-- [x] Diatonic triads generated from each scale context (seventh-chord generation remains pending; execution unverified).
+- [x] Diatonic triads and seventh chords derived by stacking thirds in each scale context (implementation and test source committed; execution unverified).
 - [ ] Extended/altered/suspended/slash chords.
 - [x] Nashville number analysis with major-referential and minor-tonic conventions (implementation committed; execution unverified).
 - [x] Roman numeral analysis with chromatic degree spelling and chord-quality markers (implementation committed; execution unverified).
@@ -101,6 +101,11 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 diatonic seventh-chord increment
+
+- Added `getDiatonicSeventhChords`, which stacks scale thirds and classifies major seventh, minor seventh, dominant seventh, half-diminished, diminished, minor-major seventh and augmented-major seventh shapes.
+- Added expected-quality test coverage for all seven degrees in major, natural minor, harmonic minor and melodic minor. The test source is committed but has **not** been executed.
 
 ### 2026-12-16 — Phase 1 notation and transposition increment
 

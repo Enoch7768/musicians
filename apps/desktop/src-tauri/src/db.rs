@@ -1,5 +1,5 @@
 use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path};
@@ -44,6 +44,13 @@ CREATE TABLE song_sources (
 );
 CREATE INDEX song_sources_order_idx ON song_sources(song_id, position);
 "#;
+
+#[derive(Deserialize)]
+struct SongCursor {
+    version: u8,
+    query: String,
+    offset: usize,
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -196,7 +203,14 @@ pub fn list_songs(
     let query = query.unwrap_or_default().trim().to_lowercase();
     let limit = limit.unwrap_or(50).clamp(1, 100) as usize;
     let offset = match cursor {
-        Some(value) => value.parse::<usize>().map_err(|_| "Invalid song-list cursor.".to_string())?,
+        Some(value) => {
+            let state: SongCursor = serde_json::from_str(&value)
+                .map_err(|_| "Invalid song-list cursor.".to_string())?;
+            if state.version != 1 || state.query != query {
+                return Err("Song-list cursor does not match this query.".into());
+            }
+            state.offset
+        }
         None => 0,
     };
     let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
@@ -214,10 +228,16 @@ pub fn list_songs(
     }
     let has_more = items.len() > limit;
     if has_more { items.truncate(limit); }
-    Ok(SongListPage {
-        items,
-        next_cursor: if has_more { Some((offset + limit).to_string()) } else { None },
-    })
+    let next_cursor = if has_more {
+        Some(serde_json::to_string(&SongCursor {
+            version: 1,
+            query,
+            offset: offset.saturating_add(limit),
+        }).map_err(|error| error.to_string())?)
+    } else {
+        None
+    };
+    Ok(SongListPage { items, next_cursor })
 }
 
 #[tauri::command]

@@ -116,3 +116,15 @@ The separate bootstrap workflow was removed to keep CI minimal. The Essential CI
 ### Toolchain pin correction
 
 The package-manager pin was advanced from 12.28.0 to 12.29.0 after checking the current stable npm release channel on 2026-12-16. The root manifest, verifier, README and CI now agree on pnpm 12.29.0. Install it directly with `npm install --global pnpm@12.29.0`; Corepack is not required.
+
+
+## Latest verification update — 2026-12-16
+
+The earlier pending CI statements above are historical and are superseded by Essential CI run #130:
+
+- Ubuntu quality job: **success** — dependency install, `pnpm typecheck`, `pnpm test`, `pnpm build`, formatting, and lockfile/format publication steps completed.
+- Windows desktop job: **success** — Rust MSVC target setup, dependency install, `cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml`, and `pnpm desktop:build` completed.
+- Both jobs completed successfully for the commit containing the songbook backup/restore implementation (`28b6bf2865192826d02990ab8ab31da3b20aec8d`). The subsequent `f3a59d10d5675007668c3d4decdc140aa9e5f5df` commit publishes the generated lockfile and does not change application source.
+- The generated `pnpm-lock.yaml` is now committed. CI uses frozen-lockfile installation when it is present.
+
+**Remaining Phase 0 exit gates:** run `tools/verify-phase0.ps1` on the maintainer's actual Windows development machine and retain the exact output, including detected Node/pnpm/Rust/Cargo/MSVC/WebView2 versions and successful local commands. Hosted CI proves that a clean Windows runner can build the application, but it does not inspect the maintainer's own machine. Do not close Phase 0 until this evidence is supplied.

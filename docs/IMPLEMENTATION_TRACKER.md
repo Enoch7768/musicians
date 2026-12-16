@@ -57,7 +57,8 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Scaffold shared PWA shell, manifest and restricted offline service worker.
 - [x] Add PWA manifest and offline-cache boundary test source.
 - [ ] Build and verify PWA shell on Node 26.15.0 with pnpm 12.29.0.
-- [x] Add minimal essential CI for workspace checks and Windows desktop build; bootstrap fallback exports the first lockfile.\n- [ ] Verify the essential CI workflow completes successfully on GitHub.
+- [x] Add minimal essential CI for workspace checks and Windows desktop build; bootstrap fallback exports the first lockfile.
+- [ ] Verify the essential CI workflow completes successfully on GitHub.
 - [ ] Record reproducible Windows setup/build evidence.
 
 ## Phase 1 — Music theory engine

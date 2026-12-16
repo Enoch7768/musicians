@@ -41,7 +41,7 @@ Exit gate: every supported conversion is deterministic, round-trips preserve str
 
 ### Phase 1 implementation update — 2026-12-16
 
-The first deterministic domain modules are now committed: pitch-class/note spelling, scale generation for four scale contexts, and a deliberately bounded chord parser with slash-bass support. Test source covers all 12 tonic pitch classes and core invariants. This is a partial Phase 1 foundation, not a complete theory engine. Test execution is pending because the current environment cannot clone the repository or install dependencies.
+The deterministic domain package now includes pitch and spelling, four scale contexts, bounded chord parsing, diatonic harmony, Nashville/Roman/solfege analysis, transposition, harmonic-function classification and chord-only key-centre hypotheses. Test source is committed, but execution remains unverified. This is not a complete or musician-validated theory engine.
 
 ## Phase 2 — Local data and songbook
 
@@ -143,7 +143,7 @@ If an agent proposes a change to confirmed product decisions, it must document t
 
 Repository inspection confirmed a documentation-only baseline. The first pnpm/TypeScript workspace skeleton and a minimal domain-package smoke test have now been committed. The exact initial pins are Node 26.15.0, pnpm 12.29.0, TypeScript 7.0.2 and Prettier 3.10.3. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
 
-Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; UI framework selection; desktop and PWA shells; minimal CI. Phase 0 remains open.
+Still outstanding: a real dependency install and committed lockfile; execution of typecheck/test/build/format commands; target Windows Rust/MSVC/WebView2 verification; successful essential CI. Phase 0 remains open.
 
 
 ### Phase 1 implementation update — diatonic triads
@@ -184,7 +184,7 @@ Added spellChordTones to preserve written root spelling and interval intent for 
 
 Selected framework-free TypeScript + DOM with Vite 8.4.4, a small explicit PWA service worker, and Tauri 2.13.1 for the Windows wrapper. Both shells now have source/configuration scaffolds and root development/build commands. The service worker intentionally excludes audio uploads and provider traffic.
 
-The shell scaffolds are committed but not built. The current execution environment has Node 22.16.0 (the project requires 26.15.0), no pnpm, no Rust toolchain, and cannot resolve registry.npmjs.org. Therefore it cannot generate a trustworthy lockfile or run project commands. Run tools/verify-phase0.ps1 on the target Windows machine, commit pnpm-lock.yaml, then add minimal CI and close the exit gate. Phase 0 remains open.
+The shell scaffolds are committed but not built in the target environment. The available execution environment has Node 22.16.0 (the project requires 26.15.0), no pnpm, no Rust toolchain, and cannot resolve registry.npmjs.org. Therefore it cannot generate a trustworthy lockfile or run project commands. Run tools/verify-phase0.ps1 on the target Windows machine and commit pnpm-lock.yaml. Essential CI is already configured; a successful run and Windows verification are still required. Phase 0 remains open.
 
 
 ### Essential CI implementation — 2026-12-16

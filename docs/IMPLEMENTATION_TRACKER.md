@@ -83,6 +83,7 @@ A task is complete only when the relevant code/configuration exists and required
 
 - [x] Add canonical versioned song/section/lyric/chord/source TypeScript records and untrusted-input validation (`@musicians/song-model`; compile/test execution pending).
 - [x] Document independent song-schema and storage-schema versioning plus SQLite/IndexedDB migration and repository-contract strategy.
+- [x] Add shared `SongRepository` port and validated save/find/remove use cases in `@musicians/songbook` (adapter contract tests pending).
 - [ ] Canonical schema and migrations.
 - [ ] SQLite adapter.
 - [ ] IndexedDB adapter.
@@ -154,6 +155,13 @@ A task is complete only when the relevant code/configuration exists and required
 
 - Added `docs/STORAGE_AND_MIGRATIONS.md` defining separate portable song-schema and physical storage versions, SQLite migration checksums/transactions, IndexedDB upgrade behavior, a shared repository contract, contract-test cases and safe backup/import requirements.
 - This is an implementation specification, not a claim that SQLite, IndexedDB or backup adapters exist.
+
+
+### 2026-12-16 — Phase 2 repository boundary
+
+- Added `@musicians/songbook` with a platform-neutral asynchronous `SongRepository` port and validated `saveSong`, `findSong` and `removeSong` use cases.
+- `saveSong` validates unknown input through `@musicians/song-model` before calling storage; repository saves are specified as atomic aggregate replacements. Added in-memory test source for valid save, invalid-input no-write behavior and lookup/removal. **Not executed**.
+- Exposed the song-model package's typed ESM entrypoint and connected the songbook package through a pnpm workspace dependency. SQLite/IndexedDB adapters are still not implemented.
 
 ## Evidence log
 

@@ -4,6 +4,8 @@ import {
   type SongSection,
   type SectionKind,
   type ChordEvent,
+  type Setlist,
+  type SongCollection,
 } from "@musicians/song-model";
 import {
   exportSongbook,
@@ -17,6 +19,8 @@ import {
   removeSong,
   saveSong,
   type SongRepository,
+  type SetlistRepository,
+  type CollectionRepository,
 } from "@musicians/songbook";
 
 const sectionKinds: SectionKind[] = [
@@ -31,6 +35,7 @@ const sectionKinds: SectionKind[] = [
 ];
 
 type View = "library" | "editor";
+type NotebookRepository = SongRepository & SetlistRepository & CollectionRepository;
 
 function id(): string {
   return crypto.randomUUID();
@@ -137,6 +142,8 @@ function songCard(song: Song): string {
 
 export class SongbookApp {
   private songs: Song[] = [];
+  private setlists: Setlist[] = [];
+  private collections: SongCollection[] = [];
   private view: View = "library";
   private editing: Song | null = null;
   private query = "";
@@ -150,7 +157,7 @@ export class SongbookApp {
   private backupPreview: BackupPreview | null = null;
 
   constructor(
-    private readonly repository: SongRepository,
+    private readonly repository: NotebookRepository,
     private readonly root: HTMLElement,
   ) {
     this.root.addEventListener("click", (event) => void this.onClick(event));
@@ -182,6 +189,7 @@ export class SongbookApp {
     });
     this.root.dataset.theme = this.theme;
     void this.loadSongs();
+    void this.loadOrganization();
   }
 
   private async loadSongs(preserveSearchFocus = false): Promise<void> {
@@ -218,6 +226,30 @@ export class SongbookApp {
     }
   }
 
+  private async loadOrganization(): Promise<void> {
+    try {
+      const [setlists, collections] = await Promise.all([this.repository.listSetlists(), this.repository.listCollections()]);
+      this.setlists = setlists;
+      this.collections = collections;
+      if (this.view === "library") this.render();
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : "Could not load setlists and collections.";
+      this.render();
+    }
+  }
+
+  private renderOrganizationPanel(): string {
+    const songOptions = this.songs.map(song => `<option value="${escapeHtml(song.id)}">${escapeHtml(song.title)}</option>`).join("");
+    const setlistOptions = this.setlists.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.title)}</option>`).join("");
+    const collectionOptions = this.collections.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join("");
+    const setlists = this.setlists.map(item => `<article class="organization-card"><div><strong>${escapeHtml(item.title)}</strong><small>${item.entries.length} songs</small><ol>${item.entries.map(entry => {
+      const song = this.songs.find(value => value.id === entry.songId);
+      return `<li>${escapeHtml(song?.title ?? "Missing song reference")} <button type="button" class="text-button danger-text" data-action="remove-setlist-entry" data-setlist-id="${escapeHtml(item.id)}" data-entry-id="${escapeHtml(entry.id)}">Remove</button></li>`;
+    }).join("")}</ol></div><button type="button" class="text-button danger-text" data-action="delete-setlist" data-id="${escapeHtml(item.id)}">Delete</button></article>`).join("");
+    const collections = this.collections.map(item => `<article class="organization-card"><div><strong>${escapeHtml(item.name)}</strong><small>${item.songIds.length} songs</small><p>${item.songIds.map(songId => escapeHtml(this.songs.find(song => song.id === songId)?.title ?? "Missing song reference")).join(" · ")}</p></div><button type="button" class="text-button danger-text" data-action="delete-collection" data-id="${escapeHtml(item.id)}">Delete</button></article>`).join("");
+    return `<section class="organization-panel"><div class="organization-heading"><div><span class="page-kicker">PLAN YOUR MUSIC</span><h2>Setlists & collections</h2><p>Build a running order for a performance or group songs into reusable collections.</p></div><div><button class="secondary-button compact-button" type="button" data-action="new-setlist">＋ New setlist</button> <button class="secondary-button compact-button" type="button" data-action="new-collection">＋ New collection</button></div></div><div class="organization-columns"><section class="organization-group"><h3>Setlists</h3><div class="organization-add"><label class="field"><span>Choose setlist</span><select data-role="target-setlist" ${this.setlists.length ? "" : "disabled"}>${setlistOptions || '<option value="">Create a setlist first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="setlist-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-setlist" ${!this.setlists.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${setlists || '<p class="organization-empty">No setlists yet. Create one for your next performance.</p>'}</section><section class="organization-group"><h3>Collections</h3><div class="organization-add"><label class="field"><span>Choose collection</span><select data-role="target-collection" ${this.collections.length ? "" : "disabled"}>${collectionOptions || '<option value="">Create a collection first</option>'}</select></label><label class="field"><span>Add song</span><select data-role="collection-song" ${this.songs.length ? "" : "disabled"}>${songOptions || '<option value="">No songs yet</option>'}</select></label><button class="secondary-button compact-button" type="button" data-action="add-to-collection" ${!this.collections.length || !this.songs.length ? "disabled" : ""}>Add song</button></div>${collections || '<p class="organization-empty">No collections yet. Group songs by style, occasion or band.</p>'}</section></div></section>`;
+  }
+
   private render(): void {
     if (this.view === "editor" && this.editing) {
       this.renderEditor();
@@ -238,7 +270,7 @@ export class SongbookApp {
         <div class="library-heading"><div><h1>Your songbook<span class="accent-period">.</span></h1><p class="page-intro">Keep the chords, lyrics and details exactly how your band plays them.</p></div><button class="primary-button" type="button" data-action="new"><span>＋</span> New song</button></div>
         <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input data-role="search" type="search" value="${escapeHtml(this.query)}" placeholder="Search songs or artists…" aria-label="Search songs or artists"><kbd>/</kbd></label><div class="library-tools"><span class="result-count">${count} ${count === 1 ? "song" : "songs"}</span><button class="secondary-button compact-button" type="button" data-action="export-backup">Export backup</button><button class="secondary-button compact-button" type="button" data-action="import-backup">Import backup</button><input hidden type="file" accept="application/json,.json" data-role="backup-file" aria-label="Choose a Musician's Notebook backup"></div></div>
         ${this.message ? `<p class="notice" role="status">${escapeHtml(this.message)}</p>` : ""}
-        ${this.renderBackupPreview()}
+        ${this.renderOrganizationPanel()}\n        ${this.renderBackupPreview()}
         ${count ? `<div class="song-grid">${this.songs.map(songCard).join("")}</div>` : `<section class="empty-state"><div class="empty-icon">♫</div><h2>${this.query ? "No matches this time." : "Your first song starts here."}</h2><p>${this.query ? "Try another title or artist name." : "Add a song, map its sections, and place chord symbols right above the lyric line."}</p>${this.query ? "" : '<button class="primary-button" type="button" data-action="new">Create your first song</button>'}</section>`}
       </main>
       <footer class="footer"><span>Musician's Notebook</span><span>Private by design · Local-first</span></footer>

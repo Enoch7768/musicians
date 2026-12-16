@@ -40,7 +40,8 @@ function qualityMarker(quality: ChordQuality, notation: "roman" | "nashville"): 
     if (quality === "power") return "5";
     if (quality === "minor" || quality === "major") return "";
     if (quality === "minor7" || quality === "dominant7") return "7";
-    if (quality === "minorMajor7" || quality === "major7") return "maj7";
+    if (quality === "minorMajor7") return "Maj7";
+    if (quality === "major7") return "maj7";
     return "";
   }
   if (quality === "minor") return "m";

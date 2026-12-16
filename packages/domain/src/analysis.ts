@@ -182,7 +182,21 @@ export function analyzeHarmonicFunction(
   const chordTriadQuality = triadQualityForChord(chord.quality);
   const currentTriads = getDiatonicTriads(tonic, scaleType, direction);
   const currentSevenths = getDiatonicSeventhChords(tonic, scaleType, direction);
-  // A dominant-quality chord whose root is a fifth above a non-tonic scale
+  const matchingCurrent = currentTriads.find((triad) =>
+    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
+  const matchingSeventh = currentSevenths.find((seventh) =>
+    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
+  if (matchingCurrent || matchingSeventh) {
+    return {
+      romanNumeral,
+      classification: "diatonic",
+      explanation: matchingSeventh
+        ? "The chord root and seventh-chord quality match the selected scale."
+        : "The chord root and triad quality match the selected scale.",
+    };
+  }
+
+// A dominant-quality chord whose root is a fifth above a non-tonic scale
   // degree is a conventional secondary dominant candidate.
   if ((chord.quality === "dominant7" || chord.quality === "major")
     && chord.rootPitchClass !== parseNote(tonic).pitchClass) {
@@ -196,21 +210,6 @@ export function analyzeHarmonicFunction(
         explanation: `The chord is a perfect fifth above scale degree ${targetDegree + 1}.`,
       };
     }
-  }
-
-
-  const matchingCurrent = currentTriads.find((triad) =>
-    triad.rootPitchClass === chord.rootPitchClass && triad.quality === chordTriadQuality);
-  const matchingSeventh = currentSevenths.find((seventh) =>
-    seventh.rootPitchClass === chord.rootPitchClass && seventh.quality === chord.quality);
-  if (matchingCurrent || matchingSeventh) {
-    return {
-      romanNumeral,
-      classification: "diatonic",
-      explanation: matchingSeventh
-        ? "The chord root and seventh-chord quality match the selected scale."
-        : "The chord root and triad quality match the selected scale.",
-    };
   }
 
   // Compare with the parallel natural-major/minor collection. This catches

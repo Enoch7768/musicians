@@ -194,18 +194,31 @@ fn validate_iso_timestamp(value: &str) -> bool {
     let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     let days = match month { 1 | 3 | 5 | 7 | 8 | 10 | 12 => 31, 4 | 6 | 9 | 11 => 30, 2 if leap => 29, 2 => 28, _ => return false };
     if day == 0 || day > days { return false; }
-    let time = time_zone.strip_suffix('Z').or_else(|| {
-        time_zone.rfind(['+', '-']).filter(|i| *i >= 5).map(|i| &time_zone[..i])
-    }).unwrap_or(time_zone);
+    let (time, offset) = if let Some(time) = time_zone.strip_suffix('Z') {
+        (time, None)
+    } else if let Some(index) = time_zone.rfind(|c| c == '+' || c == '-') {
+        let offset = &time_zone[index..];
+        if offset.len() != 6 || offset.as_bytes().get(3) != Some(&b':') { return false; }
+        let (Ok(hours), Ok(minutes)) = (offset[1..3].parse::<u32>(), offset[4..6].parse::<u32>()) else { return false; };
+        if hours > 23 || minutes > 59 { return false; }
+        (&time_zone[..index], Some(offset))
+    } else {
+        (time_zone, None)
+    };
+    let _ = offset;
     let mut parts = time.split(':');
     let (Some(hour), Some(minute), second) = (parts.next(), parts.next(), parts.next()) else { return false; };
     if parts.next().is_some() { return false; }
     let (Ok(hour), Ok(minute)) = (hour.parse::<u32>(), minute.parse::<u32>()) else { return false; };
     if hour > 23 || minute > 59 { return false; }
     if let Some(second) = second {
-        let second = second.split('.').next().unwrap_or("");
-        if second.len() != 2 || !second.chars().all(|c| c.is_ascii_digit()) { return false; }
-        if second.parse::<u32>().map_or(true, |v| v > 59) { return false; }
+        let mut second_parts = second.split('.');
+        let whole = second_parts.next().unwrap_or("");
+        if whole.len() != 2 || !whole.chars().all(|c| c.is_ascii_digit()) { return false; }
+        if whole.parse::<u32>().map_or(true, |v| v > 59) { return false; }
+        if let Some(fraction) = second_parts.next() {
+            if fraction.is_empty() || !fraction.chars().all(|c| c.is_ascii_digit()) || second_parts.next().is_some() { return false; }
+        }
     }
     true
 }

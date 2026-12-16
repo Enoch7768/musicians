@@ -1,0 +1,337 @@
+import {
+  SONG_SCHEMA_VERSION,
+  type Song,
+  type SongSection,
+  type SectionKind,
+  type ChordEvent,
+} from "@musicians/song-model";
+import {
+  findSong,
+  removeSong,
+  saveSong,
+  type SongRepository,
+} from "@musicians/songbook";
+
+const sectionKinds: SectionKind[] = [
+  "intro", "verse", "pre-chorus", "chorus", "bridge", "instrumental", "outro", "custom",
+];
+
+type View = "library" | "editor";
+
+function id(): string {
+  return crypto.randomUUID();
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character] ?? character);
+}
+
+function blankSection(order: number): SongSection {
+  return { id: id(), kind: "verse", order, lines: [{ id: id(), text: "", chords: [] }] };
+}
+
+function blankSong(): Song {
+  const now = new Date().toISOString();
+  return {
+    schemaVersion: SONG_SCHEMA_VERSION,
+    id: id(),
+    title: "",
+    artists: [],
+    sections: [blankSection(0)],
+    sources: [],
+    verification: "unreviewed",
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+function sectionLabel(section: SongSection): string {
+  return section.label?.trim() || section.kind.replace("-", " ");
+}
+
+function chordMarkup(chord: ChordEvent, sectionIndex: number, lineIndex: number, chordIndex: number): string {
+  return `<div class="chord-row">
+    <label class="field compact"><span>Chord</span><input required maxlength="32" name="chord-symbol" data-section="${sectionIndex}" data-line="${lineIndex}" data-chord="${chordIndex}" value="${escapeHtml(chord.symbol)}" placeholder="e.g. Cmaj7"></label>
+    <label class="field compact anchor-field"><span>At character</span><input required type="number" min="0" step="1" name="chord-anchor" data-section="${sectionIndex}" data-line="${lineIndex}" data-chord="${chordIndex}" value="${chord.anchor.offset}"></label>
+    <button class="icon-button danger" type="button" data-action="remove-chord" data-section="${sectionIndex}" data-line="${lineIndex}" data-chord="${chordIndex}" aria-label="Remove chord">×</button>
+  </div>`;
+}
+
+function sectionMarkup(section: SongSection, sectionIndex: number): string {
+  return `<section class="section-editor" data-section-card="${sectionIndex}">
+    <div class="section-heading">
+      <div class="section-number">${String(sectionIndex + 1).padStart(2, "0")}</div>
+      <label class="field"><span>Section</span><select name="section-kind" data-section="${sectionIndex}">${sectionKinds.map(kind => `<option value="${kind}" ${section.kind === kind ? "selected" : ""}>${kind.replace("-", " ")}</option>`).join("")}</select></label>
+      <label class="field section-label"><span>Custom label <small>optional</small></span><input name="section-label" data-section="${sectionIndex}" maxlength="80" value="${escapeHtml(section.label ?? "")}" placeholder="e.g. Verse 1"></label>
+      <button class="icon-button danger" type="button" data-action="remove-section" data-section="${sectionIndex}" aria-label="Remove section">×</button>
+    </div>
+    <div class="line-list">${section.lines.map((line, lineIndex) => `<div class="line-editor">
+      <div class="line-top"><span class="line-label">LYRIC LINE ${lineIndex + 1}</span><button class="text-button danger-text" type="button" data-action="remove-line" data-section="${sectionIndex}" data-line="${lineIndex}">Remove line</button></div>
+      <label class="field"><span>Lyrics / notes</span><textarea rows="2" data-role="line-text" data-section="${sectionIndex}" data-line="${lineIndex}" placeholder="Write the lyric or instrumental cue…">${escapeHtml(line.text)}</textarea></label>
+      <div class="chord-list">${line.chords.map((chord, chordIndex) => chordMarkup(chord, sectionIndex, lineIndex, chordIndex)).join("")}</div>
+      <button class="text-button add-chord" type="button" data-action="add-chord" data-section="${sectionIndex}" data-line="${lineIndex}">＋ Add chord marker</button>
+    </div>`).join("")}</div>
+    <button class="text-button add-line" type="button" data-action="add-line" data-section="${sectionIndex}">＋ Add lyric line</button>
+  </section>`;
+}
+
+function songCard(song: Song): string {
+  const artist = song.artists.join(", ") || "Artist not set";
+  const chords = song.sections.reduce((total, section) => total + section.lines.reduce((sum, line) => sum + line.chords.length, 0), 0);
+  const lineCount = song.sections.reduce((total, section) => total + section.lines.length, 0);
+  const key = song.originalKey ? `${song.originalKey.tonic} ${song.originalKey.mode}` : "Key not set";
+  return `<article class="song-card">
+    <button class="song-open" type="button" data-action="edit" data-id="${escapeHtml(song.id)}">
+      <span class="song-card-top"><span class="song-glyph">♫</span><span class="verification ${song.verification}">${song.verification.replace("-", " ")}</span></span>
+      <span class="song-title">${escapeHtml(song.title)}</span><span class="song-artist">${escapeHtml(artist)}</span>
+      <span class="song-meta"><span>${escapeHtml(key)}</span><span>${lineCount} lines</span><span>${chords} chords</span></span>
+    </button>
+    <button class="card-delete" type="button" data-action="delete" data-id="${escapeHtml(song.id)}" aria-label="Delete ${escapeHtml(song.title)}">×</button>
+  </article>`;
+}
+
+export class SongbookApp {
+  private songs: Song[] = [];
+  private view: View = "library";
+  private editing: Song | null = null;
+  private query = "";
+  private message = "";
+  private busy = false;
+  private theme: "dark" | "light" = (localStorage.getItem("mn-theme") as "dark" | "light") || "dark";
+
+  constructor(private readonly repository: SongRepository, private readonly root: HTMLElement) {
+    this.root.addEventListener("click", (event) => void this.onClick(event));
+    this.root.addEventListener("submit", (event) => void this.onSubmit(event));
+    this.root.addEventListener("input", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.role === "search") {
+        this.query = target.value;
+        void this.loadSongs();
+      }
+    });
+    this.root.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLSelectElement && target.dataset.role === "verification" && this.editing) {
+        this.editing.verification = target.value as Song["verification"];
+      }
+    });
+    this.root.dataset.theme = this.theme;
+    void this.loadSongs();
+  }
+
+  private async loadSongs(): Promise<void> {
+    try {
+      const page = await this.repository.list({ query: this.query, limit: 100 });
+      this.songs = page.items;
+      if (this.view === "library") this.render();
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : "Could not load your songbook.";
+      this.render();
+    }
+  }
+
+  private render(): void {
+    if (this.view === "editor" && this.editing) {
+      this.renderEditor();
+      return;
+    }
+    this.renderLibrary();
+  }
+
+  private renderLibrary(): void {
+    const count = this.songs.length;
+    this.root.innerHTML = `<div class="app-frame">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Musician's Notebook home"><span class="brand-mark">♪</span><span>Musician's Notebook</span></a>
+        <div class="topbar-actions"><span class="local-indicator"><span></span> Saved on this device</span><button class="theme-toggle" type="button" data-action="theme" aria-label="Switch colour theme">${this.theme === "dark" ? "☼" : "☾"}</button></div>
+      </header>
+      <main class="library-main">
+        <div class="page-kicker">YOUR MUSIC, IN ONE PLACE</div>
+        <div class="library-heading"><div><h1>Your songbook<span class="accent-period">.</span></h1><p class="page-intro">Keep the chords, lyrics and details exactly how your band plays them.</p></div><button class="primary-button" type="button" data-action="new"><span>＋</span> New song</button></div>
+        <div class="library-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input data-role="search" type="search" value="${escapeHtml(this.query)}" placeholder="Search songs or artists…" aria-label="Search songs or artists"><kbd>/</kbd></label><span class="result-count">${count} ${count === 1 ? "song" : "songs"}</span></div>
+        ${this.message ? `<p class="notice" role="status">${escapeHtml(this.message)}</p>` : ""}
+        ${count ? `<div class="song-grid">${this.songs.map(songCard).join("")}</div>` : `<section class="empty-state"><div class="empty-icon">♫</div><h2>${this.query ? "No matches this time." : "Your first song starts here."}</h2><p>${this.query ? "Try another title or artist name." : "Add a song, map its sections, and place chord symbols right above the lyric line."}</p>${this.query ? "" : '<button class="primary-button" type="button" data-action="new">Create your first song</button>'}</section>`}
+      </main>
+      <footer class="footer"><span>Musician's Notebook</span><span>Private by design · Local-first</span></footer>
+    </div>`;
+  }
+
+  private renderEditor(): void {
+    const song = this.editing!;
+    const isNew = !this.songs.some(item => item.id === song.id);
+    this.root.innerHTML = `<div class="app-frame">
+      <header class="topbar editor-topbar"><a class="brand" href="./" data-action="home"><span class="brand-mark">♪</span><span>Musician's Notebook</span></a><div class="topbar-actions"><span class="save-hint">Changes stay on this device</span><button class="theme-toggle" type="button" data-action="theme" aria-label="Switch colour theme">${this.theme === "dark" ? "☼" : "☾"}</button></div></header>
+      <main class="editor-main">
+        <button class="back-link" type="button" data-action="home">← Back to songbook</button>
+        <div class="editor-heading"><div><div class="page-kicker">${isNew ? "NEW ARRANGEMENT" : "SONG DETAILS"}</div><h1>${isNew ? "Write it down." : "Make it yours."}</h1><p class="page-intro">Capture the arrangement your way. Nothing is sent to a server.</p></div><span class="draft-badge">LOCAL DRAFT</span></div>
+        <form id="song-form">
+          <section class="editor-panel"><div class="panel-heading"><div><span class="panel-index">01</span><h2>Song details</h2></div><p>The basics you’ll want at a glance.</p></div>
+            <div class="form-grid">
+              <label class="field field-wide"><span>Song title <b>*</b></span><input required maxlength="200" name="title" value="${escapeHtml(song.title)}" placeholder="e.g. Great Are You Lord"></label>
+              <label class="field field-wide"><span>Artist / band <small>Separate multiple names with commas</small></span><input name="artists" maxlength="500" value="${escapeHtml(song.artists.join(", "))}" placeholder="Artist or band name"></label>
+              <label class="field"><span>Original key</span><input name="key" maxlength="8" value="${escapeHtml(song.originalKey?.tonic ?? "")}" placeholder="e.g. G"></label>
+              <label class="field"><span>Mode</span><select name="mode"><option value="major" ${song.originalKey?.mode !== "minor" ? "selected" : ""}>Major</option><option value="minor" ${song.originalKey?.mode === "minor" ? "selected" : ""}>Minor</option></select></label>
+              <label class="field"><span>Scale context</span><select name="scale"><option value="major" ${!song.originalKey || song.originalKey.scale === "major" ? "selected" : ""}>Major</option><option value="natural-minor" ${song.originalKey?.scale === "natural-minor" ? "selected" : ""}>Natural minor</option><option value="harmonic-minor" ${song.originalKey?.scale === "harmonic-minor" ? "selected" : ""}>Harmonic minor</option><option value="melodic-minor" ${song.originalKey?.scale === "melodic-minor" ? "selected" : ""}>Melodic minor</option></select></label>
+              <label class="field"><span>Tempo <small>BPM</small></span><input name="tempo" type="number" min="1" max="1000" value="${song.tempoBpm ?? ""}" placeholder="e.g. 92"></label>
+              <label class="field"><span>Time signature</span><input name="meter" maxlength="7" value="${song.meter ? `${song.meter.numerator}/${song.meter.denominator}` : ""}" placeholder="4/4"></label>
+              <label class="field"><span>Capo</span><input name="capo" type="number" min="0" max="24" value="${song.capo ?? ""}" placeholder="0"></label>
+              <label class="field"><span>Tuning</span><input name="tuning" maxlength="80" value="${escapeHtml(song.tuning ?? "")}" placeholder="Standard EADGBE"></label>
+            </div>
+            <label class="field verification-field"><span>Review status</span><select name="verification" data-role="verification"><option value="unreviewed" ${song.verification === "unreviewed" ? "selected" : ""}>Unreviewed</option><option value="needs-review" ${song.verification === "needs-review" ? "selected" : ""}>Needs review</option><option value="reviewed" ${song.verification === "reviewed" ? "selected" : ""}>Reviewed</option><option value="verified" ${song.verification === "verified" ? "selected" : ""}>Verified by musician</option></select><small>Only mark a chart verified after checking it against the arrangement.</small></label>
+          </section>
+          <section class="editor-panel"><div class="panel-heading"><div><span class="panel-index">02</span><h2>Arrangement</h2></div><p>Build the song section by section.</p></div>
+            <div class="section-stack">${song.sections.map(sectionMarkup).join("")}</div>
+            <button class="secondary-button add-section" type="button" data-action="add-section">＋ Add section</button>
+          </section>
+          <div class="editor-actions"><button class="secondary-button" type="button" data-action="home">Cancel</button><button class="primary-button" type="submit" ${this.busy ? "disabled" : ""}>${this.busy ? "Saving…" : "Save song"} <span>→</span></button></div>
+          ${this.message ? `<p class="notice" role="alert">${escapeHtml(this.message)}</p>` : ""}
+        </form>
+      </main>
+      <footer class="footer"><span>Musician's Notebook</span><span>Autosave is off · Save when you're ready</span></footer>
+    </div>`;
+  }
+
+  private async onClick(event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLElement>("[data-action]");
+    if (!button) return;
+    const action = button.dataset.action!;
+    if (action === "theme") {
+      this.theme = this.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("mn-theme", this.theme);
+      this.root.dataset.theme = this.theme;
+      this.render();
+      return;
+    }
+    if (action === "new") {
+      this.editing = blankSong();
+      this.message = "";
+      this.view = "editor";
+      this.render();
+      return;
+    }
+    if (action === "home") {
+      this.view = "library";
+      this.editing = null;
+      this.message = "";
+      await this.loadSongs();
+      this.render();
+      return;
+    }
+    if (action === "edit") {
+      const song = await findSong(this.repository, button.dataset.id!);
+      if (!song) {
+        this.message = "That song is no longer in your library.";
+        await this.loadSongs();
+        return;
+      }
+      this.editing = song;
+      this.view = "editor";
+      this.message = "";
+      this.render();
+      return;
+    }
+    if (action === "delete") {
+      const song = this.songs.find(item => item.id === button.dataset.id);
+      if (!song || !window.confirm(`Delete “${song.title}” from this device? This cannot be undone.`)) return;
+      await removeSong(this.repository, song.id);
+      this.message = `“${song.title}” was deleted from this device.`;
+      await this.loadSongs();
+      this.render();
+      return;
+    }
+    if (!this.editing) return;
+    const sectionIndex = Number(button.dataset.section);
+    const lineIndex = Number(button.dataset.line);
+    const section = this.editing.sections[sectionIndex];
+    if (action === "add-section") this.editing.sections.push(blankSection(this.editing.sections.length));
+    else if (action === "remove-section") {
+      if (this.editing.sections.length === 1) { this.message = "A song needs at least one section."; this.render(); return; }
+      this.editing.sections.splice(sectionIndex, 1);
+    } else if (action === "add-line" && section) section.lines.push({ id: id(), text: "", chords: [] });
+    else if (action === "remove-line" && section) {
+      if (section.lines.length === 1) { this.message = "Keep at least one line in each section."; this.render(); return; }
+      section.lines.splice(lineIndex, 1);
+    } else if (action === "add-chord" && section?.lines[lineIndex]) section.lines[lineIndex].chords.push({
+      id: id(), symbol: "C", anchor: { kind: "character", offset: 0 }, provenance: "manual", verification: "unreviewed",
+    });
+    else if (action === "remove-chord" && section?.lines[lineIndex]) section.lines[lineIndex].chords.splice(Number(button.dataset.chord), 1);
+    else return;
+    this.message = "";
+    this.render();
+  }
+
+  private async onSubmit(event: Event): Promise<void> {
+    const target = event.target;
+    if (!(target instanceof HTMLFormElement) || target.id !== "song-form" || !this.editing) return;
+    event.preventDefault();
+    if (this.busy) return;
+    const form = new FormData(target);
+    const value = (name: string) => String(form.get(name) ?? "").trim();
+    const title = value("title");
+    if (!title) { this.message = "Add a song title before saving."; this.render(); return; }
+    const keyText = value("key");
+    const mode = value("mode") as "major" | "minor";
+    const scale = value("scale") as NonNullable<Song["originalKey"]>["scale"];
+    const meterText = value("meter");
+    let meter: Song["meter"];
+    if (meterText) {
+      const match = /^(\d{1,2})\/(\d{1,2})$/.exec(meterText);
+      if (!match) { this.message = "Time signature must look like 4/4 or 6/8."; this.render(); return; }
+      meter = { numerator: Number(match[1]), denominator: Number(match[2]) };
+    }
+    const sections: SongSection[] = this.editing.sections.map((section, sectionIndex) => {
+      const kind = target.querySelector<HTMLSelectElement>(`[name="section-kind"][data-section="${sectionIndex}"]`)!.value as SectionKind;
+      const label = target.querySelector<HTMLInputElement>(`[name="section-label"][data-section="${sectionIndex}"]`)!.value.trim();
+      const lines = section.lines.map((line, lineIndex) => {
+        const text = target.querySelector<HTMLTextAreaElement>(`[data-role="line-text"][data-section="${sectionIndex}"][data-line="${lineIndex}"]`)!.value;
+        const chords = line.chords.map((chord, chordIndex) => {
+          const symbol = target.querySelector<HTMLInputElement>(`[name="chord-symbol"][data-section="${sectionIndex}"][data-line="${lineIndex}"][data-chord="${chordIndex}"]`)!.value.trim();
+          const offset = Number(target.querySelector<HTMLInputElement>(`[name="chord-anchor"][data-section="${sectionIndex}"][data-line="${lineIndex}"][data-chord="${chordIndex}"]`)!.value);
+          return { ...chord, symbol, anchor: { kind: "character" as const, offset } };
+        });
+        return { ...line, text, chords };
+      });
+      return { ...section, kind, label: label || undefined, order: sectionIndex, lines };
+    });
+    const tempoText = value("tempo");
+    const capoText = value("capo");
+    const tempoBpm = tempoText ? Number(tempoText) : undefined;
+    const capo = capoText ? Number(capoText) : undefined;
+    const updatedAt = new Date().toISOString();
+    const song: Song = {
+      ...this.editing,
+      title,
+      artists: value("artists").split(",").map(item => item.trim()).filter(Boolean),
+      originalKey: keyText ? { tonic: keyText, mode, scale } : undefined,
+      meter,
+      tempoBpm,
+      capo,
+      tuning: value("tuning") || undefined,
+      sections,
+      verification: value("verification") as Song["verification"],
+      updatedAt,
+    };
+    const result = await saveSong(this.repository, song);
+    if (!result.saved) {
+      this.message = result.validation.issues.map(issue => `${issue.path}: ${issue.message}`).join(" ");
+      this.render();
+      return;
+    }
+    this.busy = true;
+    this.editing = result.song;
+    this.view = "library";
+    this.message = "";
+    try {
+      await this.loadSongs();
+    } catch (error) {
+      this.message = error instanceof Error ? error.message : "Song saved, but the library could not refresh.";
+    } finally {
+      this.busy = false;
+    }
+    this.render();
+  }
+}

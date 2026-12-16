@@ -46,6 +46,7 @@ CREATE INDEX song_sources_order_idx ON song_sources(song_id, position);
 "#;
 
 #[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SongListPage {
     items: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -200,7 +201,7 @@ pub fn list_songs(
          WHERE (?1 = '' OR instr(lower(title), ?1) > 0 OR instr(lower(artists_json), ?1) > 0)
          ORDER BY title COLLATE NOCASE, id LIMIT ?2 OFFSET ?3"
     ).map_err(|error| error.to_string())?;
-    let rows = statement.query_map(params![query, limit + 1, offset], |row| row.get::<_, String>(0))
+    let rows = statement.query_map(params![query, (limit + 1) as i64, offset as i64], |row| row.get::<_, String>(0))
         .map_err(|error| error.to_string())?;
     let mut items = Vec::new();
     for row in rows {
@@ -223,7 +224,7 @@ pub fn delete_song(database: tauri::State<'_, std::sync::Mutex<Connection>>, id:
 }
 
 #[tauri::command]
-pub fn count_songs(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> Result<u64, String> {
+pub fn count_songs(database: tauri::State<'_, std::sync::Mutex<Connection>>) -> Result<i64, String> {
     let connection = database.lock().map_err(|_| "Song database lock is poisoned.".to_string())?;
     connection.query_row("SELECT COUNT(*) FROM songs", [], |row| row.get(0))
         .map_err(|error| error.to_string())

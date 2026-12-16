@@ -239,13 +239,14 @@ export function analyzeHarmonicFunction(
   // Search the other supported scale collections for a matching tertian
   // chord. This extends borrowing beyond the parallel natural major/minor
   // pair while keeping the source collection explicit.
-  const candidateContexts: ReadonlyArray<{ type: ScaleType; direction: MelodicMinorDirection }> = [
+  const supportedContexts: ReadonlyArray<{ type: ScaleType; direction: MelodicMinorDirection }> = [
     { type: "major", direction: "ascending" },
     { type: "naturalMinor", direction: "ascending" },
     { type: "harmonicMinor", direction: "ascending" },
     { type: "melodicMinor", direction: "ascending" },
     { type: "melodicMinor", direction: "descending" },
-  ].filter((context) => context.type !== scaleType
+  ];
+  const candidateContexts = supportedContexts.filter((context) => context.type !== scaleType
     || (context.type === "melodicMinor" && context.direction !== direction));
   for (const context of candidateContexts) {
     const candidateTriads = getDiatonicTriads(tonic, context.type, context.direction);

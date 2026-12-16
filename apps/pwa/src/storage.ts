@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { validateSong } from "@musicians/song-model";
 import { IndexedDbSongRepository } from "@musicians/songbook/indexeddb";
 import type { Song, SongId } from "@musicians/song-model";
 import type {
@@ -21,7 +22,14 @@ class TauriSongRepository implements SongRepository {
   }
 
   save(song: Song): Promise<void> {
-    return invoke("save_song", { song });
+    const validation = validateSong(song);
+    if (!validation.valid) {
+      return Promise.reject(new TypeError(
+        "Refusing to persist an invalid song aggregate: " +
+          validation.issues.map(issue => issue.path + " (" + issue.code + ")").join(", "),
+      ));
+    }
+    return invoke("save_song", { song: validation.value });
   }
 
   delete(id: SongId): Promise<boolean> {

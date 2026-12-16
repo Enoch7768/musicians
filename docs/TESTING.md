@@ -133,3 +133,16 @@ The domain package has a Node test-runner smoke test. These commands and the tes
 ## Property-style domain tests
 
 The analysis suite includes round-trip checks across integer semitone offsets -12 through +12. Chord transposition checks root, slash bass and chord interval structure; key transposition checks tonic, scale type and melodic-minor direction. These checks should be run with the standard workspace test command and expanded as additional invariants are implemented. Do not treat committed test source as passing evidence.
+
+
+## Phase 0 workspace and shell checks
+
+From the repository root, after installing the pinned Node.js and pnpm versions:
+
+- `pnpm typecheck` checks the shared domain and PWA TypeScript sources.
+- `pnpm test` runs the domain tests and PWA manifest/service-worker boundary tests.
+- `pnpm build` builds the shared packages and PWA static output.
+- `pnpm format:check` checks repository formatting.
+- `pnpm desktop:build` builds the Tauri Windows wrapper after the PWA build.
+
+Run `tools/verify-phase0.ps1` from a Windows PowerShell environment where the MSVC compiler is available (for example, Developer PowerShell for Visual Studio). It checks the pinned toolchain and Windows prerequisites, generates the pnpm lockfile through a real install, then runs the verification commands. Do not mark a check complete based on source presence alone; record the exact command output and commit the generated lockfile.

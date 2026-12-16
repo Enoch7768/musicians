@@ -128,3 +128,8 @@ The root package currently exposes:
 - `pnpm format:check`
 
 The domain package has a Node test-runner smoke test. These commands and the test source are scaffolding only: the dependency lockfile has not yet been generated and none of these commands has been executed as part of the repository bootstrap. Do not report them as passing until run on a real checkout with the pinned toolchain. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
+
+
+## Property-style domain tests
+
+The analysis suite includes round-trip checks across integer semitone offsets -12 through +12. Chord transposition checks root, slash bass and chord interval structure; key transposition checks tonic, scale type and melodic-minor direction. These checks should be run with the standard workspace test command and expanded as additional invariants are implemented. Do not treat committed test source as passing evidence.

@@ -13,5 +13,8 @@
   "devDependencies": {
     "typescript": "7.0.2",
     "vite": "8.4.4"
+  },
+  "dependencies": {
+    "@musicians/songbook": "workspace:*"
   }
 }

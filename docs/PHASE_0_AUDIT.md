@@ -79,3 +79,27 @@ Do not mark Phase 0 complete yet. The current session can write to GitHub but ca
 ## Execution environment limitation
 
 A local clone was attempted to enable package installation and test execution, but the execution environment could not resolve `github.com` (DNS/network unavailable). This is an environment limitation, not a project test failure. GitHub repository writes and tree verification succeeded through the connected GitHub integration. The pnpm lockfile and actual command results must be generated on a machine with package registry access.
+
+
+## 2026-12-16 — Application shell implementation update
+
+The following repository-owned Phase 0 work has now been added:
+
+- Decision D-013 selects framework-free TypeScript + DOM (native Web Components as needed) with Vite 8.4.4; this avoids introducing a UI framework before product complexity justifies one.
+- Decision D-014 defines a deliberately narrow PWA service-worker cache: app shell and same-origin static GET assets only; no audio uploads or provider traffic.
+- Decision D-015 selects Tauri 2.13.1 for the Windows wrapper, initially exposing only core:default permissions.
+- apps/pwa now contains a responsive starter screen, manifest, SVG icon, offline status and service worker.
+- apps/desktop/src-tauri now contains the Tauri Rust entry point, build script, config, capability file and Windows MSVC Rust toolchain target.
+- Root scripts expose pnpm desktop:dev and pnpm desktop:build.
+- tools/verify-phase0.ps1 checks Node/pnpm/Rust/MSVC/WebView2, installs dependencies, then runs typecheck, tests, build, formatting and Tauri build.
+
+### Verification environment and remaining exit gates
+
+This session's container reports Node v22.16.0, npm 10.9.2, no pnpm, no rustc/cargo, and DNS resolution failure for registry.npmjs.org. These do not satisfy the pinned project environment and cannot produce valid build/test evidence. The GitHub source tree confirms the shell files exist, but file presence is not build verification.
+
+Still required:
+1. Run the PowerShell verification script on the Windows development machine with Node 26.15.0, pnpm 12.28.0, Rust MSVC, C++ Build Tools and WebView2.
+2. Commit the generated pnpm-lock.yaml.
+3. Fix any typecheck/test/build/format/Tauri errors revealed by that run.
+4. Add minimal CI using the committed lockfile and reproduce the verified checks.
+5. Update this audit and tracker with exact versions and command results. Until then, Phase 0 is **scaffolded but not complete**.

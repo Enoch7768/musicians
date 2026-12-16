@@ -23,6 +23,7 @@ test("service worker caches same-origin navigation and static assets", () => {
   assert.match(serviceWorker, /STATIC_DESTINATIONS\.has\(request\.destination\)/);
   assert.match(serviceWorker, /request\.mode === "navigate"/);
   assert.match(serviceWorker, /woff2/);
+  assert.match(serviceWorker, /key\.startsWith\("musicians-notebook-"/);
 });
 
 test("service worker does not cache audio, video or cross-origin requests", () => {

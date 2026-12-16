@@ -69,3 +69,8 @@ Do not mark Phase 0 complete yet. The current session can write to GitHub but ca
 5. Select the PWA UI framework with a documented rationale.
 6. Scaffold and build the Tauri and PWA shells.
 7. Add only essential CI after local commands and lockfile are verified.
+
+
+## Execution environment limitation
+
+A local clone was attempted to enable package installation and test execution, but the execution environment could not resolve `github.com` (DNS/network unavailable). This is an environment limitation, not a project test failure. GitHub repository writes and tree verification succeeded through the connected GitHub integration. The pnpm lockfile and actual command results must be generated on a machine with package registry access.

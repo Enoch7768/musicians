@@ -106,9 +106,9 @@ A task is complete only when the relevant code/configuration exists and required
 - Starting baseline: documentation-only repository.
 - Added workspace/toolchain configuration and the minimal domain package/test source.
 - Added `docs/PHASE_0_AUDIT.md` and synchronized README, implementation plan and decisions.
-- Current verified main HEAD after the documentation sync: `bf9790a5b3227ac7aba7bb3cee00818273f597bc`.
+- Workspace/code bootstrap commits are on `main`; documentation and audit updates are also on `main`. The branch head was re-verified after each update.
 - Repository tree was fetched after the changes and confirms the new files are present; `pnpm-lock.yaml` is absent. A local clone attempt could not resolve github.com from this execution environment, so no dependency install or local execution was possible.
 - **Not run:** pnpm install, lockfile generation, typecheck, tests, build, format check, Windows prerequisite checks, Tauri/PWA builds, CI.
-- The smoke test is source code only; it is not a passing test result.
+- The smoke test is source code only; it is not a passing test result. A local clone attempt failed because this execution environment could not resolve github.com, so package installation and test execution remain pending on the target machine.
 
 Phase 0 remains open until the outstanding environment and build checks are completed.

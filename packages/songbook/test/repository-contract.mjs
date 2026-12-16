@@ -95,6 +95,15 @@ export function registerSongRepositoryContract(
     assert.deepEqual(await repository.getById(song.id), song);
   });
 
+  test("contract: favorites and tags survive aggregate round trips", async () => {
+    const repository = await createRepository();
+    const song = makeSong("song-organized", "Organized");
+    song.favorite = true;
+    song.tags = ["worship", "acoustic"];
+    await repository.save(song);
+    assert.deepEqual(await repository.getById(song.id), song);
+  });
+
   test("contract: replaceAll atomically replaces the library and rejects invalid snapshots", async () => {
     const repository = await createRepository();
     await repository.save(makeSong("existing", "Existing"));

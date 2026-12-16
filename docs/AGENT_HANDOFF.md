@@ -281,3 +281,9 @@ New public API: `analyzeSectionKeyCenters(sections)` in `keys.ts`. Each section 
 - Tests added for model and native validation; current CI must be checked before marking passed. UI still needs real browser verification.
 - Setlists and collections are not implemented yet. Keep them as separate local entities rather than stuffing them into song records.
 - Relevant source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.
+
+
+### Favorites/tags adapter contract follow-up
+
+- Added shared repository contract coverage that favorite state and tags survive aggregate round trips, plus native SQLite persistence coverage for the same fields.
+- Both test sources await a complete essential CI run. Real-browser IndexedDB coverage remains separate from fake-indexeddb.

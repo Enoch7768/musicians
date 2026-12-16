@@ -99,7 +99,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Implement initial Tauri SQLite adapter with checksum-verified migration, foreign keys, aggregate transactions and ordered child tables (Windows compile/runtime pending).
 - [x] Implement initial IndexedDB adapter with atomic aggregate writes, schema upgrade handling, query-bound cursors and version-change closure (execution pending).
 - [x] Wire PWA runtime to SQLite commands inside Tauri and IndexedDB in a normal browser (build/runtime pending).
-- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract and native SQLite test sources exist; current native-boundary validation increment awaits CI).
+- [ ] Run the same contract suite against native SQLite and real browser IndexedDB; verify close/reopen durability (fake IndexedDB contract and native SQLite test sources exist; latest native-validation run was superseded before completion).
 - [ ] Add setlists and collections (favorites and song tags now have canonical model/UI support; setlist/collection persistence and management remain open).
 - [x] Implement songbook UI CRUD and search (browser/desktop runtime verification remains pending).
 - [x] Backup/import/export with conflict preview and all-or-nothing restore (implementation, validation/preview/restore tests and native SQLite rollback tests passed Essential CI run #130).
@@ -330,3 +330,10 @@ Phase 0 remains open until the outstanding environment and build checks are comp
 - Added matching native SQLite boundary validation and Rust regression tests. Cross-adapter validation and UI runtime tests still require CI/browser execution.
 - This increment does not implement setlists or collections; those remain open.
 - Source commits: `c941908902e30a0906db8c3e8c73ba691b75287c`, `256645a1aefb5237698e3326e890bbf61a097e82`, `1237c3aa91826655e4a36efbe6b014df8185755c`, `5fd7bec60a8a00220f6e99eab3676e3b47cce317`.
+
+
+### Favorites/tags persistence contract
+
+- Added a reusable repository contract assertion that favorite state and tags survive a save/read round trip; this executes against memory and fake IndexedDB adapters.
+- Added a native SQLite JSON-aggregate round-trip test for the same metadata.
+- These tests are committed but await the next complete CI run.

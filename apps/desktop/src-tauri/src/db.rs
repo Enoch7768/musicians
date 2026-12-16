@@ -662,6 +662,21 @@ mod tests {
     }
 
     #[test]
+    fn favorites_and_tags_survive_native_sqlite_round_trip() {
+        let directory = tempdir().unwrap();
+        let path = directory.path().join("library.sqlite3");
+        let mut connection = open_database(&path).unwrap();
+        let mut song = sample_song();
+        song["favorite"] = json!(true);
+        song["tags"] = json!(["worship", "acoustic"]);
+        save_song_connection(&mut connection, &song).unwrap();
+        let stored: String = connection.query_row(
+            "SELECT song_json FROM songs WHERE id = 'song-1'", [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(serde_json::from_str::<Value>(&stored).unwrap(), song);
+    }
+
+    #[test]
     fn invalid_nested_replacement_rolls_back_without_losing_previous_song() {
         let directory = tempdir().unwrap();
         let path = directory.path().join("library.sqlite3");

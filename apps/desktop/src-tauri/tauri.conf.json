@@ -5,7 +5,7 @@
   "identifier": "app.musicians.notebook",
   "build": {
     "beforeDevCommand": "pnpm --filter @musicians/pwa dev",
-    "devUrl": "http://localhost:5173",
+    "devUrl": "http://127.0.0.1:5173",
     "beforeBuildCommand": "pnpm --filter @musicians/pwa build",
     "frontendDist": "../../pwa/dist"
   },

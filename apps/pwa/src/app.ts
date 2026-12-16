@@ -628,6 +628,77 @@ export class SongbookApp {
       await this.applyBackup("replace-existing");
       return;
     }
+    if (action === "new-setlist") {
+      const title = window.prompt("Name this setlist");
+      if (!title?.trim()) return;
+      const now = new Date().toISOString();
+      await this.repository.saveSetlist({ schemaVersion: 1, id: id(), title: title.trim(), entries: [], createdAt: now, updatedAt: now });
+      await this.loadOrganization();
+      this.message = "Setlist created.";
+      this.render();
+      return;
+    }
+    if (action === "new-collection") {
+      const name = window.prompt("Name this collection");
+      if (!name?.trim()) return;
+      const now = new Date().toISOString();
+      await this.repository.saveCollection({ schemaVersion: 1, id: id(), name: name.trim(), songIds: [], createdAt: now, updatedAt: now });
+      await this.loadOrganization();
+      this.message = "Collection created.";
+      this.render();
+      return;
+    }
+    if (action === "add-to-setlist") {
+      const setlistId = this.root.querySelector<HTMLSelectElement>('[data-role="target-setlist"]')?.value;
+      const songId = this.root.querySelector<HTMLSelectElement>('[data-role="setlist-song"]')?.value;
+      const setlist = this.setlists.find(item => item.id === setlistId);
+      if (!setlist || !songId) return;
+      await this.repository.saveSetlist({ ...setlist, entries: [...setlist.entries, { id: id(), songId, order: setlist.entries.length }], updatedAt: new Date().toISOString() });
+      await this.loadOrganization();
+      this.message = "Song added to setlist.";
+      this.render();
+      return;
+    }
+    if (action === "add-to-collection") {
+      const collectionId = this.root.querySelector<HTMLSelectElement>('[data-role="target-collection"]')?.value;
+      const songId = this.root.querySelector<HTMLSelectElement>('[data-role="collection-song"]')?.value;
+      const collection = this.collections.find(item => item.id === collectionId);
+      if (!collection || !songId) return;
+      if (collection.songIds.includes(songId)) {
+        this.message = "That song is already in this collection.";
+        this.render();
+        return;
+      }
+      await this.repository.saveCollection({ ...collection, songIds: [...collection.songIds, songId], updatedAt: new Date().toISOString() });
+      await this.loadOrganization();
+      this.message = "Song added to collection.";
+      this.render();
+      return;
+    }
+    if (action === "remove-setlist-entry") {
+      const setlist = this.setlists.find(item => item.id === button.dataset.setlistId);
+      if (!setlist) return;
+      await this.repository.saveSetlist({ ...setlist, entries: setlist.entries.filter(entry => entry.id !== button.dataset.entryId).map((entry, order) => ({ ...entry, order })), updatedAt: new Date().toISOString() });
+      await this.loadOrganization();
+      this.render();
+      return;
+    }
+    if (action === "delete-setlist") {
+      if (!window.confirm("Delete this setlist? Songs in your library will not be deleted.")) return;
+      await this.repository.deleteSetlist(button.dataset.id!);
+      await this.loadOrganization();
+      this.message = "Setlist deleted.";
+      this.render();
+      return;
+    }
+    if (action === "delete-collection") {
+      if (!window.confirm("Delete this collection? Songs in your library will not be deleted.")) return;
+      await this.repository.deleteCollection(button.dataset.id!);
+      await this.loadOrganization();
+      this.message = "Collection deleted.";
+      this.render();
+      return;
+    }
     if (!this.editing) return;
     const sectionIndex = Number(button.dataset.section);
     const lineIndex = Number(button.dataset.line);

@@ -156,3 +156,8 @@ The repository now contains:
 - A framework-independent @musicians/domain package.
 
 These are initial application shells, not finished product features. SQLite, IndexedDB, audio processing, credential storage and installer bundling remain later work. The pnpm lockfile and actual install/build/Windows verification remain mandatory before Phase 0 can close. See [PHASE_0_AUDIT.md](PHASE_0_AUDIT.md).
+
+
+## 14. Storage and migration implementation contract
+
+The cross-platform persistence and migration rules are specified in [STORAGE_AND_MIGRATIONS.md](STORAGE_AND_MIGRATIONS.md). Implement SQLite and IndexedDB behind the same asynchronous repository contract; keep portable song schema versions independent from physical database versions.

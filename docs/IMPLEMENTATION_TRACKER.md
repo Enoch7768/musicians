@@ -32,7 +32,7 @@ A task is complete only when the relevant code/configuration exists and required
 - [x] Major, natural minor, harmonic minor and melodic minor pitch-class scale generation (all twelve tonics covered by test source; execution unverified).
 - [x] Initial chord model/parser for common triads, suspended, power and common seventh qualities, including slash-bass distinction (execution unverified).
 - [x] Diatonic triads and seventh chords derived by stacking thirds in each scale context (implementation and test source committed; execution unverified).
-- [ ] Extended/altered/suspended/slash chords.
+- [x] Common extended/altered/suspended/slash chord grammar (implementation and tests committed; execution unverified).
 - [x] Nashville number analysis with major-referential and minor-tonic conventions (implementation committed; execution unverified).
 - [x] Roman numeral analysis with chromatic degree spelling and chord-quality markers (implementation committed; execution unverified).
 - [x] Fixed-Do and movable-Do solfege with La-based and Do-based minor options (implementation committed; execution unverified).
@@ -101,6 +101,12 @@ A task is complete only when the relevant code/configuration exists and required
 - [ ] Release test report and known limitations.
 
 ## Evidence log
+
+### 2026-12-16 — Phase 1 extended chord parser increment
+
+- Expanded `parseChord` to support common 6/7/9/11/13 extensions, maj/min/dominant families, diminished and half-diminished sevenths, alterations (b5/#5/b9/#9/#11/b13), add tones, omissions, suspended extensions and slash bass.
+- Chord intervals are derived from the parsed structure; original suffix is retained for display/transposition. Unsupported tokens fail explicitly.
+- Added tests for extended pitch content, quality classification, alterations, added/omitted tones, slash bass and malformed suffixes. **Not executed**.
 
 ### 2026-12-16 — Phase 1 diatonic seventh-chord increment
 

@@ -103,3 +103,32 @@ test("harmonic function analysis distinguishes diatonic, secondary and borrowed 
   assert.equal(analyzeHarmonicFunction("Bb", "C").classification, "borrowed");
   assert.equal(analyzeHarmonicFunction("F#dim", "C").classification, "chromatic");
 });
+
+
+test("transposition round-trips preserve chord structure across all twelve offsets", () => {
+  for (let semitones = -12; semitones <= 12; semitones += 1) {
+    const shifted = transposeChord("Cmaj7/E", semitones);
+    const restored = transposeChord(shifted.symbol, -semitones);
+    assert.equal(restored.chord.rootPitchClass, 0, `root at offset ${semitones}`);
+    assert.equal(restored.chord.bassPitchClass, 4, `bass at offset ${semitones}`);
+    assert.deepEqual(restored.chord.intervals, [0, 4, 7, 11], `shape at offset ${semitones}`);
+  }
+});
+
+test("key transposition round-trips preserve all supported scale contexts", () => {
+  const contexts = [
+    { tonic: "C", scaleType: "major" },
+    { tonic: "A", scaleType: "naturalMinor" },
+    { tonic: "A", scaleType: "harmonicMinor" },
+    { tonic: "A", scaleType: "melodicMinor", direction: "descending" },
+  ];
+  for (const context of contexts) {
+    for (let semitones = -12; semitones <= 12; semitones += 1) {
+      const shifted = transposeKey(context, semitones);
+      const restored = transposeKey(shifted, -semitones);
+      assert.equal(restored.tonic, context.tonic, `tonic at offset ${semitones}`);
+      assert.equal(restored.scaleType, context.scaleType);
+      assert.equal(restored.direction ?? "ascending", context.direction ?? "ascending");
+    }
+  }
+});

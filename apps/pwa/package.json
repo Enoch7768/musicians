@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@musicians/songbook": "workspace:*",
-    "@tauri-apps/api": "2.8.0"
+    "@tauri-apps/api": "2.8.0",
+    "@musicians/song-model": "workspace:*"
   }
 }

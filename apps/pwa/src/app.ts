@@ -272,7 +272,7 @@ export class SongbookApp {
         scale: field("scale") as NonNullable<Song["originalKey"]>["scale"],
       };
     } else delete this.editing.originalKey;
-    const meterMatch = /^(\\d{1,2})\\/(\\d{1,2})$/.exec(field("meter"));
+    const meterMatch = /^(\d{1,2})\/(\d{1,2})$/.exec(field("meter"));
     if (meterMatch) this.editing.meter = { numerator: Number(meterMatch[1]), denominator: Number(meterMatch[2]) };
     else delete this.editing.meter;
     const tempo = field("tempo");
